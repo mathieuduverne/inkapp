@@ -1,0 +1,5 @@
+name=Handwriting
+name-fr=Écriture
+about=The networks that read formulas, French and English. Without them, the apps read print letters only, and less well
+about-fr=Les réseaux qui lisent les formules, le français et l'anglais. Sans eux, les apps ne lisent que l'écriture en script, et moins bien
+core=v0.4.0

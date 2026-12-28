@@ -1,28 +1,26 @@
-# Actions > release > Run workflow, with a version such as v0.1.0: tests, builds
-# the Kobo packages from main and publishes them. Every Kobo with Sync is then
-# offered that version.
+# Actions > release > Run workflow: tests, builds from main, and publishes every
+# version that has its notes in releases/ and is not published yet: v0.4.0.md
+# is inkapp itself, chess-v0.4.0.md is Chess (docs/sync.md). Every Kobo with
+# Sync is then offered them.
 name: release
-on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version, such as v0.1.0"
-        required: true
+on: workflow_dispatch
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
+      BUILD: >-
+        ZIG='python -m ziglang' ML=executorch ET_BUILD=build/ml/et
+        ET_SRC=build/ml/executorch PTE_DIR=build/ml/pte
     steps:
-      - name: Check the version
-        run: |
-          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$VERSION is not like v0.1.0"; exit 1; }
-          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::releases are made from main"; exit 1; }
-          git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/$VERSION" && { echo "::error::$VERSION exists already"; exit 1; } || true
       - uses: actions/checkout@v4
+      - name: What there is to publish
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::releases are made from main"; exit 1; }
+          tools/unpublished.sh | tee /tmp/versions
+          [ -s /tmp/versions ] || { echo "::error::every version of releases/ is published already"; exit 1; }
       - name: FBInk sources
         run: |
           git submodule update --init third_party/FBInk
@@ -37,19 +35,16 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install ziglang==0.17.1
       - uses: ./.github/actions/executorch
-      - run: >-
-          make package package-apps models-test ZIG="python -m ziglang" VERSION="$VERSION"
-          ML=executorch ET_BUILD=build/ml/et ET_SRC=build/ml/executorch PTE_DIR=build/ml/pte
+      - run: eval make package models-test "$BUILD"
       - run: sudo apt-get update -q && sudo apt-get install -qy qemu-user
       - run: tests/check_package.sh executorch
-      - name: Zip, laid out like the Kobo drive
-        run: |
-          mkdir -p dist/.adds
-          cp -R build/kobo/mathlab build/kobo/inkapp dist/.adds/
-          cd dist && zip -qr "../inkapp-$VERSION.zip" .adds
       - name: Publish
         run: |
-          # what Sync shows before a download, in English and French
-          NOTES=--generate-notes
-          [ -f "releases/$VERSION.md" ] && NOTES="--notes-file=releases/$VERSION.md"
-          gh release create "$VERSION" "inkapp-$VERSION.zip" --target "$GITHUB_SHA" "$NOTES" --title "inkapp $VERSION"
+          set -e
+          while read -r ID VERSION; do
+            eval make dist "APP=$ID" "VERSION=$VERSION" "$BUILD" < /dev/null
+            TAG=$(cat dist/tag)
+            LATEST=false NAME=$(sed -n 's/^<!-- name=\(.*\) -->$/\1/p' dist/notes.md)
+            [ "$ID" = inkapp ] && LATEST=true
+            gh release create "$TAG" dist/*.zip --target "$GITHUB_SHA" --notes-file dist/notes.md --title "$NAME $VERSION" --latest=$LATEST
+          done < /tmp/versions

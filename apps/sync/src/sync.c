@@ -1,20 +1,21 @@
 /*
- * sync.c - the Sync screen: send the notes, and choose, download and install
- * a version of the apps. Nothing of this starts by itself; opening the screen
- * only looks up which versions exist.
+ * sync.c - the Sync screen: send the notes; get, update and remove the apps,
+ * each with its own versions, and inkapp itself. Nothing of this starts by
+ * itself; opening the screen only looks up what is published.
  *
  *   sync --root DIR --run DIR --adds DIR [--lang fr]   (simulator: --sim SCRIPT ...)
  *
- * ROOT holds fonts/ and sync/data/ (configuration, log, list of versions).
+ * ROOT holds fonts/ and sync/data/ (configuration, log, what is published).
  * RUN, in /tmp on the Kobo, holds the helper (inkapp-sync) and what it says it
  * is doing, one file per verb. The helper is detached: a download goes on when
  * this screen closes. A lock that it inherits tells whether it is still there.
- * Exit code 10: another version is in place, start again (packaging/sync.sh).
+ * Exit code 10: another version of inkapp is in place, start again (packaging/sync.sh).
  */
 #include "gfx/font.h"
 #include "platform/screen.h"
 #include "platform/io.h"
 #include "ui/ui.h"
+#include "util/apps.h"
 #include "util/util.h"
 
 #include <errno.h>
@@ -31,29 +32,43 @@
 
 #define EXIT_AGAIN 10
 #define MAX_VERSIONS 6 /* as many as the helper lists */
+#define CORE "inkapp"  /* the package that is not an app */
 
-typedef enum { V_SEND, V_CHECK, V_GET, V_INSTALL, V_UNDO, V_ERASE, NVERBS } Verb;
-static const char *const VERB[NVERBS] = { "send", "check", "get", "install", "undo", "erase" };
+typedef enum { V_SEND, V_CHECK, V_GET, V_INSTALL, V_UNDO, V_ERASE, V_REMOVE, NVERBS } Verb;
+static const char *const VERB[NVERBS] = { "send", "check", "get", "install", "undo", "erase", "remove" };
 
-enum { ID_CLOSE = 1, ID_BACK, ID_SEND, ID_CHECK, ID_UNDO, ID_GET, ID_STOP, ID_ERASE, ID_INSTALL, ID_VERSION };
+enum { ID_CLOSE = 1, ID_BACK, ID_SEND, ID_CHECK, ID_UNDO, ID_GET, ID_STOP, ID_ERASE, ID_INSTALL, ID_REMOVE, ID_VERSIONS, ID_VERSION, ID_PACK = 100 };
 
 typedef struct {
-	char *tag, *date, *notes; /* notes: one per line */
+	char  tag[64], date[32], needs[32]; /* needs: the version of inkapp */
+	char *notes;                        /* one per line */
 	long  size;
 } Version;
+
+/* inkapp itself or an app (util/apps.h), published or only installed. */
+typedef struct {
+	char    id[32];
+	char   *text; /* its app.txt, as published or as installed */
+	Version v[MAX_VERSIONS];
+	int     nv;
+	bool    installed;
+	char    have[64], downloaded[64], previous[64], reverted[64], partial[64];
+	int     percent; /* of `partial` */
+} Pack;
 
 typedef struct {
 	char *root, *adds, *run, *config, *log, *list;
 	bool  fr, wait_helper;
-	bool  started[NVERBS];  /* since this screen opened */
+	bool  started[NVERBS];    /* since this screen opened */
+	char  on[NVERBS][32];     /* the package it was started for */
 	bool  running[NVERBS];
 	char  state[NVERBS][128]; /* "CODE ARG", see helper/main.go */
-	/* on the storage */
-	Version v[MAX_VERSIONS];
-	int     nv;
-	char    installed[64], downloaded[64], previous[64], reverted[64], partial[64];
-	int     percent; /* of `partial` */
-	char    open[64]; /* the version shown alone, "" = the main page */
+	Pack  p[MAX_APPS + 1];    /* inkapp first */
+	int   np;
+	char  open[32];           /* the package shown, "" = the main page */
+	char  version[64];        /* one version of it, "" = the newest */
+	bool  versions;           /* the list of its versions */
+	bool  sure;               /* "Remove" was tapped once */
 } Sync;
 
 static const char *tr(const Sync *y, const char *en, const char *fr) { return y->fr ? fr : en; }
@@ -68,7 +83,7 @@ static const struct {
 	{ "clock", "The date of the Kobo is wrong", "La date de la Kobo est fausse" },
 	{ "disk", "Storage error", "Erreur de stockage" },
 	{ "space", "Not enough free space", "Pas assez de place libre" },
-	{ "release", "This version cannot be installed", "Cette version ne peut pas être installée" },
+	{ "release", "This cannot be done", "C'est impossible" },
 	{ "damaged", "The download was damaged: download it again", "Téléchargement abîmé : télécharge-le à nouveau" },
 	{ "limit", "GitHub is busy: try again in an hour", "GitHub est saturé : réessaie dans une heure" },
 	{ "net", "The connection was lost", "Connexion perdue" },
@@ -115,11 +130,12 @@ static bool is_running(const Sync *y, Verb v)
 	return fd < 0;
 }
 
-static void start(Sync *y, Verb v, const char *version)
+static void start(Sync *y, Verb v, const char *id, const char *version)
 {
 	int lock = take_lock(y, v);
 	if (lock < 0) return;
-	LOG_INFO("%s %s", VERB[v], version ? version : "");
+	LOG_INFO("%s %s %s", VERB[v], id, version);
+	snprintf(y->on[v], sizeof y->on[v], "%s", id);
 	char *state = run_file(y, v, "");
 	unlink(state);
 	free(state);
@@ -134,7 +150,7 @@ static void start(Sync *y, Verb v, const char *version)
 			if (fd != lock) close(fd);
 		signal(SIGALRM, SIG_IGN); /* the app's watchdog is not the helper's */
 		execl(helper, "inkapp-sync", VERB[v], "--adds", y->adds, "--config", y->config, "--run", y->run, "--log", y->log,
-		      version ? "--version" : (char *) NULL, version, (char *) NULL);
+		      "--app", id, "--version", version, (char *) NULL);
 		_exit(1);
 	}
 	if (pid > 0) waitpid(pid, NULL, 0);
@@ -167,47 +183,99 @@ static bool any_running(const Sync *y)
 
 /* ---- what is on the storage ---- */
 
-static void read_word(const Sync *y, const char *name, char out[64])
+static void read_word(const char *dir, const char *name, char out[64])
 {
-	char *p = path_join(y->adds, name), *txt = file_read_all(p, NULL);
+	char *p = path_join(dir, name), *txt = file_read_all(p, NULL);
 	out[0] = 0;
 	if (txt) sscanf(txt, "%63s", out);
 	free(p);
 	free(txt);
 }
 
-static void free_versions(Sync *y)
+static void free_packs(Sync *y)
 {
-	for (int i = 0; i < y->nv; i++) {
-		free(y->v[i].tag);
-		free(y->v[i].date);
-		free(y->v[i].notes);
+	for (int i = 0; i < y->np; i++) {
+		free(y->p[i].text);
+		for (int k = 0; k < y->p[i].nv; k++) free(y->p[i].v[k].notes);
 	}
-	y->nv = 0;
+	y->np = 0;
 }
 
-/* data/releases.txt: "= TAG DATE SIZE", then its notes, each for one language or both (helper/releases.go) */
-static void read_versions(Sync *y)
+static Pack *add_pack(Sync *y, int at, const char *id)
 {
-	free_versions(y);
-	char  *txt = file_read_all(y->list, NULL), *save = NULL;
-	StrBuf notes = { 0 };
+	memmove(&y->p[at + 1], &y->p[at], (size_t) (y->np++ - at) * sizeof(Pack));
+	y->p[at] = (Pack) { .text = xstrdup("") };
+	snprintf(y->p[at].id, sizeof y->p[at].id, "%s", id);
+	return &y->p[at];
+}
+
+static Pack *find_pack(Sync *y, const char *id)
+{
+	for (int i = 0; i < y->np; i++)
+		if (!strcmp(y->p[i].id, id)) return &y->p[i];
+	return NULL;
+}
+
+static void append_line(char **text, const char *line)
+{
+	char *longer = xasprintf("%s%s\n", *text, line);
+	free(*text);
+	*text = longer;
+}
+
+/* data/store.txt: what is published (helper/releases.go). */
+static void read_store(Sync *y)
+{
+	char *txt = file_read_all(y->list, NULL), *save = NULL;
+	Pack *p = NULL;
 	for (char *l = txt ? strtok_r(txt, "\n", &save) : NULL; l; l = strtok_r(NULL, "\n", &save)) {
-		char tag[64], date[32];
-		long size;
-		if (sscanf(l, "= %63s %31s %ld", tag, date, &size) == 3) {
-			if (y->nv == MAX_VERSIONS) break;
-			y->v[y->nv++] = (Version) { .tag = xstrdup(tag), .date = xstrdup(date), .notes = xstrdup(""), .size = size };
-		} else if (y->nv && (str_starts_with(l, "* ") || str_starts_with(l, y->fr ? "fr " : "en "))) {
-			Version *v = &y->v[y->nv - 1];
-			sb_appendf(&notes, "%s%s\n", v->notes, strchr(l, ' ') + 1);
-			free(v->notes);
-			v->notes = xstrdup(notes.data);
-			sb_free(&notes);
-			notes = (StrBuf) { 0 };
-		}
+		Version v = { 0 };
+		char    id[32];
+		if (sscanf(l, "@ %31s", id) == 1) p = y->np < MAX_APPS ? add_pack(y, y->np, id) : NULL;
+		else if (p && sscanf(l, "= %63s %31s %ld %31s", v.tag, v.date, &v.size, v.needs) == 4) {
+			v.notes = xstrdup("");
+			if (p->nv < MAX_VERSIONS) p->v[p->nv++] = v;
+			else free(v.notes);
+		} else if (p && !p->nv) append_line(&p->text, l);
+		else if (p && (str_starts_with(l, "* ") || str_starts_with(l, y->fr ? "fr " : "en "))) append_line(&p->v[p->nv - 1].notes, strchr(l, ' ') + 1);
 	}
 	free(txt);
+}
+
+/* What is installed, and where an update of it stands. */
+static void read_installed(Sync *y, const App *a)
+{
+	Pack *p = find_pack(y, a->id);
+	if (!p) p = add_pack(y, !strcmp(a->id, CORE) ? 0 : y->np, a->id);
+	p->installed = a->installed;
+	snprintf(p->have, sizeof p->have, "%s", a->version);
+	if (!p->text[0]) {
+		free(p->text);
+		p->text = xstrdup(a->text);
+	}
+}
+
+static void read_stage(const Sync *y, Pack *p)
+{
+	char *stage = !strcmp(p->id, CORE) ? path_join(y->adds, ".inkapp-update") : xasprintf("%s/.inkapp-update-%s", y->adds, p->id);
+	char *old = path_join(stage, "old"), *before = app_folder(old, p->id);
+	read_word(stage, "downloaded", p->downloaded);
+	read_word(stage, "reverted", p->reverted);
+	read_word(stage, "part/package", p->partial);
+	read_word(before, "version.txt", p->previous);
+	if (p->partial[0]) {
+		char       *f = path_join(stage, "part/package"), *txt = file_read_all(f, NULL), *z = path_join(stage, "part/zip");
+		long        size = 0;
+		struct stat st;
+		if (txt && sscanf(txt, "%*s %ld", &size) == 1 && size > 0 && stat(z, &st) == 0)
+			p->percent = (int) ((long long) st.st_size * 100 / size);
+		free(f);
+		free(txt);
+		free(z);
+	}
+	free(before);
+	free(old);
+	free(stage);
 }
 
 static void refresh(Sync *y)
@@ -222,38 +290,40 @@ static void refresh(Sync *y)
 		if (!y->running[v] && !str_starts_with(y->state[v], "ok") && !str_starts_with(y->state[v], "fail"))
 			snprintf(y->state[v], sizeof y->state[v], "fail stopped");
 	}
-	read_word(y, "inkapp/version.txt", y->installed);
-	read_word(y, ".inkapp-update/downloaded", y->downloaded);
-	read_word(y, ".inkapp-update/old/inkapp/version.txt", y->previous);
-	read_word(y, ".inkapp-update/reverted", y->reverted);
-	read_word(y, ".inkapp-update/part/package", y->partial);
-	y->percent = 0;
-	if (y->partial[0]) {
-		char       *p = path_join(y->adds, ".inkapp-update/part/package"), *txt = file_read_all(p, NULL);
-		char       *z = path_join(y->adds, ".inkapp-update/part/zip");
-		long        size = 0;
-		struct stat st;
-		if (txt && sscanf(txt, "%*s %ld", &size) == 1 && size > 0 && stat(z, &st) == 0)
-			y->percent = (int) ((long long) st.st_size * 100 / size);
-		free(p);
-		free(txt);
-		free(z);
+	free_packs(y);
+	read_store(y);
+	App core, apps[MAX_APPS];
+	app_read(&core, y->adds, CORE);
+	read_installed(y, &core);
+	app_free(&core);
+	int n = apps_list(y->adds, apps);
+	for (int i = 0; i < n; i++) {
+		if (y->np <= MAX_APPS) read_installed(y, &apps[i]);
+		app_free(&apps[i]);
 	}
-	read_versions(y);
+	for (int i = 0; i < y->np; i++) read_stage(y, &y->p[i]);
 }
 
-static int compare(const char *a, const char *b)
+/* A newer version than the installed one is published. */
+static bool can_update(const Pack *p) { return p->installed && p->nv && version_compare(p->v[0].tag, p->have) > 0; }
+
+static bool getting(const Sync *y, const Pack *p, const Version *v)
 {
-	int x[3], z[3];
-	if (sscanf(a, "v%d.%d.%d", &x[0], &x[1], &x[2]) != 3 || sscanf(b, "v%d.%d.%d", &z[0], &z[1], &z[2]) != 3) return 0;
-	for (int i = 0; i < 3; i++)
-		if (x[i] != z[i]) return x[i] > z[i] ? 1 : -1;
-	return 0;
+	char  *key  = xasprintf(" %s %s", p->id, v->tag);
+	size_t n    = strlen(key);
+	char  *at   = y->running[V_GET] ? strstr(y->state[V_GET], key) : NULL;
+	bool   mine = at && (at[n] == ' ' || !at[n]);
+	free(key);
+	return mine;
 }
 
-static bool getting(const Sync *y, const char *tag)
+/* An app installed with version 0.3, when everything came together, does not say which one it is. */
+static const char *have_of(const Sync *y, const Pack *p) { return p->have[0] ? p->have : tr(y, "an older one", "une ancienne"); }
+
+static char *name_of(const Sync *y, const Pack *p)
 {
-	return y->running[V_GET] && strstr(y->state[V_GET], tag) != NULL;
+	char *name = app_value_in(p->text, "name", y->fr);
+	return name ? name : xstrdup(p->id);
 }
 
 /* ---- drawing ---- */
@@ -329,22 +399,38 @@ static char *send_state(const Sync *y)
 static char *apps_state(const Sync *y)
 {
 	const char *f = failure(y, y->state[V_CHECK]);
-	if (y->running[V_UNDO]) return xstrdup(tr(y, "Going back…", "Retour en arrière…"));
-	if (y->started[V_UNDO] && failure(y, y->state[V_UNDO])) return xstrdup(failure(y, y->state[V_UNDO]));
-	if (y->reverted[0])
-		return xasprintf(tr(y, "%s did not start: back to %s", "%s ne démarrait pas : retour à %s"), y->reverted, y->installed);
-	if (y->running[V_CHECK]) return xstrdup(tr(y, "Looking for versions…", "Recherche des versions…"));
+	int         updates = 0;
+	bool        published = false;
+	for (int i = 0; i < y->np; i++) {
+		const Pack *p = &y->p[i];
+		updates += can_update(p);
+		published |= p->nv > 0;
+		if (!p->reverted[0]) continue;
+		char *name = name_of(y, p);
+		char *say = xasprintf(tr(y, "%s %s did not start: back to %s", "%s %s ne démarrait pas : retour à %s"), name, p->reverted, p->have);
+		free(name);
+		return say;
+	}
+	if (y->running[V_CHECK]) return xstrdup(tr(y, "Looking for apps and updates…", "Recherche des apps et mises à jour…"));
 	if (y->started[V_CHECK] && f) return xstrdup(f);
-	if (y->nv && compare(y->v[0].tag, y->installed) > 0) return xasprintf(tr(y, "%s is available", "%s est disponible"), y->v[0].tag);
-	return xstrdup(y->nv ? tr(y, "Up to date", "À jour") : tr(y, "No version published yet", "Aucune version publiée"));
+	if (updates) return xasprintf(updates > 1 ? tr(y, "%d updates", "%d mises à jour") : tr(y, "%d update", "%d mise à jour"), updates);
+	return xstrdup(published ? tr(y, "Up to date", "À jour") : tr(y, "Nothing published yet", "Rien de publié pour l'instant"));
 }
 
-static char *version_tag(const Sync *y, const Version *v)
+/* A word or two at the right of a package. */
+static char *pack_tag(const Sync *y, const Pack *p)
 {
-	if (!strcmp(v->tag, y->installed)) return xstrdup(tr(y, "Installed", "Installée"));
-	if (!strcmp(v->tag, y->downloaded)) return xstrdup(tr(y, "Ready to install", "Prête à installer"));
-	if (!strcmp(v->tag, y->partial)) return xasprintf("%d %%", y->percent / 5 * 5);
-	if (compare(v->tag, y->installed) > 0) return xstrdup(tr(y, "New", "Nouvelle"));
+	if (p->downloaded[0]) return xstrdup(tr(y, "Ready to install", "Prête à installer"));
+	if (p->partial[0]) return xasprintf("%d %%", p->percent / 5 * 5);
+	if (can_update(p)) return xstrdup(tr(y, "Update", "Mise à jour"));
+	return xstrdup(p->installed ? tr(y, "Installed", "Installée") : "");
+}
+
+static char *version_tag(const Sync *y, const Pack *p, const Version *v)
+{
+	if (p->installed && !strcmp(v->tag, p->have)) return xstrdup(tr(y, "Installed", "Installée"));
+	if (!strcmp(v->tag, p->downloaded)) return xstrdup(tr(y, "Ready to install", "Prête à installer"));
+	if (!strcmp(v->tag, p->partial)) return xasprintf("%d %%", p->percent / 5 * 5);
 	return xstrdup("");
 }
 
@@ -357,69 +443,108 @@ static void header(UI *ui, bool back, bool can_leave, const char *title)
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 }
 
-static void card(UI *ui, int top, const char *title, const char *line, const char *state, int id, const char *label, bool busy)
+static void card(UI *ui, int top, const char *title, const char *state, int id, const char *label, bool busy)
 {
 	Canvas *c = ui->c;
-	Rect    r = rect_make(dp(ui, 40), top, c->w - dp(ui, 80), dp(ui, line ? 290 : 230));
+	Rect    r = rect_make(dp(ui, 40), top, c->w - dp(ui, 80), dp(ui, 230));
 	int     x = r.x + dp(ui, 40), bw = dp(ui, 300), w = r.w - bw - dp(ui, 110);
 	canvas_round_rect(c, r, dp(ui, 24), GRAY_WHITE, dp(ui, 3), GRAY_LIGHT);
 	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), x, top + dp(ui, 85), title, GRAY_BLACK);
-	int at = top + dp(ui, 155);
-	if (line) {
-		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), x, at, line, GRAY_BLACK);
-		at += dp(ui, 65);
-	}
-	paragraph(ui, x, at - dp(ui, 47), w, top + r.h, dp(ui, FS_LABEL), state);
+	paragraph(ui, x, top + dp(ui, 108), w, top + r.h, dp(ui, FS_LABEL), state);
 	ui_button(ui, id, rect_make(r.x + r.w - bw - dp(ui, 35), top + (r.h - dp(ui, 120)) / 2, bw, dp(ui, 120)), label, busy ? BTN_DISABLED : BTN_SECONDARY);
+}
+
+/* A line of a list: something bold, something grey, a state, an arrow. */
+static void row(UI *ui, int id, int top, int h, const char *bold, const char *grey, const char *state)
+{
+	Canvas *c    = ui->c;
+	Rect    r    = rect_make(dp(ui, 40), top, c->w - dp(ui, 80), h);
+	int     base = top + h / 2 + dp(ui, 15), px = dp(ui, FS_LABEL), x = r.x + dp(ui, 40);
+	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_BODY), x, base, bold, GRAY_BLACK);
+	x += MB_MAX((int) text_width(FONT_SANS_BOLD, dp(ui, FS_BODY), bold) + dp(ui, 30), dp(ui, 330));
+	draw_text(c, FONT_SANS, px, x, base, grey, GRAY_DARK);
+	draw_text(c, FONT_SANS_BOLD, px, r.x + r.w - dp(ui, 110) - text_width(FONT_SANS_BOLD, px, state), base, state, GRAY_BLACK);
+	ui_icon(c, ICON_NEXT, rect_make(r.x + r.w - dp(ui, 90), top + (h - dp(ui, 60)) / 2, dp(ui, 60), dp(ui, 60)), GRAY_DARK);
+	canvas_hline(c, r.x, r.x + r.w - 1, top + h - 1, dp(ui, 2), GRAY_LIGHT);
+	if (id) ui_hit(ui, id, r);
 }
 
 static void main_page(UI *ui, const Sync *y)
 {
 	Canvas *c    = ui->c;
-	bool    busy = y->running[V_UNDO] || y->running[V_INSTALL];
+	bool    busy = y->running[V_UNDO] || y->running[V_INSTALL] || y->running[V_REMOVE];
 	header(ui, false, !busy, tr(y, "Sync", "Synchroniser"));
 	char *s = send_state(y), *a = apps_state(y);
-	char *have = xasprintf(tr(y, "Installed: %s", "Installée : %s"), y->installed);
-	card(ui, dp(ui, 190), tr(y, "My notes", "Mes notes"), NULL, s, ID_SEND, tr(y, "Send", "Envoyer"), y->running[V_SEND]);
-	card(ui, dp(ui, 460), tr(y, "Apps", "Applications"), have, a, ID_CHECK, tr(y, "Look again", "Rechercher"), y->running[V_CHECK] || busy);
+	card(ui, dp(ui, 190), tr(y, "My notes", "Mes notes"), s, ID_SEND, tr(y, "Send", "Envoyer"), y->running[V_SEND]);
+	card(ui, dp(ui, 460), tr(y, "Apps", "Applications"), a, ID_CHECK, tr(y, "Look again", "Rechercher"), y->running[V_CHECK] || busy);
 	free(s);
 	free(a);
-	free(have);
-	int top = dp(ui, 790), h = dp(ui, 115);
-	for (int i = 0; i < y->nv; i++, top += h) {
-		const Version *v = &y->v[i];
-		Rect           r = rect_make(dp(ui, 40), top, c->w - dp(ui, 80), h);
-		char          *d = day(y, v->date), *t = version_tag(y, v);
-		int            base = top + dp(ui, 72);
-		draw_text(c, FONT_SANS_BOLD, dp(ui, FS_BODY), r.x + dp(ui, 40), base, v->tag, GRAY_BLACK);
-		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), r.x + dp(ui, 270), base, d, GRAY_DARK);
-		draw_text(c, FONT_SANS_BOLD, dp(ui, FS_LABEL), r.x + r.w - dp(ui, 110) - text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), t), base, t, GRAY_BLACK);
-		ui_icon(c, ICON_NEXT, rect_make(r.x + r.w - dp(ui, 90), top + dp(ui, 28), dp(ui, 60), dp(ui, 60)), GRAY_DARK);
-		canvas_hline(c, r.x, r.x + r.w - 1, top + h - 1, dp(ui, 2), GRAY_LIGHT);
-		if (!busy) ui_hit(ui, ID_VERSION + i, r);
-		free(d);
-		free(t);
-	}
-	if (y->previous[0] && !busy) {
-		char *b = xasprintf(tr(y, "Go back to %s", "Revenir à %s"), y->previous);
-		ui_button(ui, ID_UNDO, rect_make(dp(ui, 40), dp(ui, 1520), c->w - dp(ui, 80), dp(ui, 120)), b, BTN_SECONDARY);
-		free(b);
+	int top = dp(ui, 720), h = MB_MIN(dp(ui, 120), (c->h - top - dp(ui, 20)) / y->np);
+	for (int i = 0; i < y->np; i++) {
+		const Pack *p    = &y->p[i];
+		char       *name = name_of(y, p), *tag = pack_tag(y, p);
+		row(ui, busy ? 0 : ID_PACK + i, top + i * h, h, name, p->installed ? have_of(y, p) : tr(y, "Not installed", "Pas installée"), tag);
+		free(name);
+		free(tag);
 	}
 }
 
-static void version_page(UI *ui, const Sync *y, const Version *v)
+static void versions_page(UI *ui, const Sync *y, const Pack *p)
 {
-	Canvas *c       = ui->c;
-	bool    current = !strcmp(v->tag, y->installed), ready = !strcmp(v->tag, y->downloaded);
-	bool    part = !strcmp(v->tag, y->partial), busy = getting(y, v->tag), installing = y->running[V_INSTALL];
-	int     x = dp(ui, 60), w = c->w - 2 * x, mb = (int) (v->size / 1000000);
-	char   *title = xasprintf("Version %s", v->tag), *d = day(y, v->date);
-	char   *sub = xasprintf(tr(y, "%s, %d MB", "%s, %d Mo"), d, MB_MAX(mb, 1));
-	header(ui, true, !installing, title);
-	draw_text(c, FONT_SANS, dp(ui, FS_LABEL), x, dp(ui, 225), sub, GRAY_DARK);
-	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), x, dp(ui, 325), tr(y, "What is new", "Nouveautés"), GRAY_BLACK);
+	char *name = name_of(y, p), *title = xasprintf(tr(y, "%s: versions", "%s : versions"), name);
+	bool  busy = y->running[V_UNDO];
+	header(ui, true, !busy, title);
+	for (int i = 0; i < p->nv; i++) {
+		char *d = day(y, p->v[i].date), *t = version_tag(y, p, &p->v[i]);
+		row(ui, busy ? 0 : ID_VERSION + i, dp(ui, 190 + 120 * i), dp(ui, 120), p->v[i].tag, d, t);
+		free(d);
+		free(t);
+	}
+	const char *f = y->started[V_UNDO] && !strcmp(y->on[V_UNDO], p->id) ? failure(y, y->state[V_UNDO]) : NULL;
+	if (busy || f) paragraph(ui, dp(ui, 60), dp(ui, 1420), ui->c->w - dp(ui, 120), dp(ui, 1500), dp(ui, FS_LABEL), busy ? tr(y, "Going back…", "Retour en arrière…") : f);
+	if (p->previous[0] && !busy) {
+		char *b = xasprintf(tr(y, "Go back to %s", "Revenir à %s"), p->previous);
+		ui_button(ui, ID_UNDO, rect_make(dp(ui, 40), dp(ui, 1520), ui->c->w - dp(ui, 80), dp(ui, 120)), b, BTN_SECONDARY);
+		free(b);
+	}
+	free(name);
+	free(title);
+}
+
+/* What it is, and what it works better with. */
+static void presentation(UI *ui, Sync *y, const Pack *p)
+{
+	int   x = dp(ui, 60), w = ui->c->w - 2 * x, px = dp(ui, FS_LABEL);
+	char *what = app_value_in(p->text, "about", y->fr), *with = app_value(p->text, "with");
+	int   at = paragraph(ui, x, dp(ui, 170), w, dp(ui, 330), px, what ? what : "");
+	char *have = p->installed ? xasprintf(tr(y, "Installed: %s", "Installée : %s"), have_of(y, p)) : xstrdup(tr(y, "Not installed", "Pas installée"));
+	Pack *more = with ? find_pack(y, with) : NULL;
+	if (more && !more->installed) {
+		char *name = name_of(y, more), *line = xasprintf(tr(y, "%s. Works better with: %s", "%s. Marche mieux avec : %s"), have, name);
+		free(name);
+		free(have);
+		have = line;
+	}
+	paragraph(ui, x, at + dp(ui, 8), w, dp(ui, 390), px, have);
+	free(have);
+	free(what);
+	free(with);
+}
+
+/* One version of a package. shown alone: from the list of versions. */
+static void version_page(UI *ui, Sync *y, const Pack *p, const Version *v, bool alone)
+{
+	Canvas     *c       = ui->c;
+	const Pack *core    = find_pack(y, CORE);
+	bool        current = p->installed && !strcmp(v->tag, p->have), ready = !strcmp(v->tag, p->downloaded);
+	bool        part = !strcmp(v->tag, p->partial), busy = getting(y, p, v), installing = y->running[V_INSTALL];
+	bool        first = !p->installed, too_old = version_compare(v->needs, core->have) > 0 && version_compare(core->have, "v0.0.0") >= 0;
+	int         x = dp(ui, 60), w = c->w - 2 * x, mb = (int) (v->size / 1000000), at = dp(ui, 470), bottom = dp(ui, 1080);
+	char       *d = day(y, v->date), *sub = xasprintf("%s, %s", v->tag, d);
+	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), x, at, tr(y, "What is new", "Nouveautés"), GRAY_BLACK);
+	draw_text(c, FONT_SANS, dp(ui, FS_LABEL), x + w - text_width(FONT_SANS, dp(ui, FS_LABEL), sub), at, sub, GRAY_DARK);
 	char *notes = xstrdup(v->notes[0] ? v->notes : tr(y, "Nothing written", "Rien d'écrit")), *save = NULL;
-	int   at = dp(ui, 340), bottom = dp(ui, 1080);
+	at += dp(ui, 15);
 	for (char *l = strtok_r(notes, "\n", &save); l && at < bottom - dp(ui, 70); l = strtok_r(NULL, "\n", &save)) {
 		canvas_fill_rect(c, rect_make(x, at + dp(ui, 34), dp(ui, 12), dp(ui, 12)), GRAY_BLACK);
 		at = paragraph(ui, x + dp(ui, 40), at, w - dp(ui, 40), bottom, dp(ui, FS_LABEL), l) + dp(ui, 16);
@@ -427,10 +552,11 @@ static void version_page(UI *ui, const Sync *y, const Version *v)
 	free(notes);
 
 	char       *say;
-	const char *why = !y->running[V_GET] && part ? failure(y, y->state[V_GET]) : NULL;
+	bool        ours = y->started[V_GET] && !strcmp(y->on[V_GET], p->id);
+	const char *why  = !y->running[V_GET] && part && ours ? failure(y, y->state[V_GET]) : NULL;
 	if (why && !strcmp(y->state[V_GET], "fail stopped")) why = tr(y, "Paused.", "En pause.");
-	const char *bad = y->started[V_INSTALL] && !installing ? failure(y, y->state[V_INSTALL]) : NULL;
-	int         pct = y->percent / 5 * 5; /* a step of 5 is enough for e-ink */
+	const char *bad = y->started[V_INSTALL] && !strcmp(y->on[V_INSTALL], p->id) && !installing ? failure(y, y->state[V_INSTALL]) : NULL;
+	int         pct = p->percent / 5 * 5; /* a step of 5 is enough for e-ink */
 	if (installing) say = xstrdup(tr(y, "Installing: do not switch the Kobo off", "Installation : n'éteins pas la Kobo"));
 	else if (current) say = xstrdup(tr(y, "This is the version in use", "C'est la version en cours"));
 	else if (ready) say = xstrdup(tr(y, "Downloaded and checked. Nothing changes until you install it.", "Téléchargée et vérifiée. Rien ne change tant que tu ne l'installes pas."));
@@ -438,16 +564,17 @@ static void version_page(UI *ui, const Sync *y, const Version *v)
 	else if (busy && str_starts_with(y->state[V_GET], "again"))
 		say = xasprintf(tr(y, "%d %%. The connection was lost: trying again…", "%d %%. Connexion perdue : nouvel essai…"), pct);
 	else if (busy) say = xasprintf(tr(y, "%d %%. You can leave this page, it goes on.", "%d %%. Tu peux quitter cette page, ça continue."), pct);
+	else if (too_old) say = xasprintf(tr(y, "Needs inkapp %s: update inkapp first.", "Demande inkapp %s : mets d'abord inkapp à jour."), v->needs);
 	else if (part) say = xasprintf(tr(y, "%d %% downloaded. %s", "%d %% téléchargés. %s"), pct, why ? why : "");
 	else if (bad) say = xstrdup(bad);
-	else if (y->started[V_GET] && !y->running[V_GET] && failure(y, y->state[V_GET])) say = xstrdup(failure(y, y->state[V_GET]));
-	else say = xstrdup(tr(y, "Not downloaded", "Pas téléchargée"));
-	paragraph(ui, x, dp(ui, 1110), w, dp(ui, 1235), dp(ui, FS_LABEL), say);
+	else if (ours && !y->running[V_GET] && failure(y, y->state[V_GET])) say = xstrdup(failure(y, y->state[V_GET]));
+	else say = xstrdup("");
+	paragraph(ui, x, dp(ui, 1085), w, dp(ui, 1210), dp(ui, FS_LABEL), say);
 	free(say);
-	if (busy || part) ui_progress(c, rect_make(x, dp(ui, 1250), w, dp(ui, 14)), pct, 100);
+	if (busy || part) ui_progress(c, rect_make(x, dp(ui, 1220), w, dp(ui, 14)), pct, 100);
 
-	Rect b = rect_make(dp(ui, 40), dp(ui, 1310), c->w - dp(ui, 80), dp(ui, 140)), b2 = b;
-	b2.y += dp(ui, 170);
+	Rect b = rect_make(dp(ui, 40), dp(ui, 1255), c->w - dp(ui, 80), dp(ui, 130)), b2 = b;
+	b2.y += dp(ui, 145);
 	if (installing || current) {
 	} else if (ready) {
 		ui_button(ui, ID_INSTALL, b, tr(y, "Install now", "Installer maintenant"), BTN_PRIMARY);
@@ -460,48 +587,77 @@ static void version_page(UI *ui, const Sync *y, const Version *v)
 		ui_button(ui, ID_GET, b, tr(y, "Continue", "Reprendre"), BTN_PRIMARY);
 		ui_button(ui, ID_ERASE, b2, tr(y, "Delete the download", "Effacer le téléchargement"), BTN_SECONDARY);
 	} else {
-		char *label = xasprintf(tr(y, "Download (%d MB)", "Télécharger (%d Mo)"), MB_MAX(mb, 1));
-		ui_button(ui, ID_GET, b, label, BTN_PRIMARY);
+		const char *what  = first || alone ? tr(y, "Download (%d MB)", "Télécharger (%d Mo)") : tr(y, "Download the update (%d MB)", "Télécharger la mise à jour (%d Mo)");
+		char       *label = xasprintf(what, MB_MAX(mb, 1));
+		ui_button(ui, ID_GET, b, label, too_old ? BTN_DISABLED : BTN_PRIMARY);
 		free(label);
 	}
-	free(title);
 	free(d);
 	free(sub);
 }
 
-static const Version *opened(const Sync *y)
+static void pack_page(UI *ui, Sync *y, const Pack *p)
 {
-	for (int i = 0; i < y->nv; i++)
-		if (!strcmp(y->v[i].tag, y->open)) return &y->v[i];
-	return NULL;
+	const Version *v = p->nv ? &p->v[0] : NULL;
+	for (int i = 0; i < p->nv; i++)
+		if (!strcmp(p->v[i].tag, y->version)) v = &p->v[i];
+	char *name = name_of(y, p);
+	bool  busy = y->running[V_INSTALL] || y->running[V_REMOVE], alone = y->version[0];
+	header(ui, true, !busy, name);
+	free(name);
+	presentation(ui, y, p);
+	if (v) version_page(ui, y, p, v, alone);
+	if (alone || busy) return;
+	int  top = dp(ui, 1555), h = dp(ui, 100), w = (ui->c->w - dp(ui, 120)) / 2;
+	if (p->nv > 1 || p->previous[0]) ui_button(ui, ID_VERSIONS, rect_make(dp(ui, 40), top, w, h), tr(y, "Other versions", "Autres versions"), BTN_QUIET);
+	if (p->installed && strcmp(p->id, CORE))
+		ui_button(ui, ID_REMOVE, rect_make(dp(ui, 80) + w, top, w, h),
+		          y->sure ? tr(y, "Tap again: notes stay", "Retape : notes gardées") : tr(y, "Remove", "Retirer"), y->sure ? BTN_SECONDARY : BTN_QUIET);
 }
 
-static void render(UI *ui, const Sync *y)
+static void render(UI *ui, Sync *y)
 {
-	const Version *v = opened(y);
+	const Pack *p = find_pack(y, y->open);
 	ui_begin(ui);
 	canvas_reset_clip(ui->c);
 	canvas_clear(ui->c, GRAY_WHITE);
-	if (v) version_page(ui, y, v);
-	else main_page(ui, y);
+	if (!p) main_page(ui, y);
+	else if (y->versions && !y->version[0]) versions_page(ui, y, p);
+	else pack_page(ui, y, p);
+}
+
+/* For what takes a moment: the next picture shows it done. */
+static void start_and_wait(Sync *y, Verb v, const char *id)
+{
+	start(y, v, id, "");
+	for (int i = 0; i < 300 && is_running(y, v); i++) nanosleep(&(struct timespec) { 0, 10 * 1000000 }, NULL);
 }
 
 /* Returns false to close the screen. */
 static bool tap(Sync *y, int id)
 {
-	const Version *v = opened(y);
+	const Pack *p    = find_pack(y, y->open);
+	bool        sure = y->sure;
+	y->sure          = false;
 	if (id == ID_CLOSE) return false;
-	if (id == ID_BACK) y->open[0] = 0;
-	else if (id == ID_SEND) start(y, V_SEND, NULL);
-	else if (id == ID_CHECK) start(y, V_CHECK, NULL);
-	else if (id == ID_UNDO) start(y, V_UNDO, NULL);
-	else if (id == ID_GET && v && !y->running[V_GET]) start(y, V_GET, v->tag);
+	if (id == ID_BACK) {
+		if (y->version[0]) y->version[0] = 0;
+		else if (y->versions) y->versions = false;
+		else y->open[0] = 0;
+	} else if (id == ID_SEND) start(y, V_SEND, CORE, "");
+	else if (id == ID_CHECK) start(y, V_CHECK, CORE, "");
+	else if (id >= ID_PACK && id < ID_PACK + y->np) snprintf(y->open, sizeof y->open, "%s", y->p[id - ID_PACK].id);
+	else if (!p) return true;
+	else if (id == ID_VERSIONS) y->versions = true;
+	else if (id >= ID_VERSION && id < ID_VERSION + p->nv) snprintf(y->version, sizeof y->version, "%s", p->v[id - ID_VERSION].tag);
+	else if (id == ID_UNDO) start(y, V_UNDO, p->id, "");
 	else if (id == ID_STOP) stop(y, V_GET);
-	else if (id == ID_ERASE) {
-		start(y, V_ERASE, NULL);
-		for (int i = 0; i < 300 && is_running(y, V_ERASE); i++) nanosleep(&(struct timespec) { 0, 10 * 1000000 }, NULL);
-	} else if (id == ID_INSTALL && !y->running[V_GET]) start(y, V_INSTALL, NULL);
-	else if (id >= ID_VERSION && id < ID_VERSION + y->nv) snprintf(y->open, sizeof y->open, "%s", y->v[id - ID_VERSION].tag);
+	else if (id == ID_ERASE) start_and_wait(y, V_ERASE, p->id);
+	else if (id == ID_REMOVE && !sure) y->sure = true;
+	else if (id == ID_REMOVE) start_and_wait(y, V_REMOVE, p->id);
+	else if (y->running[V_GET]) return true;
+	else if (id == ID_INSTALL) start(y, V_INSTALL, p->id, "");
+	else if (id == ID_GET && p->nv) start(y, V_GET, p->id, y->version[0] ? y->version : p->v[0].tag);
 	return true;
 }
 
@@ -529,7 +685,7 @@ int main(int argc, char **argv)
 	y.run    = xstrdup(run);
 	y.config = path_join(data, "config.txt");
 	y.log    = path_join(data, "sync.log");
-	y.list   = path_join(data, "releases.txt");
+	y.list   = path_join(data, "store.txt");
 	log_open_file(y.log);
 	char *fonts = path_join(root, "fonts");
 	if (!fonts_init(fonts)) {
@@ -545,7 +701,7 @@ int main(int argc, char **argv)
 	screen_init(&s, &info);
 	ui.c   = s.canvas;
 	ui.dpi = info.dpi;
-	start(&y, V_CHECK, NULL);
+	start(&y, V_CHECK, CORE, "");
 	refresh(&y);
 	render(&ui, &y);
 	screen_update(&s, REFRESH_UI);
@@ -561,7 +717,7 @@ int main(int argc, char **argv)
 		if ((ev.type == EV_TOUCH_DOWN || ev.type == EV_PEN_DOWN) && !tap(&y, ui_hit_test(&ui, ev.x, ev.y))) break;
 		refresh(&y);
 		for (Verb v = V_INSTALL; v <= V_UNDO; v++)
-			if (y.started[v] && !y.running[v] && str_starts_with(y.state[v], "ok")) code = EXIT_AGAIN;
+			if (y.started[v] && !y.running[v] && !strcmp(y.on[v], CORE) && str_starts_with(y.state[v], "ok")) code = EXIT_AGAIN;
 		if (code) break;
 		render(&ui, &y);
 		screen_update(&s, REFRESH_UI);
@@ -570,6 +726,6 @@ int main(int argc, char **argv)
 	platform_shutdown();
 	screen_free(&s);
 	fonts_shutdown();
-	free_versions(&y);
+	free_packs(&y);
 	return code;
 }

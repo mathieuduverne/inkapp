@@ -1,0 +1,6 @@
+name=Math Lab
+icon=∑
+about=Ideas to play with, and full courses
+about-fr=Des idées à manipuler et des cours complets
+core=v0.4.0
+with=handwriting

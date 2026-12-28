@@ -34,4 +34,17 @@ sh "$NEW/mathlab.sh"
 mv "$TMP/mathbook" "$TMP/gone" && rm -r "$NEW/data"
 sh "$NEW/mathlab.sh"
 [ ! -e "$NEW/data/import.txt" ] || { echo "package: imported from nowhere"; exit 1; }
+# the handwriting models: those of version 0.3 serve until their package is there, then go; one's own moves with them
+grep -q -- "--models $NEW/models " "$NEW/data/launch.log" || grep -q -- "--models $NEW/models$" "$NEW/data/launch.log" || { cat "$NEW/data/launch.log"; echo "package: old models not used"; exit 1; }
+mkdir -p "$NEW/models/mine" "$TMP/inkapp/handwriting"
+touch "$NEW/models/math.seq" "$NEW/models/line.pte" "$NEW/models/lexicon-fr.txt" "$NEW/models/mine/math.seq" "$TMP/inkapp/handwriting/version.txt"
+sh "$NEW/mathlab.sh"
+tail -n1 "$NEW/data/launch.log" | grep -q -- "--models $TMP/inkapp/handwriting$" && [ ! -e "$NEW/models" ] && [ -e "$TMP/inkapp/handwriting/mine/math.seq" ] || { cat "$NEW/data/launch.log"; echo "package: models not moved"; exit 1; }
+# tools/pack.sh and tools/dist.sh
+mkdir -p "$TMP/src/packaging" && echo "name=Try me" > "$TMP/src/app.txt" && touch "$TMP/src/packaging/zz-test.sh" "$TMP/src/one.txt"
+trap 'rm -rf "$TMP" build/kobo/packages/zz-test' EXIT
+tools/pack.sh zz-test v0.1.0 "$TMP/src/app.txt" "$TMP"/src/packaging/* more/: "$TMP/src/one.txt" > /dev/null
+[ "$(tr '\n' ' ' < build/kobo/packages/zz-test/.adds/inkapp/zz-test/files.txt)" = "LICENSE app.txt files.txt more/one.txt version.txt zz-test.sh " ] || { echo "package: wrong list of files"; exit 1; }
+tools/dist.sh zz-test v0.1.0 > "$TMP/dist.log" && { echo "package: published without notes"; exit 1; }
+grep -q "releases/zz-test-v0.1.0.md" "$TMP/dist.log" || { cat "$TMP/dist.log"; exit 1; }
 echo "package OK: Math Workbook taken over, also when used later; archive untouched"

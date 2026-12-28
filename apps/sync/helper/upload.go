@@ -18,20 +18,31 @@ const (
 	maxLog  = 1 << 20  // only the end of a longer log is sent
 )
 
-// The apps' data folders, in .adds/, and their name in the repository. The
-// system trace (.adds/inkapp-trace) is not here on purpose: it names the books
-// Nickel opens. Nor is Sync's own data folder, which holds the token.
-var sources = []struct{ dir, name string }{
-	{"mathlab/data", "mathlab"},
-	{"mathbook/data", "mathbook"}, // Math Workbook, the archive: people still write in it
-	{"inkapp/data", "inkapp"},
-	{"inkapp/chess/data", "chess"},
+type source struct{ dir, name string }
+
+// sources gives the data folders in .adds/ and their name in the repository:
+// inkapp's own, and one for each app. The system trace (.adds/inkapp-trace) is
+// not here on purpose: it names the books Nickel opens. Nor is Sync's data
+// folder, which holds the token.
+func sources(adds string) []source {
+	all := []source{
+		{"mathlab/data", "mathlab"},
+		{"mathbook/data", "mathbook"}, // Math Workbook, the archive: people still write in it
+		{"inkapp/data", "inkapp"},
+	}
+	entries, _ := os.ReadDir(filepath.Join(adds, core))
+	for _, e := range entries {
+		if e.IsDir() && e.Name() != core && validID(e.Name()) {
+			all = append(all, source{core + "/" + e.Name() + "/data", e.Name()})
+		}
+	}
+	return all
 }
 
 // collect reads every file to send: repository path -> content.
 func collect(adds string) (map[string][]byte, error) {
 	files := map[string][]byte{}
-	for _, s := range sources {
+	for _, s := range sources(adds) {
 		root := filepath.Join(adds, s.dir)
 		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 			if errors.Is(err, fs.ErrNotExist) {

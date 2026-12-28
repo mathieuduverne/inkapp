@@ -21,41 +21,44 @@ printf 'tap 632 490\nshot chess-09-resumed\n' > "$TMP/resume.txt"
 build/host/chess --root "$ROOT" --data "$TMP/chess" --sim "$TMP/resume.txt" --shots "$SHOTS" 2>> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
 grep -q "game resumed: 3 move(s)" "$TMP/chess.log" || { tail "$TMP/chess.log"; echo "chess: game not resumed"; exit 1; }
 
-# launcher: a missing app is shown as not installed, or hidden if its line starts
-# with "?"; a tap prints the command
-mkdir -p "$TMP/apps/chess" && touch "$TMP/apps/chess/chess.sh"
-ln -sfn "$(pwd)/core/assets/fonts" "$TMP/apps/fonts"
-printf '# test list\nMath Lab|∑|Maths in ink|/nonexistent/mathlab.sh\n?Archive|∑|Hidden when missing|/nonexistent/mathbook.sh\nChess|♚|Two players or against a bot|chess/chess.sh --x\n?Kept|∑|Shown when present|chess/chess.sh --y\nbad line\n' > "$TMP/apps/apps.txt"
-OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim tests/sim/launcher.txt --shots "$SHOTS" 2> "$TMP/launcher.log") || { cat "$TMP/launcher.log"; echo "launcher: no app started"; exit 1; }
-[ "$OUT" = "chess/chess.sh --x" ] || { echo "launcher printed: $OUT"; exit 1; }
-grep -q "3 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
+# launcher: the installed apps, Math Lab first, then the owner's own list; a tap prints the command
+A="$TMP/.adds/inkapp"
+mkdir -p "$A/chess" "$A/tool/data" "$A/handwriting" "$A/removed/data" "$A/own" "$TMP/.adds/mathlab"
+ln -sfn "$(pwd)/core/assets/fonts" "$A/fonts"
+A=$(realpath "$A")
+cp apps/math/app.txt "$TMP/.adds/mathlab/"; cp apps/chess/app.txt "$A/chess/"; cp core/models/app.txt "$A/handwriting/"
+touch "$TMP/.adds/mathlab/mathlab.sh" "$A/chess/chess.sh" "$A/tool/tool.sh" "$A/own/own.sh"
+echo v0.4.0 | tee "$A/version.txt" "$A/chess/version.txt" > "$A/handwriting/version.txt"
+printf '# test list\nMath Lab|∑|From version 0.3|%s\n?Gone|∑|Not there|/nonexistent/mathbook.sh\nOwn|●|Something of mine|own/own.sh --x\nSync|⇅|Old line|sync/sync.sh\nbad line\n' "$A/../mathlab/mathlab.sh" > "$A/apps.txt"
+launch() { build/host/launcher --root "$A" --data "$TMP/launcher" --shots "$SHOTS" "$@" 2> "$TMP/launcher.log"; }
+OUT=$(launch --sim tests/sim/launcher.txt) || { cat "$TMP/launcher.log"; echo "launcher: no app started"; exit 1; }
+[ "$OUT" = "$A/chess/chess.sh" ] || { echo "launcher printed: $OUT"; exit 1; }
+grep -q " 3 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
 grep -q "line ignored" "$TMP/launcher.log" || { echo "launcher: bad line not reported"; exit 1; }
+printf 'tap 632 775\n' > "$TMP/own.txt"
+[ "$(launch --sim "$TMP/own.txt")" = "own/own.sh --x" ] || { echo "launcher: the owner's own app does not start"; exit 1; }
 # the close button prints nothing and exits 1
-set +e; OUT=$(printf 'tap 1185 75\n' > "$TMP/close.txt"; build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/close.txt" 2>/dev/null); RC=$?; set -e
+printf 'tap 1185 75\n' > "$TMP/close.txt"
+set +e; OUT=$(launch --sim "$TMP/close.txt"); RC=$?; set -e
 [ "$RC" = 1 ] && [ -z "$OUT" ] || { echo "launcher: close gave $RC '$OUT'"; exit 1; }
-# Sync has its own place under the list; the language button is Math Lab's setting
-mkdir -p "$TMP/apps/sync/data" "$TMP/mathlab/data" && touch "$TMP/apps/sync/sync.sh"
-echo v0.1.0 > "$TMP/apps/version.txt"; echo "= v0.2.0 2026-12-26 1" > "$TMP/apps/sync/data/releases.txt"; echo "other 1" > "$TMP/mathlab/data/settings.txt"
-printf 'Math Lab|∑|Ideas to play with, and full courses|/nonexistent/mathlab.sh\nChess|♚|Two players, or against a bot with six levels|chess/chess.sh\nSync|⇅|Old line|sync/sync.sh\n' > "$TMP/apps/apps.txt"
+# Sync has its own place under the list, and says what can be updated; the language button is Math Lab's setting
+mkdir -p "$A/sync/data" "$TMP/.adds/mathlab/data" && touch "$A/sync/sync.sh"
+printf '@ inkapp\nname=inkapp\n= v0.4.0 2026-12-26 1 -\n@ chess\nname=Chess\nname-fr=Échecs\n= v0.5.0 2026-12-26 1 -\n= v0.4.0 2026-12-26 1 -\n@ other\nname=Other\n= v0.9.0 2026-12-26 1 -\n' > "$A/sync/data/store.txt"
+echo "other 1" > "$TMP/.adds/mathlab/data/settings.txt"
 printf 'shot launcher-02-sync\ntap 980 75\nshot launcher-03-french\ntap 632 1570\n' > "$TMP/sync.txt"
-OUT=$(build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/sync.txt" --shots "$SHOTS" 2> /dev/null)
-[ "$OUT" = "sync/sync.sh" ] || { echo "launcher: Sync gave '$OUT'"; exit 1; }
-[ "$(cat "$TMP/mathlab/data/settings.txt")" = "$(printf 'lang fr\nother 1')" ] || { echo "launcher: language not saved"; exit 1; }
-# the old Math Workbook, still in the list of an updated Kobo, is hidden once Math Lab is there
-mkdir -p "$TMP/mathbook" && touch "$TMP/mathbook/mathbook.sh"
-printf '?Math Workbook (archive)|∑|The old maths app|%s/mathbook/mathbook.sh\nChess|♚|Two players|chess/chess.sh\n' "$TMP" > "$TMP/apps/old.txt"
-cp "$TMP/apps/apps.txt" "$TMP/apps/apps.keep" && cp "$TMP/apps/old.txt" "$TMP/apps/apps.txt"
-count() { build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/close.txt" 2>&1 | sed -n 's/.* \([0-9]*\) app(s).*/\1/p'; }
-[ "$(count)" = 2 ] || { echo "launcher: Math Workbook hidden without Math Lab"; exit 1; }
-touch "$TMP/mathlab/mathlab.sh"
-[ "$(count)" = 1 ] || { echo "launcher: Math Workbook still in the list"; exit 1; }
-mv "$TMP/apps/apps.keep" "$TMP/apps/apps.txt"
+[ "$(launch --sim "$TMP/sync.txt")" = "sync/sync.sh" ] || { echo "launcher: Sync does not start"; exit 1; }
+[ "$(cat "$TMP/.adds/mathlab/data/settings.txt")" = "$(printf 'lang fr\nother 1')" ] || { echo "launcher: language not saved"; exit 1; }
+# nothing installed: says where apps come from
+mkdir -p "$TMP/empty/inkapp" && ln -sfn "$(pwd)/core/assets/fonts" "$TMP/empty/inkapp/fonts"
+printf 'shot launcher-05-empty\ntap 1185 75\n' > "$TMP/empty.txt"
+A="$TMP/empty/inkapp" launch --sim "$TMP/empty.txt" || true
+grep -q " 0 app(s)" "$TMP/launcher.log" || { echo "launcher: apps from nowhere"; exit 1; }
 # the debug version says what it is
 printf 'shot launcher-04-debug\n' > "$TMP/debug.txt"
-INKAPP_DEBUG=1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/debug.txt" --shots "$SHOTS" > /dev/null 2>&1 || true
+INKAPP_DEBUG=1 launch --sim "$TMP/debug.txt" || true
 # the switch turns it on, then off, and asks for a restart
 printf 'tap 632 1430\n' > "$TMP/switch.txt"
-switch() { INKAPP_DEBUG=$1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/switch.txt" 2> /dev/null; }
+switch() { INKAPP_DEBUG=$1 launch --sim "$TMP/switch.txt"; }
 [ "$(switch "")" = restart ] && [ -f "$TMP/launcher/debug" ] || { echo "launcher: debug mode not switched on"; exit 1; }
 [ "$(switch 1)" = restart ] && [ ! -e "$TMP/launcher/debug" ] || { echo "launcher: debug mode not switched off"; exit 1; }
 

@@ -1,14 +1,15 @@
 // inkapp-sync: the network half of Sync (docs/sync.md).
 //
-//	inkapp-sync VERB --adds DIR --config FILE --run DIR [--log FILE] [--version TAG]
+//	inkapp-sync VERB --adds DIR --config FILE --run DIR [--log FILE] [--app ID] [--version V]
 //
 //	send      what the learner wrote and the apps' logs go to a private GitHub repository,
 //	          and the models trained on it come back (models.go)
-//	check     lists the published versions of the apps
-//	get       downloads --version and unpacks it next to the apps; goes on where it stopped
+//	check     lists what is published: inkapp itself and each app, with their versions
+//	get       downloads --version of --app and unpacks it next to the apps; goes on where it stopped
 //	install   puts the downloaded version in place; finishes an installation cut short
 //	undo      goes back to the version before
 //	erase     forgets a download
+//	remove    takes an app off the Kobo; what it saved stays
 //
 // It is written in Go, unlike the apps, because it needs HTTPS: Go's TLS and
 // the root certificates are inside the static binary, and the Kobo's own
@@ -157,7 +158,7 @@ func log(err error) {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: inkapp-sync send|check|get|install|undo|erase --adds DIR --config FILE --run DIR")
+		fmt.Fprintln(os.Stderr, "usage: inkapp-sync send|check|get|install|undo|erase|remove --adds DIR --config FILE --run DIR")
 		os.Exit(2)
 	}
 	verb := os.Args[1]
@@ -165,6 +166,7 @@ func main() {
 	adds := fs.String("adds", "/mnt/onboard/.adds", "folder holding mathlab/ and inkapp/")
 	conf := fs.String("config", "", "repo=, token= (docs/sync.md)")
 	run := fs.String("run", "/tmp/inkapp-sync", "folder of the files the screen reads")
+	app := fs.String("app", core, "package to work on: inkapp, or the id of an app")
 	version := fs.String("version", "", "version to download, such as v0.2.0")
 	fs.StringVar(&logPath, "log", "", "log file")
 	fs.Parse(os.Args[2:])
@@ -184,16 +186,23 @@ func main() {
 
 	cfg := readConfig(*conf)
 	public := &github{api: "https://api.github.com", client: http.DefaultClient, limit: time.Minute} // no token: the app repository is public
-	u := &updater{adds: *adds, skip: filepath.Join(filepath.Dir(*conf), "skip.txt")}
+	u := &updater{adds: *adds, id: *app}
 	arg, err := "", error(nil)
+	if !validID(*app) {
+		err = fail("release", "no such package: %q", *app)
+	}
 	set("wait", "")
-	switch verb {
+	todo := verb
+	if err != nil {
+		todo = ""
+	}
+	switch todo {
 	case "send", "check":
 		if err = waitNetwork("api.github.com:443", 45*time.Second); err != nil {
 			break
 		}
 		if verb == "check" {
-			err = check(public, cfg.app, filepath.Join(filepath.Dir(*conf), "releases.txt"))
+			err = check(public, cfg.app, filepath.Join(filepath.Dir(*conf), "store.txt"))
 			break
 		}
 		gh := &github{api: public.api, client: http.DefaultClient, token: cfg.token, limit: 5 * time.Minute}
@@ -220,15 +229,17 @@ func main() {
 			}
 		}
 	case "get":
-		arg = *version
-		err = u.get(public, cfg.app, *version, set)
+		arg = *app + " " + *version
+		err = u.get(public, cfg.app, *version, func(code, arg string) { set(code, *app+" "+arg) })
 	case "install":
-		arg, err = u.install()
+		_, err = u.install()
 	case "undo":
 		err = u.undo()
-		arg = u.installed()
 	case "erase":
 		err = u.erase()
+	case "remove":
+		err = u.remove()
+	case "":
 	default:
 		err = fail("release", "unknown verb %q", verb)
 	}

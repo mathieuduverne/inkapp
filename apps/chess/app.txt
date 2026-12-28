@@ -1,0 +1,6 @@
+name=Chess
+name-fr=Échecs
+icon=♚
+about=Two players, or against a bot with six levels
+about-fr=À deux, ou contre un robot à six niveaux
+core=v0.4.0

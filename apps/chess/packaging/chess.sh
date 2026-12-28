@@ -8,5 +8,5 @@ ROOT="$(dirname "$DIR")" # fonts are shared: ROOT/fonts
 ADDS="$(dirname "$ROOT")" APP=chess
 [ -f "$ROOT/sync/trial.sh" ] && . "$ROOT/sync/trial.sh"
 mkdir -p "$DIR/data"
-. "$ROOT/debug.sh"
+[ -f "$ROOT/debug.sh" ] && . "$ROOT/debug.sh"
 exec "$DIR/chess-bin" --root "$ROOT" --data "$DIR/data" >> "$DIR/data/launch.log" 2>&1
