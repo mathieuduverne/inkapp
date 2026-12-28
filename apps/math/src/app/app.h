@@ -16,6 +16,7 @@
 #include "paper/paper.h"
 #include "platform/io.h"
 #include "ui/ui.h"
+#include "util/settings.h"
 
 typedef enum { SCR_HOME, SCR_COURSE, SCR_LESSON, SCR_SUMMARY } ScreenId;
 
@@ -117,7 +118,8 @@ typedef struct App {
 	int          nav_count;   /* screen changes since the last full refresh */
 	bool         quit;
 	Paper        paper;       /* the scratch paper */
-	Lang         lang;        /* interface and course language (data/settings.txt) */
+	Settings     settings;    /* those of inkapp */
+	Lang         lang;        /* interface and course language */
 	int          today;
 } App;
 
@@ -127,7 +129,8 @@ void app_navigated(App *a); /* call after switching screen or item */
 void app_go(App *a, ScreenId s);
 
 /* settings (data/settings.txt) */
-void app_settings_load(App *a);
+void app_follow_settings(App *a);
+void app_clean_screen(App *a); /* the next picture flashes, unless the owner wants few of them */
 void app_set_lang(App *a, Lang lang);
 Lang lang_other(Lang lang); /* the language the translate button switches to */
 

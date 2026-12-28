@@ -9,6 +9,4 @@ ADDS="$(dirname "$ROOT")" APP=playground
 [ -f "$ROOT/sync/trial.sh" ] && . "$ROOT/sync/trial.sh"
 mkdir -p "$DIR/data"
 [ -f "$ROOT/debug.sh" ] && . "$ROOT/debug.sh"
-SPEAK=en
-grep -q '^lang fr' "$ADDS/mathlab/data/settings.txt" 2> /dev/null && SPEAK=fr
-exec "$DIR/playground-bin" --root "$DIR" --fonts "$ROOT/fonts" --reading "$ROOT/handwriting" --data "$DIR/data" --lang "$SPEAK" >> "$DIR/data/launch.log" 2>&1
+exec "$DIR/playground-bin" --root "$DIR" --fonts "$ROOT/fonts" --reading "$ROOT/handwriting" --data "$DIR/data" --settings "$ROOT/data/settings.txt" >> "$DIR/data/launch.log" 2>&1

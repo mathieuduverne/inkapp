@@ -1,0 +1,18 @@
+# The Settings of inkapp: used by tests/run_apps.sh, on a Kobo in French.
+shot launcher-03-french
+tap 980 75
+shot launcher-04-settings
+# English, then the other rows from the top
+tap 631 278
+shot launcher-05-settings-en
+tap 1017 278
+tap 631 462
+tap 1017 646
+tap 487 830
+tap 922 1014
+tap 922 1198
+tap 1017 1382
+# twice the same: nothing changes
+tap 1017 1382
+shot launcher-06-settings-all
+tap 75 75

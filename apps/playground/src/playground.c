@@ -2,8 +2,8 @@
  * playground.c - the scratch paper of Math Lab, with a network looking at it:
  * a place to try the models that run on the Kobo, and one's own.
  *
- *   playground --root DIR --fonts DIR --reading DIR --data DIR [--lang fr]
- *                                             (simulator: --sim SCRIPT ...)
+ *   playground --root DIR --fonts DIR --reading DIR --data DIR
+ *              [--settings FILE]               (simulator: --sim SCRIPT ...)
  *
  * The networks at the top: "Paper" is none, Formula and Text are the
  * recognisers of Math Lab (their models are in --reading, the package
@@ -29,6 +29,7 @@
 #include "recog/recog.h"
 #include "ui/ui.h"
 #include "util/apps.h"
+#include "util/settings.h"
 #include "util/util.h"
 #ifdef INKAPP_EXECUTORCH
 #include "ml/net_et.h"
@@ -216,7 +217,7 @@ static void look_with_network(Play *y, const RStroke *ink, int n)
 	if (!y->net || net_et_outputs(y->net) != y->nlabels) {
 		y->trouble = y->net ? xasprintf(tr(y, "It gives %d scores, and labels.txt has %d names.", "Il donne %d scores, et labels.txt a %d noms."),
 		                                net_et_outputs(y->net), y->nlabels)
-		                    : xstrdup(net_et_error());
+		                    : xstrdup(net_et_error(y->fr));
 		LOG_WARN("model %s: %s", m->id, y->trouble);
 		return;
 	}
@@ -231,7 +232,7 @@ static void look_with_network(Play *y, const RStroke *ink, int n)
 	bool ok = net_et_run(y->net, in, out);
 	clock_gettime(CLOCK_MONOTONIC, &b);
 	y->ms = (float) ((double) (b.tv_sec - a.tv_sec) * 1e3 + (double) (b.tv_nsec - a.tv_nsec) / 1e6);
-	if (!ok) y->trouble = xstrdup(net_et_error());
+	if (!ok) y->trouble = xstrdup(net_et_error(y->fr));
 	for (; ok && y->ntop < TOP && y->ntop < y->nlabels; y->ntop++) {
 		int best = 0;
 		for (int i = 1; i < y->nlabels; i++)
@@ -540,16 +541,16 @@ static void run(Play *y)
 int main(int argc, char **argv)
 {
 	Play        y = { 0 };
-	const char *fonts = NULL, *reading = NULL;
+	const char *fonts = NULL, *reading = NULL, *settings = NULL;
 	for (int i = 1; i + 1 < argc; i++) {
 		if (!strcmp(argv[i], "--root")) y.root = argv[++i];
 		else if (!strcmp(argv[i], "--fonts")) fonts = argv[++i];
 		else if (!strcmp(argv[i], "--reading")) reading = argv[++i];
 		else if (!strcmp(argv[i], "--data")) y.data = argv[++i];
-		else if (!strcmp(argv[i], "--lang")) y.fr = !strcmp(argv[++i], "fr");
+		else if (!strcmp(argv[i], "--settings")) settings = argv[++i];
 	}
 	if (!y.root || !fonts || !y.data) {
-		fputs("usage: playground --root DIR --fonts DIR --data DIR [--reading DIR] [--lang fr]\n", stderr);
+		fputs("usage: playground --root DIR --fonts DIR --data DIR [--reading DIR] [--settings FILE]\n", stderr);
 		return 2;
 	}
 	dir_ensure(y.data);
@@ -557,17 +558,23 @@ int main(int argc, char **argv)
 	log_set_name("playground");
 	log_open_file(log);
 	free(log);
+	Settings set;
+	settings_load(&set, settings);
+	const char *lang = settings_lang(&set, SET_LANG, NULL);
+	y.fr             = !strcmp(lang, "fr");
 	PlatformInfo info;
 	if (!fonts_init(fonts) || !platform_init(argc, argv, &info)) return 1;
 	if (reading) recog_load_models(reading);
-	recog_set_language(y.fr ? "fr" : "en");
+	recog_set_language(settings_lang(&set, SET_LANG_WRITING, lang));
 	screen_init(&y.s, &info);
 	y.ui.c   = y.s.canvas;
 	y.ui.dpi = info.dpi;
 	y.ink_path  = path_join(y.data, "page.ink");
 	InkDoc *ink = ink_load(y.ink_path);
 	paper_init(&y.paper, &y.s, &y.ui, path_join(y.data, "notebook.txt"), refresh, &y);
-	paper_set_language(&y.paper, y.fr ? "fr" : "en");
+	paper_set_language(&y.paper, lang);
+	paper_follow(&y.paper, &set);
+	settings_free(&set);
 	paper_open(&y.paper, ink ? ink : ink_new());
 	y.page = y.paper.ink->cur;
 	list_models(&y);

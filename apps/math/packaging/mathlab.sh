@@ -45,4 +45,4 @@ elif [ -d "$DIR/models" ]; then
 	rm -f "$DIR"/models/*.seq "$DIR"/models/*.pte "$DIR"/models/*.txt "$DIR"/models/*.md
 	rmdir "$DIR/models" 2> /dev/null
 fi
-exec "$DIR/mathlab-bin" --root "$DIR" --fonts "$ADDS/inkapp/fonts" --models "$MODELS" >> "$DIR/data/launch.log" 2>&1
+exec "$DIR/mathlab-bin" --root "$DIR" --fonts "$ADDS/inkapp/fonts" --models "$MODELS" --settings "$ADDS/inkapp/data/settings.txt" >> "$DIR/data/launch.log" 2>&1

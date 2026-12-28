@@ -7,8 +7,8 @@
 
 const Level LEVELS[LEVEL_COUNT] = {
     // depth, deliberate error (centipawns), chance in 100 of a random move, time (s)
-    { "Beginner", 1, 120, 30, 2 }, { "Easy", 2, 70, 8, 2 }, { "Medium", 3, 20, 0, 2 },
-    { "Hard", 5, 0, 0, 2 }, { "Very hard", 8, 0, 0, 4 }, { "Expert", 40, 0, 0, 10 },
+    { "Beginner", "Débutant", 1, 120, 30, 2 }, { "Easy", "Facile", 2, 70, 8, 2 }, { "Medium", "Moyen", 3, 20, 0, 2 },
+    { "Hard", "Difficile", 5, 0, 0, 2 }, { "Very hard", "Très difficile", 8, 0, 0, 4 }, { "Expert", "Expert", 40, 0, 0, 10 },
 };
 
 static const int PIECE_VALUE[7] = { 0, 100, 320, 330, 500, 900, 0 };

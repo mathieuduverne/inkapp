@@ -105,6 +105,7 @@ They live in `data/`, next to the binary:
 | `attempts.log` | One line per answer of the tablet check (`ask=<card> answer=<letter> "<text>"`), and one per answer checked in a lab: time, lab, level, seed, try, right or not, distance to the answer, milliseconds, moves, hints, card. Made to find what is too easy, too hard or too slow. Exercises other than labs have one line each when they end (`item=<card> kind= right= misses= hints=`). It leaves the Kobo only if its owner sets up [Sync](sync.md). |
 | `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts (and the problem, for a lab). Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
 | `notebook.txt` | The settings of the paper: tool, pen, size of each pen, colours, eraser mode. |
+| `settings.txt` of inkapp | The owner's choices for all the apps: [settings.md](settings.md). |
 | `mathlab.log` | Log, useful to debug on the device. |
 
 Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress. The storage can still show old files to a computer ([device.md](device.md#files-that-read-back-old-over-usb)), hence the check sum and the backup.

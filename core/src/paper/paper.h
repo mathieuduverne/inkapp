@@ -26,6 +26,7 @@
 #include "../platform/screen.h"
 #include "../recog/recog.h"
 #include "../ui/ui.h"
+#include "../util/settings.h"
 
 /* Tap targets of the paper: an app keeps its own below 9000. */
 enum {
@@ -61,6 +62,8 @@ typedef struct {
 	PaperSettings set;
 	bool          fr;
 	bool          stylus_seen; /* then fingers no longer write */
+	int           background;  /* PAPER_DOTS... (util/settings.h) */
+	bool          no_shapes;   /* a stroke stays as it was drawn */
 
 	InkDoc *ink;
 	Rect    area, visible;
@@ -94,6 +97,7 @@ typedef struct {
 void paper_init(Paper *p, Screen *s, UI *ui, char *settings_file, void (*refresh)(void *host, RefreshMode mode), void *host);
 void paper_free(Paper *p);
 void paper_set_language(Paper *p, const char *code); /* "fr", or English */
+void paper_follow(Paper *p, const Settings *s);      /* background, finger, shapes */
 void paper_open(Paper *p, InkDoc *ink);              /* NULL for none */
 
 /* What is written on the page with the pens, in order: for the recognisers. */

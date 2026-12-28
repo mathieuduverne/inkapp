@@ -16,10 +16,8 @@ mkdir -p "$DIR/data" "$RUN"
 for F in sync-bin inkapp-sync; do
 	cp "$DIR/$F" "$RUN/$F.new" && mv -f "$RUN/$F.new" "$RUN/$F" || exit 1
 done
-SPEAK=en
-grep -q '^lang fr' "$ADDS/mathlab/data/settings.txt" 2> /dev/null && SPEAK=fr
 cd / || exit 1
-"$RUN/sync-bin" --root "$ROOT" --run "$RUN" --adds "$ADDS" --lang "$SPEAK" "$@" >> "$DIR/data/launch.log" 2>&1
+"$RUN/sync-bin" --root "$ROOT" --run "$RUN" --adds "$ADDS" --settings "$ROOT/data/settings.txt" "$@" >> "$DIR/data/launch.log" 2>&1
 RC=$?
 # 10: a version was installed or put back, show it. Or a new version that did
 # not get to its first screen: again, and trial.sh ends up putting the old one back.

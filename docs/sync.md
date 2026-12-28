@@ -7,7 +7,7 @@ Over Wi-Fi, and only when you tap:
 
 Opening Sync only looks up what is published. Without a key, nothing can be sent and the updates still work.
 
-Sync has its own place at the bottom of the inkapp list, which names the update when there is one. It speaks English or French, like the list: the button at the top of the list changes the language there and in Math Lab.
+Sync has its own place at the bottom of the inkapp list, which names the update when there is one. It speaks English or French, as chosen in the [Settings](settings.md).
 
 ## Set it up
 

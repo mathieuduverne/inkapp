@@ -53,7 +53,7 @@ static void defaults(PaperSettings *s)
 		                .erase_mode = ERASE_STROKE };
 }
 
-static void settings_load(Paper *p)
+static void tools_load(Paper *p)
 {
 	PaperSettings *s = &p->set;
 	defaults(s);
@@ -74,7 +74,7 @@ static void settings_load(Paper *p)
 	free(data);
 }
 
-static void settings_save(Paper *p)
+static void tools_save(Paper *p)
 {
 	const PaperSettings *s = &p->set;
 	char *txt = xasprintf("tool %d\npen %d\nsize %d %d %d %d %d\ncolor %d\nhighlight %d\neraser %d\n", s->tool, s->pen,
@@ -106,10 +106,17 @@ void paper_init(Paper *p, Screen *s, UI *ui, char *settings_file, void (*refresh
 {
 	*p = (Paper) { .s = s, .ui = ui, .file = settings_file, .refresh = refresh, .host = host };
 	p->layer = canvas_new(s->canvas->w, s->canvas->h);
-	settings_load(p);
+	tools_load(p);
 }
 
 void paper_set_language(Paper *p, const char *code) { p->fr = !strcmp(code, "fr"); }
+
+void paper_follow(Paper *p, const Settings *s)
+{
+	p->background  = s->v[SET_PAPER];
+	p->stylus_seen = s->v[SET_FINGER] == FINGER_NEVER;
+	p->no_shapes   = s->v[SET_SHAPES] == SHAPES_OFF;
+}
 
 void paper_open(Paper *p, InkDoc *ink)
 {
@@ -133,6 +140,23 @@ void paper_free(Paper *p)
 
 /* ---- the paper layer ------------------------------------------------------------------- */
 
+/* Dots or squares 5 mm apart, or lines 8 mm apart, anchored to the writing
+ * area so that a part painted again falls in the same place. */
+static void draw_background(Paper *p, Rect area)
+{
+	if (p->background == PAPER_BLANK) return;
+	int sp = dp(p->ui, p->background == PAPER_LINES ? 96 : 60), d = p->background == PAPER_DOTS ? MB_MAX(2, dp(p->ui, 3)) : MB_MAX(1, dp(p->ui, 2));
+	int x0 = p->area.x + sp / 2, y0 = p->area.y + sp / 2;
+	/* the first of each that can show in the area */
+	int x = x0 + MB_MAX(0, area.x - d - x0 + sp - 1) / sp * sp;
+	for (int y = y0 + MB_MAX(0, area.y - d - y0 + sp - 1) / sp * sp; y - d / 2 < area.y + area.h; y += sp)
+		if (p->background != PAPER_DOTS) canvas_fill_rect(p->layer, rect_make(area.x, y - d / 2, area.w, d), GRAY_LIGHT);
+		else
+			for (int at = x; at - d / 2 < area.x + area.w; at += sp) canvas_fill_rect(p->layer, rect_make(at - d / 2, y - d / 2, d, d), GRAY_LIGHT);
+	for (; p->background == PAPER_SQUARES && x - d / 2 < area.x + area.w; x += sp)
+		canvas_fill_rect(p->layer, rect_make(x - d / 2, area.y, d, area.h), GRAY_LIGHT);
+}
+
 static void layer_paint(Paper *p, Rect area)
 {
 	Canvas *L = p->layer;
@@ -140,14 +164,7 @@ static void layer_paint(Paper *p, Rect area)
 	if (rect_empty(area)) return;
 	canvas_set_clip(L, area);
 	canvas_fill_rect(L, area, GRAY_WHITE);
-	/* dot grid, 5 mm apart, anchored to the writing area */
-	int sp = dp(p->ui, 60), d = MB_MAX(2, dp(p->ui, 3));
-	int gx0 = p->area.x + sp / 2, gy0 = p->area.y + sp / 2;
-	int y0 = gy0 + ((area.y - gy0 + sp - 1) / sp) * sp;
-	if (area.y < gy0) y0 = gy0;
-	for (int y = y0; y < area.y + area.h; y += sp)
-		for (int x = gx0; x < area.x + area.w; x += sp)
-			if (x >= area.x) canvas_fill_rect(L, rect_make(x - d / 2, y - d / 2, d, d), GRAY_LIGHT);
+	draw_background(p, area);
 	ink_render(ink_page(p->ink), L, area);
 	canvas_reset_clip(L);
 }
@@ -606,7 +623,7 @@ static void set_tool(Paper *p, int tool)
 	}
 	p->set.tool = tool;
 	p->menu    = MENU_NONE;
-	settings_save(p);
+	tools_save(p);
 }
 
 static bool turn_page(Paper *p, int by)
@@ -635,7 +652,7 @@ bool paper_tap(Paper *p, int id)
 	case ID_ERASE_PRECISE:
 		p->set.erase_mode = id == ID_ERASE_STROKE ? ERASE_STROKE : ERASE_PRECISE;
 		p->menu          = MENU_NONE;
-		settings_save(p);
+		tools_save(p);
 		return true;
 	case ID_CLEAR:
 		ink_clear_page(p->ink);
@@ -668,18 +685,18 @@ bool paper_tap(Paper *p, int id)
 	}
 	if (id >= ID_PEN_TYPE_BASE && id < ID_PEN_TYPE_BASE + INK_PEN_COUNT) {
 		p->set.pen = id - ID_PEN_TYPE_BASE;
-		settings_save(p);
+		tools_save(p);
 		return true;
 	}
 	if (id >= ID_PEN_SIZE_BASE && id < ID_PEN_SIZE_BASE + PEN_SIZE_COUNT) {
 		p->set.size[p->set.pen] = id - ID_PEN_SIZE_BASE;
-		settings_save(p);
+		tools_save(p);
 		return true;
 	}
 	if (id >= ID_PEN_COLOR_BASE && id < ID_PEN_COLOR_BASE + PEN_COLOR_COUNT) {
 		if (p->set.pen == INK_HIGHLIGHTER) p->set.hl_color = MB_MIN(id - ID_PEN_COLOR_BASE, HL_COLOR_COUNT - 1);
 		else p->set.color = id - ID_PEN_COLOR_BASE;
-		settings_save(p);
+		tools_save(p);
 		return true;
 	}
 	return false;
@@ -697,7 +714,7 @@ static void hold_reset(Paper *p, int x, int y)
 /* Draw a shape, then keep the pen still: the stroke snaps to a clean shape. */
 static void check_hold(Paper *p)
 {
-	if (!p->drawing || p->shaped || time_ms() - p->hold_since < HOLD_MS) return;
+	if (!p->drawing || p->shaped || p->no_shapes || time_ms() - p->hold_since < HOLD_MS) return;
 	InkPage *pg = ink_page(p->ink);
 	if (pg->n == 0) return;
 	Stroke   *s = &pg->strokes[pg->n - 1];
@@ -831,7 +848,7 @@ bool paper_busy(const Paper *p) { return p->drawing || p->erasing || p->lassoing
 int paper_timeout(const Paper *p)
 {
 	if (!rect_empty(p->ink_dirty)) return 30;
-	if (p->drawing && !p->shaped) return 100; /* is it a shape? */
+	if (p->drawing && !p->shaped && !p->no_shapes) return 100; /* is it a shape? */
 	return paper_busy(p) || rect_empty(p->s->ink_debt) ? -1 : 600;
 }
 

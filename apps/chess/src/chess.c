@@ -1,7 +1,7 @@
 /*
  * chess.c - Chess: two players on one Kobo, or against a bot.
  *
- *   chess [--root DIR] [--data DIR]   (simulator: --sim SCRIPT ...)
+ *   chess [--root DIR] [--data DIR] [--settings FILE]   (simulator: --sim SCRIPT ...)
  *
  * The rules and the bots are engine.c; this file is the interface, built on inkapp's core: canvas,
  * fonts (DejaVu Sans has the chess pieces), ui, the screen helper and a
@@ -15,6 +15,7 @@
 #include "platform/screen.h"
 #include "platform/io.h"
 #include "ui/ui.h"
+#include "util/settings.h"
 #include "util/util.h"
 
 #include <stdio.h>
@@ -62,7 +63,24 @@ typedef struct {
 	int      moves_since_full;
 } Chess;
 
-static Chess g_c;
+static Chess    g_c;
+static Settings g_settings;
+static bool     g_fr;
+
+static const char *tr(const char *en, const char *fr) { return g_fr ? fr : en; }
+static const char *level_name(int level) { return tr(LEVELS[level].name, LEVELS[level].name_fr); }
+
+/* A move as the reader's language writes it: Nf3 is Cf3 in French. */
+static const char *notation(const char *san, char out[12])
+{
+	static const char en[] = "KQRBN", fr[] = "RDTFC";
+	snprintf(out, 12, "%s", san);
+	for (char *c = out; g_fr && *c; c++) {
+		const char *at = strchr(en, *c);
+		if (at) *c = fr[at - en];
+	}
+	return out;
+}
 
 /* ---- game ---- */
 
@@ -81,12 +99,12 @@ static const char *game_over(const Chess *c)
 	const Position *p = cur(c);
 	Move            l[256];
 	if (!legal_moves(p, l)) {
-		if (!in_check(p)) return "Stalemate: draw";
-		return p->turn > 0 ? "Checkmate: Black wins" : "Checkmate: White wins";
+		if (!in_check(p)) return tr("Stalemate: draw", "Pat : partie nulle");
+		return p->turn > 0 ? tr("Checkmate: Black wins", "Échec et mat : les Noirs gagnent") : tr("Checkmate: White wins", "Échec et mat : les Blancs gagnent");
 	}
-	if (repetitions(&c->g) >= 3) return "Draw by repetition";
-	if (p->halfmove >= 100) return "Draw by the 50-move rule";
-	if (insufficient_material(p)) return "Draw: insufficient material";
+	if (repetitions(&c->g) >= 3) return tr("Draw by repetition", "Nulle par répétition");
+	if (p->halfmove >= 100) return tr("Draw by the 50-move rule", "Nulle par la règle des 50 coups");
+	if (insufficient_material(p)) return tr("Draw: insufficient material", "Nulle : matériel insuffisant");
 	return NULL;
 }
 
@@ -258,36 +276,36 @@ static void render_menu(Chess *c)
 {
 	UI  *ui = &c->ui;
 	int  w = c->s.canvas->w, bw = dp(ui, 820), bh = dp(ui, 140), x = (w - bw) / 2, y = dp(ui, 420);
-	top_bar(c, "Chess");
+	top_bar(c, tr("Chess", "Échecs"));
 	Rect pic = rect_make((w - dp(ui, 240)) / 2, dp(ui, 170), dp(ui, 240), dp(ui, 240));
 	draw_piece(c->s.canvas, KING, pic);
 	if (c->started && !game_over(c)) {
-		ui_button(ui, ID_RESUME, rect_make(x, y, bw, bh), "Resume the game", BTN_PRIMARY);
+		ui_button(ui, ID_RESUME, rect_make(x, y, bw, bh), tr("Resume the game", "Reprendre la partie"), BTN_PRIMARY);
 		y += bh + dp(ui, 40);
 	}
-	ui_button(ui, ID_TWO, rect_make(x, y, bw, bh), "Two players", c->started && !game_over(c) ? BTN_SECONDARY : BTN_PRIMARY);
+	ui_button(ui, ID_TWO, rect_make(x, y, bw, bh), tr("Two players", "Deux joueurs"), c->started && !game_over(c) ? BTN_SECONDARY : BTN_PRIMARY);
 	y += bh + dp(ui, 40);
-	ui_button(ui, ID_BOT, rect_make(x, y, bw, bh), "Against the bot", BTN_SECONDARY);
+	ui_button(ui, ID_BOT, rect_make(x, y, bw, bh), tr("Against the bot", "Contre l'ordinateur"), BTN_SECONDARY);
 }
 
 static void render_setup(Chess *c)
 {
 	UI *ui = &c->ui;
 	int w = c->s.canvas->w, m = dp(ui, 60), gap = dp(ui, 30), bw = (w - 2 * m - gap) / 2, bh = dp(ui, 130);
-	top_bar(c, "Against the bot");
+	top_bar(c, tr("Against the bot", "Contre l'ordinateur"));
 	int y = dp(ui, 200);
-	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), "Level", GRAY_BLACK);
+	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), tr("Level", "Niveau"), GRAY_BLACK);
 	y += dp(ui, 80);
 	for (int i = 0; i < LEVEL_COUNT; i++) {
 		Rect r = rect_make(m + (i % 2) * (bw + gap), y + (i / 2) * (bh + gap), bw, bh);
-		ui_button(ui, ID_LEVEL + i, r, LEVELS[i].name, i == c->level ? BTN_PRIMARY : BTN_SECONDARY);
+		ui_button(ui, ID_LEVEL + i, r, level_name(i), i == c->level ? BTN_PRIMARY : BTN_SECONDARY);
 	}
 	y += 3 * (bh + gap) + dp(ui, 50);
-	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), "You play", GRAY_BLACK);
+	draw_text(c->s.canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), m, y + dp(ui, 40), tr("You play", "Tu joues"), GRAY_BLACK);
 	y += dp(ui, 80);
-	ui_button(ui, ID_WHITE, rect_make(m, y, bw, bh), "White", c->human > 0 ? BTN_PRIMARY : BTN_SECONDARY);
-	ui_button(ui, ID_BLACK, rect_make(m + bw + gap, y, bw, bh), "Black", c->human < 0 ? BTN_PRIMARY : BTN_SECONDARY);
-	ui_button(ui, ID_START, rect_make(m, c->s.canvas->h - dp(ui, 200), w - 2 * m, dp(ui, 140)), "Start", BTN_PRIMARY);
+	ui_button(ui, ID_WHITE, rect_make(m, y, bw, bh), tr("White", "Les Blancs"), c->human > 0 ? BTN_PRIMARY : BTN_SECONDARY);
+	ui_button(ui, ID_BLACK, rect_make(m + bw + gap, y, bw, bh), tr("Black", "Les Noirs"), c->human < 0 ? BTN_PRIMARY : BTN_SECONDARY);
+	ui_button(ui, ID_START, rect_make(m, c->s.canvas->h - dp(ui, 200), w - 2 * m, dp(ui, 140)), tr("Start", "Commencer"), BTN_PRIMARY);
 }
 
 static void render_game(Chess *c)
@@ -297,8 +315,8 @@ static void render_game(Chess *c)
 	const Position *p  = cur(c);
 	Board           b  = board_geom(c);
 	char            title[64];
-	if (c->mode == MODE_BOT) snprintf(title, sizeof title, "Against the bot: %s", LEVELS[c->level].name);
-	else snprintf(title, sizeof title, "Two players");
+	if (c->mode == MODE_BOT) snprintf(title, sizeof title, tr("Against the bot: %s", "Contre l'ordinateur : %s"), level_name(c->level));
+	else snprintf(title, sizeof title, "%s", tr("Two players", "Deux joueurs"));
 	top_bar(c, title);
 
 	/* legal destinations of the selected piece */
@@ -334,12 +352,12 @@ static void render_game(Chess *c)
 
 	/* status */
 	int         y   = b.y + 8 * b.sq + dp(ui, 70);
-	const char *end = game_over(c);
-	char        status[96];
+	const char *end = game_over(c), *check = in_check(p) ? tr(": check!", " : échec !") : "";
+	char        status[96], move[12];
 	if (end) snprintf(status, sizeof status, "%s", end);
-	else if (c->thinking) snprintf(status, sizeof status, "The bot is thinking…");
-	else if (c->mode == MODE_BOT) snprintf(status, sizeof status, "Your move%s", in_check(p) ? ": check!" : "");
-	else snprintf(status, sizeof status, "%s to move%s", p->turn > 0 ? "White" : "Black", in_check(p) ? ": check!" : "");
+	else if (c->thinking) snprintf(status, sizeof status, "%s", tr("The bot is thinking…", "L'ordinateur réfléchit…"));
+	else if (c->mode == MODE_BOT) snprintf(status, sizeof status, "%s%s", tr("Your move", "À toi"), check);
+	else snprintf(status, sizeof status, "%s%s", p->turn > 0 ? tr("White to move", "Aux Blancs") : tr("Black to move", "Aux Noirs"), check);
 	draw_text_centered(cv, FONT_SANS_BOLD, dp(ui, FS_BODY), rect_make(0, y, cv->w, dp(ui, 60)), status, GRAY_BLACK);
 	/* last moves */
 	if (c->g.n) {
@@ -347,16 +365,16 @@ static void render_game(Chess *c)
 		int    first = MB_MAX(0, c->g.n - 4) & ~1;
 		for (int i = first; i < c->g.n; i++) {
 			if (i % 2 == 0) sb_appendf(&sb, "%s%d. ", i > first ? "   " : "", i / 2 + 1);
-			sb_appendf(&sb, "%s ", c->g.san[i]);
+			sb_appendf(&sb, "%s ", notation(c->g.san[i], move));
 		}
 		draw_text_centered(cv, FONT_SANS, dp(ui, FS_LABEL), rect_make(0, y + dp(ui, 70), cv->w, dp(ui, 50)), sb.data, GRAY_DARK);
 		sb_free(&sb);
 	}
 	/* buttons */
 	int m = dp(ui, 40), gap = dp(ui, 24), bw = (cv->w - 2 * m - 2 * gap) / 3, bh = dp(ui, 120), by = cv->h - bh - dp(ui, 40);
-	ui_button(ui, ID_UNDO, rect_make(m, by, bw, bh), "Undo", c->g.n ? BTN_SECONDARY : BTN_DISABLED);
-	ui_button(ui, ID_FLIP, rect_make(m + bw + gap, by, bw, bh), "Flip", BTN_SECONDARY);
-	ui_button(ui, ID_NEW, rect_make(m + 2 * (bw + gap), by, bw, bh), "New game", BTN_SECONDARY);
+	ui_button(ui, ID_UNDO, rect_make(m, by, bw, bh), tr("Undo", "Annuler"), c->g.n ? BTN_SECONDARY : BTN_DISABLED);
+	ui_button(ui, ID_FLIP, rect_make(m + bw + gap, by, bw, bh), tr("Flip", "Retourner"), BTN_SECONDARY);
+	ui_button(ui, ID_NEW, rect_make(m + 2 * (bw + gap), by, bw, bh), tr("New game", "Nouvelle partie"), BTN_SECONDARY);
 
 	/* promotion choice */
 	if (c->promo_from >= 0) {
@@ -391,7 +409,7 @@ static void refresh(Chess *c)
 	render(c);
 	/* moving pieces leaves ghosts on e-ink: clean the screen now and then */
 	RefreshMode mode = REFRESH_UI;
-	if (c->scr == SCR_GAME && c->moves_since_full >= 12) {
+	if (c->scr == SCR_GAME && c->moves_since_full >= settings_cleaning(&g_settings, 12)) {
 		mode                = REFRESH_FULL;
 		c->moves_since_full = 0;
 	}
@@ -401,7 +419,7 @@ static void refresh(Chess *c)
 static void go(Chess *c, ScreenId s)
 {
 	c->scr       = s;
-	c->s.want_full = true; /* a new screen: one clean refresh */
+	c->s.want_full = g_settings.v[SET_CLEANING] != CLEANING_RARELY; /* a new screen: one clean refresh */
 }
 
 /* ---- input ---- */
@@ -515,12 +533,13 @@ static void tap(Chess *c, int x, int y)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *data = NULL;
+	const char *root = NULL, *data = NULL, *settings = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
+		else if (!strcmp(argv[i], "--settings") && i + 1 < argc) settings = argv[++i];
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: chess [--root DIR] [--data DIR]");
+			puts("usage: chess [--root DIR] [--data DIR] [--settings FILE]");
 			return 0;
 		}
 	}
@@ -532,6 +551,8 @@ int main(int argc, char **argv)
 	char *log = path_join(datadir, "chess.log");
 	log_open_file(log);
 	free(log);
+	settings_load(&g_settings, settings);
+	g_fr = !strcmp(settings_lang(&g_settings, SET_LANG, NULL), "fr");
 	char *fonts = path_join(rootdir, "fonts");
 	if (!fonts_init(fonts)) {
 		LOG_ERR("fonts missing in %s", fonts);
@@ -579,6 +600,7 @@ int main(int argc, char **argv)
 	platform_shutdown();
 	screen_free(&c->s);
 	fonts_shutdown();
+	settings_free(&g_settings);
 	free(c->save_path);
 	free(datadir);
 	free(rootdir);

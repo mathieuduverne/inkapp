@@ -10,7 +10,7 @@ The programs are the same as in the normal version, in another mode. Nothing to 
 
 ## Starting it
 
-Tap **Debug mode** (*Mode debug*) at the bottom of the inkapp list. The list comes back titled **inkapp debug**, and everything started from it is in debug mode. It stays on, also after closing inkapp, until you tap the switch again.
+In the inkapp list, open **Settings** (*Réglages*), set **Debug mode** (*Mode debug*) to **On** and go back. The list comes back titled **inkapp debug**, and everything started from it is in debug mode. It stays on, also after closing inkapp, until you turn it off there.
 
 The start scripts `inkapp.sh`, `mathlab.sh` and `chess.sh` also take `--debug`, for one run.
 

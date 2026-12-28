@@ -167,6 +167,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
 | [sync.md](docs/sync.md) | Sync: setup, what is sent, packages, how updates are installed, undone and published |
+| [settings.md](docs/settings.md) | The Settings of inkapp: languages, paper, finger, shapes, flashes; how an app follows them |
 | [debug.md](docs/debug.md), [tracing.md](docs/tracing.md) | The debug version; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
 | [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Lab courses |

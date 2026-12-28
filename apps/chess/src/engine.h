@@ -20,7 +20,7 @@ typedef int Move;           // from | to << 7 | promotion << 14; 0 = none
 #define MOVE_PROMO(c) ((c) >> 14)
 #define ON_BOARD(s) (!((s) & 0x88))
 
-typedef struct { const char *name; int depth, noise, blunder; double seconds; } Level;
+typedef struct { const char *name, *name_fr; int depth, noise, blunder; double seconds; } Level;
 extern const Level LEVELS[];
 #define LEVEL_COUNT 6
 

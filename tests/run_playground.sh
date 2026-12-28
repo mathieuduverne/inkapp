@@ -26,7 +26,8 @@ expect 'model text: "HELLO" with C' "HELLO not read"
 # the next start finds the pages and the model where they were; French has its own names
 grep -q "^model formula" "$TMP/data/settings.txt" && [ -s "$TMP/data/page.ink" ] || { echo "playground: nothing saved"; exit 1; }
 printf 'wait 900\nwait 900\nshot 08-french\n' > "$TMP/again.txt"
-play "$TMP/again.txt" --lang fr
+printf 'lang fr\npaper squares\n' > "$TMP/settings.txt"
+play "$TMP/again.txt" --settings "$TMP/settings.txt"
 expect 'model formula: "[xX]+1+1" with C' "the page or the model was not found again"
 
 # networks of one's own: more names than two lines can hold, and folders that are not one

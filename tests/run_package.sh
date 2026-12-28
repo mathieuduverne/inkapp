@@ -35,11 +35,11 @@ mv "$TMP/mathbook" "$TMP/gone" && rm -r "$NEW/data"
 sh "$NEW/mathlab.sh"
 [ ! -e "$NEW/data/import.txt" ] || { echo "package: imported from nowhere"; exit 1; }
 # the handwriting models: those of version 0.3 serve until their package is there, then go; one's own moves with them
-grep -q -- "--models $NEW/models " "$NEW/data/launch.log" || grep -q -- "--models $NEW/models$" "$NEW/data/launch.log" || { cat "$NEW/data/launch.log"; echo "package: old models not used"; exit 1; }
+grep -q -- "--models $NEW/models " "$NEW/data/launch.log" || { cat "$NEW/data/launch.log"; echo "package: old models not used"; exit 1; }
 mkdir -p "$NEW/models/mine" "$TMP/inkapp/handwriting"
 touch "$NEW/models/math.seq" "$NEW/models/line.pte" "$NEW/models/lexicon-fr.txt" "$NEW/models/mine/math.seq" "$TMP/inkapp/handwriting/version.txt"
 sh "$NEW/mathlab.sh"
-tail -n1 "$NEW/data/launch.log" | grep -q -- "--models $TMP/inkapp/handwriting$" && [ ! -e "$NEW/models" ] && [ -e "$TMP/inkapp/handwriting/mine/math.seq" ] || { cat "$NEW/data/launch.log"; echo "package: models not moved"; exit 1; }
+tail -n1 "$NEW/data/launch.log" | grep -q -- "--models $TMP/inkapp/handwriting --settings $TMP/inkapp/data/settings.txt$" && [ ! -e "$NEW/models" ] && [ -e "$TMP/inkapp/handwriting/mine/math.seq" ] || { cat "$NEW/data/launch.log"; echo "package: models not moved"; exit 1; }
 # tools/pack.sh and tools/dist.sh
 mkdir -p "$TMP/src/packaging" && echo "name=Try me" > "$TMP/src/app.txt" && touch "$TMP/src/packaging/zz-test.sh" "$TMP/src/one.txt"
 trap 'rm -rf "$TMP" build/kobo/packages/zz-test' EXIT

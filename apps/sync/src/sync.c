@@ -3,7 +3,7 @@
  * each with its own versions, and inkapp itself. Nothing of this starts by
  * itself; opening the screen only looks up what is published.
  *
- *   sync --root DIR --run DIR --adds DIR [--lang fr]   (simulator: --sim SCRIPT ...)
+ *   sync --root DIR --run DIR --adds DIR [--settings FILE]   (simulator: --sim SCRIPT ...)
  *
  * ROOT holds fonts/ and sync/data/ (configuration, log, what is published).
  * RUN, in /tmp on the Kobo, holds the helper (inkapp-sync) and what it says it
@@ -16,6 +16,7 @@
 #include "platform/io.h"
 #include "ui/ui.h"
 #include "util/apps.h"
+#include "util/settings.h"
 #include "util/util.h"
 
 #include <errno.h>
@@ -663,7 +664,7 @@ static bool tap(Sync *y, int id)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *run = NULL, *adds = NULL;
+	const char *root = NULL, *run = NULL, *adds = NULL, *settings = NULL;
 	Sync        y = { 0 };
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--wait-helper")) y.wait_helper = true;
@@ -671,10 +672,10 @@ int main(int argc, char **argv)
 		if (!strcmp(argv[i], "--root")) root = argv[++i];
 		else if (!strcmp(argv[i], "--run")) run = argv[++i];
 		else if (!strcmp(argv[i], "--adds")) adds = argv[++i];
-		else if (!strcmp(argv[i], "--lang")) y.fr = !strcmp(argv[++i], "fr");
+		else if (!strcmp(argv[i], "--settings")) settings = argv[++i];
 	}
 	if (!root || !run || !adds) {
-		fputs("usage: sync --root DIR --run DIR --adds DIR [--lang fr]\n", stderr);
+		fputs("usage: sync --root DIR --run DIR --adds DIR [--settings FILE]\n", stderr);
 		return 2;
 	}
 	log_set_name("sync");
@@ -687,6 +688,10 @@ int main(int argc, char **argv)
 	y.log    = path_join(data, "sync.log");
 	y.list   = path_join(data, "store.txt");
 	log_open_file(y.log);
+	Settings set;
+	settings_load(&set, settings);
+	y.fr = !strcmp(settings_lang(&set, SET_LANG, NULL), "fr");
+	settings_free(&set);
 	char *fonts = path_join(root, "fonts");
 	if (!fonts_init(fonts)) {
 		LOG_ERR("fonts missing in %s", fonts);
