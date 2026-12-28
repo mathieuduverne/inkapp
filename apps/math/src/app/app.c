@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Every N screen changes, do one flashing refresh to clear ghosting. */
+/* Every N screen changes, do one flashing refresh to clear ghosting (Settings: often, normal, rarely). */
 #define FULL_REFRESH_EVERY 8
 
 static void render(App *a)
@@ -33,10 +33,17 @@ void app_refresh(App *a, RefreshMode mode)
 void app_navigated(App *a)
 {
 	a->ui.pressed = 0;
-	if (++a->nav_count >= FULL_REFRESH_EVERY) {
+	if (++a->nav_count >= settings_cleaning(&a->settings, FULL_REFRESH_EVERY)) {
 		a->nav_count = 0;
 		a->panel.want_full = true;
 	}
+}
+
+void app_clean_screen(App *a)
+{
+	if (a->settings.v[SET_CLEANING] == CLEANING_RARELY) return;
+	a->panel.want_full = true;
+	a->nav_count       = 0;
 }
 
 void app_go(App *a, ScreenId s)
@@ -54,40 +61,33 @@ static void app_save(App *a)
 	progress_save(a->prog);
 }
 
-/* ---- settings ------------------------------------------------------------------ */
+/* ---- language ------------------------------------------------------------------ */
 
-void app_settings_load(App *a)
+/* The Settings page of the inkapp list (util/settings.h). The language here can
+ * be another one than that of inkapp. */
+static const char *inkapp_lang(const App *a) { return settings_lang(&a->settings, SET_LANG, NULL); }
+
+static void follow_lang(App *a)
 {
-	a->lang    = LANG_EN;
-	char *path = path_join(a->data_dir, "settings.txt");
-	char *data = file_read_all(path, NULL);
-	free(path);
-	for (char *line = data ? strtok(data, "\n") : NULL; line; line = strtok(NULL, "\n")) {
-		char code[16];
-		if (sscanf(line, "lang %15s", code) == 1 && lang_from_code(code) < LANG_COUNT) a->lang = lang_from_code(code);
-	}
-	free(data);
+	const char *code = settings_lang(&a->settings, SET_LANG_MATHLAB, inkapp_lang(a));
+	a->lang          = lang_from_code(code);
 	strings_set_lang(a->lang);
+	recog_set_language(settings_lang(&a->settings, SET_LANG_WRITING, code));
+	paper_set_language(&a->paper, code);
+	LOG_INFO("language: %s", code);
 }
 
-static void app_settings_save(App *a)
+void app_follow_settings(App *a)
 {
-	char *txt  = xasprintf("lang %s\n", LANG_CODES[a->lang]);
-	char *path = path_join(a->data_dir, "settings.txt");
-	file_write_atomic(path, txt, strlen(txt));
-	free(path);
-	free(txt);
+	follow_lang(a);
+	paper_follow(&a->paper, &a->settings);
 }
 
 void app_set_lang(App *a, Lang lang)
 {
 	if (lang >= LANG_COUNT || lang == a->lang) return;
-	a->lang = lang;
-	strings_set_lang(lang);
-	recog_set_language(LANG_CODES[lang]);
-	paper_set_language(&a->paper, LANG_CODES[lang]);
-	app_settings_save(a);
-	LOG_INFO("language: %s", LANG_CODES[lang]);
+	settings_set(&a->settings, SET_LANG_MATHLAB, !strcmp(LANG_CODES[lang], inkapp_lang(a)) ? LANG_SAME : lang == LANG_FR ? LANG_FRENCH : LANG_ENGLISH);
+	follow_lang(a);
 }
 
 Lang lang_other(Lang lang) { return lang == LANG_EN ? LANG_FR : LANG_EN; }

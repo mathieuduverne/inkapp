@@ -94,11 +94,12 @@ $(PLAY_BIN): $(PLAY_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR)
 
 # Launcher (apps/launcher): the app list shown by inkapp.sh
 LAUNCHER     := apps/launcher
+LAUNCHER_SRC := $(wildcard $(LAUNCHER)/src/*.c)
 LAUNCHER_BIN := build/host/launcher
 launcher: $(LAUNCHER_BIN)
-$(LAUNCHER_BIN): $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/sim.c $(CORE_HDR)
+$(LAUNCHER_BIN): $(UI_CORE_SRC) $(LAUNCHER_SRC) $(LAUNCHER)/src/settings_page.h $(CORE)/platform/sim/sim.c $(CORE_HDR)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(UI_CORE_SRC) $(LAUNCHER)/src/launcher.c $(CORE)/platform/sim/sim.c -lm
+	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(UI_CORE_SRC) $(LAUNCHER_SRC) $(CORE)/platform/sim/sim.c -lm
 
 # Sync (apps/sync): the screen in C, the network half in Go (it needs HTTPS)
 GO        ?= go
@@ -131,6 +132,7 @@ test-content: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 	$(HOST_BIN) --check $(FIXTURES)
 	./tests/run_notions.sh
+	./tests/run_languages.sh $(HOST_BIN)
 	./tests/run_package.sh
 test-sim: $(HOST_BIN)
 	./tests/run_sim.sh $(HOST_BIN)
@@ -259,8 +261,8 @@ build/kobo/playground-sim: $(PLAY_SRC) $(CORE_HDR) $(CORE)/platform/sim/sim.c $(
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS) -lm
-build/kobo/launcher-bin: $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS)
-	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS) -lm
+build/kobo/launcher-bin: $(KOBO_UI_SRC) $(LAUNCHER_SRC) $(KOBO_OBJS)
+	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(LAUNCHER_SRC) $(KOBO_OBJS) -lm
 build/kobo/sync-bin: $(KOBO_UI_SRC) $(SYNC)/src/sync.c $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(SYNC)/src/sync.c $(KOBO_OBJS) -lm
 # rebuild the binary when ML changes

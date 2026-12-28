@@ -437,19 +437,13 @@ static void keep_nickel_awake(void)
 
 void platform_stay_awake(void) { keep_nickel_awake(); }
 
-/* [PowerOptions] AutoSleepMinutes in Nickel's settings (5 when absent, 0 = never). */
+/* Nickel's own setting: 5 minutes when it is not there, 0 for never. */
 static long long read_auto_sleep_ms(void)
 {
-	FILE *f = fopen("/mnt/onboard/.kobo/Kobo/Kobo eReader.conf", "r");
-	if (!f) return 5 * 60000LL;
-	char line[256];
-	bool in_power = false;
-	int  minutes  = 5;
-	while (fgets(line, sizeof line, f)) {
-		if (line[0] == '[') in_power = !strncmp(line, "[PowerOptions]", 14);
-		else if (in_power && sscanf(line, "AutoSleepMinutes=%d", &minutes) == 1) break;
-	}
-	fclose(f);
+	char *v       = conf_value("/mnt/onboard/.kobo/Kobo/Kobo eReader.conf", "PowerOptions", "AutoSleepMinutes");
+	int   minutes = 5;
+	if (v) sscanf(v, "%d", &minutes);
+	free(v);
 	return minutes > 0 ? minutes * 60000LL : 0;
 }
 

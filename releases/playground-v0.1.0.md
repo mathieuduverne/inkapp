@@ -8,4 +8,4 @@
 
 - Une nouvelle app : le brouillon de Math Lab, avec un réseau qui le regarde. Écris une formule, quelques mots ou un chiffre, ou dessine quelque chose : tu vois ce que voit le réseau, ses meilleures réponses et le temps qu'il a mis.
 - Quatre réseaux viennent avec : deux pour les chiffres, deux qui nomment 137 dessins. Compare-les sur la même page.
-- Apporte les tiens, entraînés avec PyTorch, en copiant un dossier sur le Kobo. Le guide est docs/playground.md sur GitHub (en anglais).
+- Apporte les tiens, entraînés avec PyTorch, en copiant un dossier sur la Kobo. Le guide est docs/playground.md sur GitHub (en anglais).

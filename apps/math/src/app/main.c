@@ -1,7 +1,7 @@
 /*
  * main.c - entry point.
  *
- *   mathlab [--root DIR] [--data DIR]       run the app
+ *   mathlab [--root DIR] [--data DIR] [--settings FILE]   run the app
  *   mathlab --check CONTENT_DIR             validate course files and exit
  *   mathlab --sim SCRIPT --shots DIR ...    (simulator build) scripted run
  *
@@ -12,7 +12,7 @@
  * executable). --fonts and --models are the folders of the fonts and of the
  * handwriting models (default: ROOT/fonts, ROOT/models); the app works without
  * the models. --data is where progress and scratch work are saved (default:
- * ROOT/data).
+ * ROOT/data), --settings what the owner chose in inkapp (util/settings.h).
  */
 #include "app.h"
 #include "recog/recog.h"
@@ -67,16 +67,17 @@ static void refresh(void *app, RefreshMode mode) { app_refresh(app, mode); }
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *data = NULL, *fonts = NULL, *models = NULL;
+	const char *root = NULL, *data = NULL, *fonts = NULL, *models = NULL, *settings = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--check") && i + 1 < argc) return check_content(argv[i + 1]);
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
 		else if (!strcmp(argv[i], "--fonts") && i + 1 < argc) fonts = argv[++i];
 		else if (!strcmp(argv[i], "--models") && i + 1 < argc) models = argv[++i];
+		else if (!strcmp(argv[i], "--settings") && i + 1 < argc) settings = argv[++i];
 		else if (!strcmp(argv[i], "--today") && i + 1 < argc) today_set(atoi(argv[++i]));
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: mathlab [--root DIR] [--fonts DIR] [--models DIR] [--data DIR] [--today DAYS] | --check CONTENT_DIR");
+			puts("usage: mathlab [--root DIR] [--fonts DIR] [--models DIR] [--data DIR] [--settings FILE] [--today DAYS] | --check CONTENT_DIR");
 			return 0;
 		}
 	}
@@ -110,8 +111,6 @@ int main(int argc, char **argv)
 	char *prog = path_join(app.data_dir, "progress.txt");
 	app.prog   = progress_load(prog);
 	import_workbook(&app);
-	app_settings_load(&app);
-	recog_set_language(LANG_CODES[app.lang]);
 	free(prog);
 	char *mastery = path_join(app.data_dir, "mastery.txt");
 	app.mastery   = mastery_load(mastery);
@@ -125,7 +124,8 @@ int main(int argc, char **argv)
 	app.canvas = app.ui.c = app.panel.canvas;
 	app.ui.dpi = app.info.dpi;
 	paper_init(&app.paper, &app.panel, &app.ui, path_join(app.data_dir, "notebook.txt"), refresh, &app);
-	paper_set_language(&app.paper, LANG_CODES[app.lang]);
+	settings_load(&app.settings, settings);
+	app_follow_settings(&app);
 	app.screen = SCR_HOME;
 
 #ifdef MB_SIM
@@ -147,6 +147,7 @@ int main(int argc, char **argv)
 	mastery_free(app.mastery);
 	library_free(&app.lib);
 	paper_free(&app.paper);
+	settings_free(&app.settings);
 	screen_free(&app.panel);
 	fonts_shutdown();
 	free(app.data_dir);

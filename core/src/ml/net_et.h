@@ -29,7 +29,7 @@ int    net_et_outputs(const NetEt *e);
 bool net_et_run(NetEt *e, const float *in, float *out);
 
 /* Why the last call failed (static text, empty if none). */
-const char *net_et_error(void);
+const char *net_et_error(bool fr); /* in French, or English */
 
 #ifdef __cplusplus
 }

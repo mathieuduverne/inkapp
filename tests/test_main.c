@@ -11,6 +11,7 @@
 #include "../core/src/recog/recog.h"
 #include "../core/src/recog/seq.h"
 #include "../core/src/gfx/palette.h"
+#include "../core/src/util/settings.h"
 #include "../core/src/platform/platform.h"
 #include "../apps/math/src/lab/lab.h"
 #include "../apps/math/src/lab/net.h"
@@ -841,6 +842,72 @@ static void test_line_picture(void)
 }
 
 /* The square a network that names a picture looks at. */
+/* Lines that a file of settings holds, from what it was before. */
+static bool holds(const char *path, const char *text)
+{
+	char *txt  = file_read_all(path, NULL);
+	bool  same = txt && !strcmp(txt, text);
+	free(txt);
+	return same;
+}
+
+static void test_settings(void)
+{
+	char  dir[] = "/tmp/inkapp-settings-XXXXXX";
+	CHECK(mkdtemp(dir));
+	char *path = path_join(dir, ".adds/inkapp/data/settings.txt"), *before = path_join(dir, ".adds/mathlab/data/settings.txt"),
+	     *conf = path_join(dir, ".kobo/Kobo/Kobo eReader.conf");
+	char *folders = xasprintf("cd %s && mkdir -p .adds/mathlab/data .kobo/Kobo", dir);
+	CHECK(system(folders) == 0);
+	free(folders);
+	Settings s;
+
+	/* nothing at all, then only the Kobo */
+	settings_load(&s, NULL);
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "en") && s.v[SET_PAPER] == PAPER_DOTS && settings_cleaning(&s, 8) == 8);
+	settings_set(&s, SET_LANG, LANG_FRENCH);
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "fr"));
+	const char *kobo = "[Other]\nCurrentLocale=de\n[ApplicationPreferences]\nExtra=1\nCurrentLocale=fr_CH\r\n[PowerOptions]\nAutoSleepMinutes=30\n";
+	file_write_atomic(conf, kobo, strlen(kobo));
+	settings_load(&s, path);
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "fr"));
+	settings_free(&s);
+
+	/* the language of version 0.3 wins over it, and stays when another setting is saved */
+	file_write_atomic(before, "lang en\n", 8);
+	settings_load(&s, path);
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "en"));
+	settings_set(&s, SET_PAPER, PAPER_LINES);
+	settings_free(&s);
+	CHECK(holds(path, "lang en\npaper lines\n"));
+
+	/* a line from a later version stays, a value that means nothing is the usual one */
+	const char *later = "lang fr\nsomething new\npaper stone\nlang-writing en\ncleaning often\nlang\n";
+	file_write_atomic(path, later, strlen(later));
+	settings_load(&s, path);
+	const char *lang = settings_lang(&s, SET_LANG, NULL);
+	CHECK(!strcmp(lang, "fr") && s.v[SET_PAPER] == PAPER_DOTS && settings_cleaning(&s, 8) == 4);
+	CHECK(!strcmp(settings_lang(&s, SET_LANG_MATHLAB, lang), "fr") && !strcmp(settings_lang(&s, SET_LANG_WRITING, lang), "en"));
+	settings_set(&s, SET_LANG, LANG_SAME);
+	CHECK(holds(path, "something new\npaper stone\nlang-writing en\ncleaning often\nlang auto\n"));
+	settings_reset(&s);
+	settings_free(&s);
+	settings_load(&s, path); /* and not the language of version 0.3 again */
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "fr") && s.v[SET_CLEANING] == CLEANING_NORMAL);
+	settings_free(&s);
+
+	char *v = conf_value(conf, "PowerOptions", "AutoSleepMinutes");
+	CHECK(v && !strcmp(v, "30"));
+	free(v);
+	CHECK(!conf_value(conf, "PowerOptions", "CurrentLocale") && !conf_value("/nonexistent", "a", "b"));
+	free(path);
+	free(before);
+	free(conf);
+	char *rm = xasprintf("rm -r %s", dir);
+	CHECK(system(rm) == 0);
+	free(rm);
+}
+
 static void test_square(void)
 {
 	RPoint  bar[] = { { 100, 200 }, { 100, 300 } }, foot[] = { { 100, 300 }, { 150, 300 } }, dot = { 5, 5 };
@@ -1407,6 +1474,7 @@ int main(void)
 	test_recognition();
 	test_translations();
 	test_line_picture();
+	test_settings();
 	test_square();
 	test_ctc_agree();
 	test_text_lines();

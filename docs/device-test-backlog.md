@@ -6,7 +6,7 @@ session covers many of them. Each item says what to do and what the trace
 once a session has confirmed it.
 
 Before a session: install the packages, eject, turn on **Debug mode**
-in the inkapp list ([debug.md](debug.md)), then follow the list. After
+in the Settings of the inkapp list ([debug.md](debug.md)), then follow the list. After
 it: close inkapp, wait a few seconds, plug the cable in.
 
 ## The guided part
@@ -39,7 +39,7 @@ its cards after each one; the rest waits in the list below, for normal use.
 | 7 | Cable during Math Lab | Plug the cable while Math Lab is open, ideally just after writing (recognition running). | Math Lab quits within a second, Nickel's USB dialog shows; every file reads back on the computer. |
 | 9 | NickelMenu entries | Open **inkapp** once, close it, open the Kobo menu again. | Only **inkapp** and **Sync**; the entries that recorded a session are gone. |
 | 11 | Math Lab takes over Math Workbook | Install `mathlab/` and `inkapp/`, leave `.adds/mathbook/` alone, open Math Lab, then a card written on in the old app. | The old app is no longer in the list. Its notes and stars are in Math Lab (`launch.log`: `Math Workbook taken over (complete: 1)`; `mathlab.log`: `progress of Math Workbook merged`), those of Math Lab are unchanged, and `.adds/mathbook/` too. |
-| 12 | Normal and debug versions | Open **inkapp**, then Math Lab; close; turn on **Debug mode**, the same again; turn it off and close inkapp. | Normal: no **Check the tablet**, `trace.log` does not grow. The switch moves at once and the list comes back without Nickel's screen in between. Debug: the list says **inkapp debug**, the button is there, the trace grows. Off again: Nickel's home screen comes back intact and the trace has stopped. |
+| 12 | Normal and debug versions | Open **inkapp**, then Math Lab; close; turn on **Debug mode** in **Settings**, the same again; turn it off and close inkapp. | Normal: no **Check the tablet**, `trace.log` does not grow. After the arrow, the list comes back without Nickel's screen in between. Debug: the list says **inkapp debug**, the button is there, the trace grows. Off again: Nickel's home screen comes back intact and the trace has stopped. |
 | 13 | Dragging in Math Lab | **From curves to neural networks**, first card of the first three lessons: drag the handles slowly, then fast, with the stylus and with a finger. In the fourth, tap − and + quickly. | The view follows about 4 times a second, whole, in black and white, and is clean once the pen lifts; nothing outside the view flickers. Trace: `present … fast` lines at least 260 ms apart; note the time between `ev pen-move` and `present`. If it lags, the −/+ buttons must feel instant. |
 | 14 | Handles under the pen | Grab the two handles of **Two handles** when they are close together, and the tip of a gradient arrow. | The nearest one follows and does not jump under the pen. If it is hard to grab, note which. |
 | 16 | Levels too easy or too hard | Do the short lessons once. | `attempts.log` in `.adds/mathlab/data/` has a line per check; read together after the session to tune the levels. |
@@ -55,6 +55,8 @@ its cards after each one; the rest waits in the list below, for normal use.
 | 34 | From version 0.3 to packages | In Sync, update inkapp to v0.4.0. Look at the list, open Math Lab and Chess. Back in Sync, update Math Lab, install Handwriting, open Math Lab and convert a line. | Everything opens before and after each step. Notes, progress and the game under way are still there. The conversion works as before. |
 | 35 | Remove and get back an app | In Sync, remove Chess (two taps), look at the list, then install it again. | Chess leaves the list and comes back with its game. |
 | 36 | The Playground | In Sync, install Playground. Write a digit with **Digits, simplest**, then tap **Digits, CNN**; on a new page draw a cat, a bicycle, then something of yours with **Drawings** and **Drawings, small**; write a formula with **Formula**. | The answer comes about a second after the pen rests, and writing never waits for it. Note the times shown under the scores: they go in [playground.md](playground.md). |
+| 37 | Settings: languages | Without having chosen a language, look at the list, then change the language of the Kobo and open inkapp again. In **Settings**, set Math Lab to the other language, then **My handwriting**, and convert a line in Math Lab. | The list follows the Kobo (`CurrentLocale`, only known from forums). Math Lab alone is in the other language; the words come out in the language of the handwriting. |
+| 38 | Settings: paper and pen | Try each **Paper** in Math Lab and in the Playground, on a page already written. Then **Writing with a finger**: no, **Clean shapes**: no, and **Cleaning flash**: rarely, then often. | The background is light enough to write on, and stays clean after erasing. A finger only turns pages; a circle stays as drawn. Note which flash setting is comfortable. |
 
 ## Watch for
 

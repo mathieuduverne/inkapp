@@ -252,8 +252,7 @@ static void run_begin(App *a)
 	run_file_load(a); /* back where the learner left this lesson */
 	item_enter(a);
 	app_go(a, SCR_LESSON);
-	a->panel.want_full = true; /* a clean screen at the start of every lesson */
-	a->nav_count = 0;
+	app_clean_screen(a);
 }
 
 void lesson_start(App *a, Course *c, int li)
@@ -358,7 +357,7 @@ static void finish_run(App *a)
 	if (done_path) unlink(done_path); /* finished: next time starts from the top */
 	free(done_path);
 	app_go(a, SCR_SUMMARY);
-	a->panel.want_full = true;
+	app_clean_screen(a);
 }
 
 static void prev_item(App *a)

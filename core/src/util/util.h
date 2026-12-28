@@ -67,6 +67,8 @@ bool  dir_ensure(const char *path); /* mkdir -p */
 bool  disk_forget_cache(void);
 char *path_join(const char *a, const char *b);
 char *exe_dir(const char *argv0); /* the folder of the running program */
+/* The value of key in [section] of a file like Nickel's settings, malloc'ed; NULL if it is not there. */
+char *conf_value(const char *path, const char *section, const char *key);
 
 /* Strings. */
 char *str_trim(char *s); /* in place, returns s advanced past leading space */

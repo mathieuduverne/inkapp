@@ -114,6 +114,19 @@ char *file_read_all(const char *path, size_t *out_len)
 	return sb.data;
 }
 
+char *conf_value(const char *path, const char *section, const char *key)
+{
+	char  *txt = file_read_all(path, NULL), *save = NULL, *found = NULL;
+	size_t n = strlen(section), k = strlen(key);
+	bool   in = false;
+	for (char *l = txt ? strtok_r(txt, "\r\n", &save) : NULL; l && !found; l = strtok_r(NULL, "\r\n", &save)) {
+		if (l[0] == '[') in = !strncmp(l + 1, section, n) && l[n + 1] == ']';
+		else if (in && !strncmp(l, key, k) && l[k] == '=') found = xstrdup(l + k + 1);
+	}
+	free(txt);
+	return found;
+}
+
 bool file_write_atomic(const char *path, const void *data, size_t len)
 {
 	char *tmp = xasprintf("%s.tmp", path);

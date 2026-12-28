@@ -276,7 +276,7 @@ apps/math/content/courses/school-courses/
 - `make check` compares every translation with its English lesson and names each difference. A translation with an error is not used: the app shows the English lesson instead.
 - A lesson without a translation is shown in English.
 
-In the app, the **EN / FR** buttons at the top of the home screen choose the language of the whole app (saved in `data/settings.txt`). During a lesson, the button next to the fold arrow shows the current card in the other language, until the next card. The space kept for the solution is measured in both languages, so switching never covers the paper.
+In the app, the **EN / FR** buttons at the top of the home screen choose the language of the whole app; it is also in the [Settings](settings.md) of inkapp. During a lesson, the button next to the fold arrow shows the current card in the other language, until the next card. The space kept for the solution is measured in both languages, so switching never covers the paper.
 
 To add a language, add it to `Lang` and `LANG_CODES` in `apps/math/src/content/content.h` and `content.c`, and a table of interface strings in `apps/math/src/app/strings.c`.
 

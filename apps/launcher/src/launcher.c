@@ -17,18 +17,18 @@
  * Sync (apps/sync) has its own place at the bottom, with what can be updated
  * as far as it has seen.
  *
- * The switch at the bottom turns the debug version (docs/debug.md) on and off:
- * it is on while DATA/debug exists. The launcher then prints "restart", and
- * inkapp.sh starts it again that way.
- *
- * English or French: the language chosen in Math Lab, which the button at the
- * top changes for both (.adds/mathlab/data/settings.txt).
+ * The Settings (settings_page.c) are in DATA/settings.txt, for all the apps.
+ * One of them turns the debug version (docs/debug.md) on and off: it is on
+ * while DATA/debug exists. When it has changed, the launcher prints "restart"
+ * as the page closes, and inkapp.sh starts it again that way.
  *
  * On a tap the launcher prints the command on stdout and exits 0; the close
  * button exits 1. inkapp.sh runs the command and shows the launcher again
  * when the app quits, so each program has the screen and the input devices
  * to itself while it runs (logs go to stderr and ROOT/data/launcher.log).
  */
+#include "settings_page.h"
+
 #include "gfx/font.h"
 #include "platform/screen.h"
 #include "platform/io.h"
@@ -50,40 +50,15 @@ typedef struct {
 #define SYNC_CMD "sync/sync.sh"
 #define RESTART_CMD "restart" /* for inkapp.sh */
 
-enum { ID_CLOSE = 1, ID_LANG, ID_SYNC, ID_DEBUG, ID_APP = 100 };
+enum { ID_CLOSE = 1, ID_SETTINGS, ID_SYNC, ID_APP = 100 };
 
 static AppEntry g_apps[MAX_APPS];
 static int      g_napps;
-static bool     g_fr;
+static bool     g_fr, g_mathlab; /* Math Lab is installed */
 static char    *g_news; /* what Sync can update, NULL for nothing */
-static char    *g_settings;
+static Settings g_settings;
 
 static const char *tr(const char *en, const char *fr) { return g_fr ? fr : en; }
-
-static void read_language(void)
-{
-	char *txt = file_read_all(g_settings, NULL), *save = NULL;
-	for (char *l = txt ? strtok_r(txt, "\n", &save) : NULL; l; l = strtok_r(NULL, "\n", &save))
-		if (str_starts_with(l, "lang ")) g_fr = str_starts_with(l, "lang fr");
-	free(txt);
-}
-
-/* Changes the "lang" line; the others are Math Lab's own. */
-static void change_language(void)
-{
-	g_fr          = !g_fr;
-	StrBuf out    = { 0 };
-	char  *txt    = file_read_all(g_settings, NULL), *save = NULL;
-	sb_appendf(&out, "lang %s\n", g_fr ? "fr" : "en");
-	for (char *l = txt ? strtok_r(txt, "\n", &save) : NULL; l; l = strtok_r(NULL, "\n", &save))
-		if (!str_starts_with(l, "lang ")) sb_appendf(&out, "%s\n", l);
-	char *dir = xstrdup(g_settings);
-	dir_ensure(dirname(dir));
-	if (!file_write_atomic(g_settings, out.data, out.len)) LOG_WARN("cannot write %s", g_settings);
-	free(dir);
-	free(txt);
-	sb_free(&out);
-}
 
 /* First word of the command: a path that exists, seen from ROOT. */
 static char *program_of(const char *root, const char *cmd)
@@ -117,6 +92,7 @@ static void load_installed(const char *adds)
 	int n = apps_list(adds, apps);
 	for (int i = 0; i < n; i++) {
 		App  *a    = &apps[i];
+		g_mathlab |= !strcmp(a->id, "mathlab");
 		char *name = app_value_in(a->text, "name", g_fr);
 		if (a->starts && name) { /* without a name: from version 0.3, still in apps.txt */
 			char *dir = app_folder(adds, a->id);
@@ -187,12 +163,14 @@ static void load(const char *root)
 		free(a->name), free(a->icon), free(a->desc), free(a->cmd);
 	}
 	free(g_news);
-	g_news     = NULL;
-	char *up   = path_join(root, ".."), *adds = realpath(up, NULL), *own = path_join(root, "apps.txt");
+	g_news    = NULL;
+	g_mathlab = false;
+	g_fr      = !strcmp(settings_lang(&g_settings, SET_LANG, NULL), "fr");
+	char *up  = path_join(root, ".."), *adds = realpath(up, NULL), *own = path_join(root, "apps.txt");
 	load_installed(adds ? adds : up);
 	load_own_list(own, root);
 	look_for_news(adds ? adds : up);
-	LOG_INFO("%d app(s)", g_napps);
+	LOG_INFO("%d app(s), in %s", g_napps, g_fr ? "fr" : "en");
 	free(own);
 	free(adds);
 	free(up);
@@ -218,56 +196,28 @@ static void render_sync(Canvas *c, UI *ui)
 	ui_hit(ui, ID_SYNC, r);
 }
 
-static Rect debug_rect(const Canvas *c, const UI *ui)
-{
-	int m = dp(ui, 40), h = dp(ui, 104);
-	return rect_make(m, sync_rect(c, ui).y - h - dp(ui, 10), c->w - 2 * m, h);
-}
-
-/* A quiet line with a switch: black, knob on the right when on. */
-static void render_debug(Canvas *c, UI *ui)
-{
-	Rect r  = debug_rect(c, ui);
-	bool on = debug_on() != (ui->pressed == ID_DEBUG); /* the tap shows at once */
-	int  px = dp(ui, FS_LABEL), base = r.y + dp(ui, 64), x = r.x + dp(ui, 45);
-	draw_text(c, FONT_SANS_BOLD, px, x, base, tr("Debug mode", "Mode debug"), GRAY_DARK);
-	x += (int) text_width(FONT_SANS_BOLD, px, tr("Debug mode", "Mode debug")) + dp(ui, 30);
-	draw_text(c, FONT_SANS, dp(ui, FS_SMALL), x, base, tr("Test tools and a technical log", "Outils de test et journal technique"), GRAY_DARK);
-	Rect sw   = rect_make(r.x + r.w - dp(ui, 45 + 104), r.y + dp(ui, 24), dp(ui, 104), dp(ui, 56));
-	int  k    = sw.h - dp(ui, 20);
-	Rect knob = rect_make(on ? sw.x + sw.w - k - dp(ui, 10) : sw.x + dp(ui, 10), sw.y + dp(ui, 10), k, k);
-	canvas_round_rect(c, sw, sw.h / 2, on ? GRAY_BLACK : GRAY_WHITE, dp(ui, 3), on ? GRAY_BLACK : GRAY_DARK);
-	canvas_round_rect(c, knob, k / 2, on ? GRAY_WHITE : GRAY_DARK, 0, 0);
-	ui_hit(ui, ID_DEBUG, r);
-}
-
 /* Written for debug.sh, which every start script reads. */
-static void switch_debug(const char *datadir)
+static void switch_debug(const char *datadir, bool on)
 {
 	char *p  = path_join(datadir, "debug");
-	bool  ok = debug_on() ? unlink(p) == 0 || !file_exists(p) : file_write_atomic(p, "", 0);
+	bool  ok = on ? file_write_atomic(p, "", 0) : unlink(p) == 0 || !file_exists(p);
 	if (!ok) LOG_WARN("cannot change %s", p);
 	free(p);
 }
 
-static void render(Screen *s, UI *ui)
+static void render_list(Canvas *c, UI *ui)
 {
-	Canvas *c = s->canvas;
-	ui_begin(ui);
-	canvas_reset_clip(c);
-	canvas_clear(c, GRAY_WHITE);
 	ui_icon_button(ui, ID_CLOSE, rect_make(c->w - dp(ui, 130), dp(ui, 20), dp(ui, 110), dp(ui, 110)), ICON_CLOSE, false, true);
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), debug_on() ? "inkapp debug" : "inkapp", GRAY_BLACK);
-	ui_button(ui, ID_LANG, rect_make(c->w - dp(ui, 400), dp(ui, 30), dp(ui, 240), dp(ui, 90)), g_fr ? "English" : "Français", BTN_QUIET);
+	ui_button(ui, ID_SETTINGS, rect_make(c->w - dp(ui, 400), dp(ui, 26), dp(ui, 240), dp(ui, 96)), tr("Settings", "Réglages"), BTN_QUIET);
 	render_sync(c, ui);
-	render_debug(c, ui);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 	if (!g_napps) {
 		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), tr("No apps yet: choose some in Sync", "Aucune app : choisis-en dans Synchroniser"), GRAY_DARK);
 		return;
 	}
 	int m = dp(ui, 40), h = dp(ui, 210), gap = dp(ui, 30), y = dp(ui, 190);
-	int bottom = debug_rect(c, ui).y;
+	int bottom = sync_rect(c, ui).y;
 	for (int i = 0; i < g_napps && y + h < bottom; i++, y += h + gap) {
 		AppEntry *a  = &g_apps[i];
 		Rect      r  = rect_make(m, y, c->w - 2 * m, h);
@@ -294,6 +244,55 @@ static void render(Screen *s, UI *ui)
 	}
 }
 
+/* A flash wipes the traces of the page before. */
+static bool new_screen_flash(void) { return g_settings.v[SET_CLEANING] != CLEANING_RARELY; }
+
+/* The list, or the Settings when page is not NULL. */
+static void show(Screen *s, UI *ui, const SettingsPage *page, RefreshMode mode)
+{
+	ui_begin(ui);
+	canvas_reset_clip(s->canvas);
+	canvas_clear(s->canvas, GRAY_WHITE);
+	if (page) settings_page_draw(ui, page);
+	else render_list(s->canvas, ui);
+	screen_update(s, mode);
+}
+
+typedef enum { PAGE_BACK, PAGE_RESTART, PAGE_END } PageEnd;
+
+/* Stays until the arrow. */
+static PageEnd settings_page(Screen *s, UI *ui, const char *root, const char *datadir)
+{
+	SettingsPage page = { .set = &g_settings, .fr = g_fr, .mathlab = g_mathlab, .debug = debug_on() };
+	PageEnd      end  = PAGE_BACK;
+	Event        ev;
+	ui->pressed  = 0;
+	s->want_full = new_screen_flash();
+	show(s, ui, &page, REFRESH_UI);
+	for (;;) {
+		if (!io_wait_event(&ev, -1)) continue;
+		if (ev.type == EV_QUIT) {
+			end = PAGE_END;
+			break;
+		}
+		if (ev.type == EV_RESUME) screen_invalidate(s);
+		else if (ev.type == EV_TOUCH_DOWN || ev.type == EV_PEN_DOWN) {
+			int id = ui_hit_test(ui, ev.x, ev.y);
+			if (id == ID_SETTINGS_BACK) break;
+			if (!settings_page_tap(&page, id)) continue;
+			load(root); /* the list, in the language of now */
+			page.fr = g_fr;
+		} else continue;
+		show(s, ui, &page, REFRESH_UI);
+	}
+	s->want_full = new_screen_flash();
+	if (page.debug != debug_on()) {
+		switch_debug(datadir, page.debug);
+		if (end == PAGE_BACK) end = PAGE_RESTART;
+	}
+	return end;
+}
+
 int main(int argc, char **argv)
 {
 	const char *root = NULL, *data = NULL;
@@ -318,8 +317,9 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	free(fonts);
-	g_settings = path_join(rootdir, "../mathlab/data/settings.txt");
-	read_language();
+	char *settings = path_join(datadir, "settings.txt");
+	settings_load(&g_settings, settings);
+	free(settings);
 	load(rootdir);
 
 	PlatformInfo info;
@@ -329,11 +329,9 @@ int main(int argc, char **argv)
 	screen_init(&s, &info);
 	ui.c   = s.canvas;
 	ui.dpi = info.dpi;
-	render(&s, &ui);
-	screen_update(&s, REFRESH_UI);
+	show(&s, &ui, NULL, REFRESH_UI);
 
-	int         chosen = -1;
-	const char *cmd    = NULL;
+	const char *cmd = NULL;
 	for (bool quit = false; !quit;) {
 		Event ev;
 		if (!io_wait_event(&ev, -1)) continue;
@@ -341,29 +339,25 @@ int main(int argc, char **argv)
 		case EV_TOUCH_DOWN:
 		case EV_PEN_DOWN: {
 			int id = ui_hit_test(&ui, ev.x, ev.y);
-			if (id == ID_LANG) {
-				change_language();
-				load(rootdir);
-				render(&s, &ui);
-				screen_update(&s, REFRESH_UI);
-				break;
-			}
-			if (id == ID_CLOSE || id == ID_SYNC || id == ID_DEBUG || (id >= ID_APP && id < ID_APP + g_napps)) {
-				/* show the tap at once: the next screen takes a moment */
-				ui.pressed = id;
-				render(&s, &ui);
-				screen_update(&s, REFRESH_FAST);
-				quit = true;
-				if (id >= ID_APP) chosen = id - ID_APP;
-				cmd = id == ID_SYNC ? SYNC_CMD : id == ID_DEBUG ? RESTART_CMD : chosen >= 0 ? g_apps[chosen].cmd : NULL;
-				if (id == ID_DEBUG) switch_debug(datadir);
-			}
+			if (id != ID_SETTINGS && id != ID_CLOSE && id != ID_SYNC && (id < ID_APP || id >= ID_APP + g_napps)) break;
+			/* show the tap at once: the next screen takes a moment */
+			ui.pressed = id;
+			show(&s, &ui, NULL, REFRESH_FAST);
+			if (id == ID_SETTINGS) {
+				PageEnd end = settings_page(&s, &ui, rootdir, datadir);
+				if (end == PAGE_BACK) {
+					show(&s, &ui, NULL, REFRESH_UI);
+					break;
+				}
+				if (end == PAGE_RESTART) cmd = RESTART_CMD;
+			} else if (id == ID_SYNC) cmd = SYNC_CMD;
+			else if (id >= ID_APP) cmd = g_apps[id - ID_APP].cmd;
+			quit = true;
 			break;
 		}
 		case EV_RESUME:
 			screen_invalidate(&s);
-			render(&s, &ui);
-			screen_update(&s, REFRESH_UI);
+			show(&s, &ui, NULL, REFRESH_UI);
 			break;
 		case EV_QUIT: quit = true; break;
 		default: break;
@@ -382,6 +376,6 @@ int main(int argc, char **argv)
 	}
 	free(datadir);
 	free(rootdir);
-	free(g_settings);
+	settings_free(&g_settings);
 	return cmd ? 0 : 1;
 }

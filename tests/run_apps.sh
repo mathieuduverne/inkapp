@@ -21,6 +21,12 @@ printf 'tap 632 490\nshot chess-09-resumed\n' > "$TMP/resume.txt"
 build/host/chess --root "$ROOT" --data "$TMP/chess" --sim "$TMP/resume.txt" --shots "$SHOTS" 2>> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
 grep -q "game resumed: 3 move(s)" "$TMP/chess.log" || { tail "$TMP/chess.log"; echo "chess: game not resumed"; exit 1; }
 
+# in French, by the settings of inkapp
+echo "lang fr" > "$TMP/french.txt"
+sed 's/^shot chess/shot chess-fr/' tests/sim/chess.txt > "$TMP/fr.txt"
+build/host/chess --root "$ROOT" --data "$TMP/chess-fr" --settings "$TMP/french.txt" --sim "$TMP/fr.txt" --shots "$SHOTS" 2> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
+for F in "$SHOTS"/chess-fr-*.png; do ! cmp -s "$F" "$(echo "$F" | sed s/-fr//)" || { echo "chess: $F is not in French"; exit 1; }; done
+
 # launcher: the installed apps, Math Lab first, then the owner's own list; a tap prints the command
 A="$TMP/.adds/inkapp"
 mkdir -p "$A/chess" "$A/tool/data" "$A/handwriting" "$A/removed/data" "$A/own" "$TMP/.adds/mathlab"
@@ -30,7 +36,8 @@ cp apps/math/app.txt "$TMP/.adds/mathlab/"; cp apps/chess/app.txt "$A/chess/"; c
 touch "$TMP/.adds/mathlab/mathlab.sh" "$A/chess/chess.sh" "$A/tool/tool.sh" "$A/own/own.sh"
 echo v0.4.0 | tee "$A/version.txt" "$A/chess/version.txt" > "$A/handwriting/version.txt"
 printf '# test list\nMath Lab|∑|From version 0.3|%s\n?Gone|∑|Not there|/nonexistent/mathbook.sh\nOwn|●|Something of mine|own/own.sh --x\nSync|⇅|Old line|sync/sync.sh\nbad line\n' "$A/../mathlab/mathlab.sh" > "$A/apps.txt"
-launch() { build/host/launcher --root "$A" --data "$TMP/launcher" --shots "$SHOTS" "$@" 2> "$TMP/launcher.log"; }
+D="$A/data"
+launch() { build/host/launcher --root "$A" --data "$D" --shots "$SHOTS" "$@" 2> "$TMP/launcher.log"; }
 OUT=$(launch --sim tests/sim/launcher.txt) || { cat "$TMP/launcher.log"; echo "launcher: no app started"; exit 1; }
 [ "$OUT" = "$A/chess/chess.sh" ] || { echo "launcher printed: $OUT"; exit 1; }
 grep -q " 3 app(s)" "$TMP/launcher.log" || { cat "$TMP/launcher.log"; echo "launcher: wrong app count"; exit 1; }
@@ -41,26 +48,33 @@ printf 'tap 632 775\n' > "$TMP/own.txt"
 printf 'tap 1185 75\n' > "$TMP/close.txt"
 set +e; OUT=$(launch --sim "$TMP/close.txt"); RC=$?; set -e
 [ "$RC" = 1 ] && [ -z "$OUT" ] || { echo "launcher: close gave $RC '$OUT'"; exit 1; }
-# Sync has its own place under the list, and says what can be updated; the language button is Math Lab's setting
-mkdir -p "$A/sync/data" "$TMP/.adds/mathlab/data" && touch "$A/sync/sync.sh"
+# Sync has its own place under the list, and says what can be updated
+mkdir -p "$A/sync/data" && touch "$A/sync/sync.sh"
 printf '@ inkapp\nname=inkapp\n= v0.4.0 2026-12-26 1 -\n@ chess\nname=Chess\nname-fr=Échecs\n= v0.5.0 2026-12-26 1 -\n= v0.4.0 2026-12-26 1 -\n@ other\nname=Other\n= v0.9.0 2026-12-26 1 -\n' > "$A/sync/data/store.txt"
-echo "other 1" > "$TMP/.adds/mathlab/data/settings.txt"
-printf 'shot launcher-02-sync\ntap 980 75\nshot launcher-03-french\ntap 632 1570\n' > "$TMP/sync.txt"
+printf 'shot launcher-02-sync\ntap 632 1570\n' > "$TMP/sync.txt"
 [ "$(launch --sim "$TMP/sync.txt")" = "sync/sync.sh" ] || { echo "launcher: Sync does not start"; exit 1; }
-[ "$(cat "$TMP/.adds/mathlab/data/settings.txt")" = "$(printf 'lang fr\nother 1')" ] || { echo "launcher: language not saved"; exit 1; }
+# without a choice, the language of the Kobo; then the settings, saved as they are tapped, read again by the next start
+mkdir -p "$TMP/.kobo/Kobo" && printf '[ApplicationPreferences]\nCurrentLocale=fr_FR\n' > "$TMP/.kobo/Kobo/Kobo eReader.conf"
+launch --sim tests/sim/settings.txt || true
+[ "$(cat "$D/settings.txt")" = "$(printf 'lang fr\nlang-mathlab en\nlang-writing fr\npaper squares\nfinger never\nshapes off\ncleaning rarely')" ] || { cat "$D/settings.txt"; echo "launcher: settings not saved"; exit 1; }
+[ "$(grep -o "app(s), in .*" "$TMP/launcher.log" | uniq | cut -d' ' -f3 | tr '\n' ' ')" = "fr en fr " ] || { cat "$TMP/launcher.log"; echo "launcher: not in the language chosen"; exit 1; }
+launch --sim "$TMP/close.txt" || true
+grep -q "in fr" "$TMP/launcher.log" || { echo "launcher: language not kept"; exit 1; }
+printf 'tap 980 75\ntap 1059 74\nshot launcher-07-reset\ntap 75 75\nshot launcher-08-list\n' > "$TMP/reset.txt"
+launch --sim "$TMP/reset.txt" || true
+[ ! -s "$D/settings.txt" ] || { cat "$D/settings.txt"; echo "launcher: settings not reset"; exit 1; }
 # nothing installed: says where apps come from
 mkdir -p "$TMP/empty/inkapp" && ln -sfn "$(pwd)/core/assets/fonts" "$TMP/empty/inkapp/fonts"
 printf 'shot launcher-05-empty\ntap 1185 75\n' > "$TMP/empty.txt"
-A="$TMP/empty/inkapp" launch --sim "$TMP/empty.txt" || true
+D="$TMP/empty/data" A="$TMP/empty/inkapp" launch --sim "$TMP/empty.txt" || true
 grep -q " 0 app(s)" "$TMP/launcher.log" || { echo "launcher: apps from nowhere"; exit 1; }
 # the debug version says what it is
 printf 'shot launcher-04-debug\n' > "$TMP/debug.txt"
 INKAPP_DEBUG=1 launch --sim "$TMP/debug.txt" || true
-# the switch turns it on, then off, and asks for a restart
-printf 'tap 632 1430\n' > "$TMP/switch.txt"
-switch() { INKAPP_DEBUG=$1 launch --sim "$TMP/switch.txt"; }
-[ "$(switch "")" = restart ] && [ -f "$TMP/launcher/debug" ] || { echo "launcher: debug mode not switched on"; exit 1; }
-[ "$(switch 1)" = restart ] && [ ! -e "$TMP/launcher/debug" ] || { echo "launcher: debug mode not switched off"; exit 1; }
+# the switch of the settings turns it on, then off, and asks for a restart as the page closes
+switch() { printf 'tap 980 75\ntap %s 1566\ntap 75 75\n' "$2" > "$TMP/switch.txt"; INKAPP_DEBUG=$1 launch --sim "$TMP/switch.txt"; }
+[ "$(switch "" 922)" = restart ] && [ -f "$D/debug" ] || { echo "launcher: debug mode not switched on"; exit 1; }
+[ "$(switch 1 342)" = restart ] && [ ! -e "$D/debug" ] || { echo "launcher: debug mode not switched off"; exit 1; }
 
 # inkapp.sh and debug.sh: the trace and the debug version only when asked for, for the apps started too
 K="$TMP/kobo/.adds" && mkdir -p "$K/inkapp"

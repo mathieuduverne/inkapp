@@ -9,4 +9,4 @@ ADDS="$(dirname "$ROOT")" APP=chess
 [ -f "$ROOT/sync/trial.sh" ] && . "$ROOT/sync/trial.sh"
 mkdir -p "$DIR/data"
 [ -f "$ROOT/debug.sh" ] && . "$ROOT/debug.sh"
-exec "$DIR/chess-bin" --root "$ROOT" --data "$DIR/data" >> "$DIR/data/launch.log" 2>&1
+exec "$DIR/chess-bin" --root "$ROOT" --data "$DIR/data" --settings "$ROOT/data/settings.txt" >> "$DIR/data/launch.log" 2>&1
