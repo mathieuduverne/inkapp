@@ -291,7 +291,7 @@ void course_render(App *a)
 	if (npages > 1) {
 		int  by = H - dp(ui, 130);
 		char buf[32];
-		snprintf(buf, sizeof buf, S.page, a->list_page + 1, npages);
+		snprintf(buf, sizeof buf, "%d/%d", a->list_page + 1, npages);
 		ui_icon_button(ui, ID_LIST_PREV, rect_make(m, by, dp(ui, 120), dp(ui, 120)), ICON_PREV, false, a->list_page > 0);
 		ui_icon_button(ui, ID_LIST_NEXT, rect_make(W - m - dp(ui, 120), by, dp(ui, 120), dp(ui, 120)), ICON_NEXT, false, a->list_page + 1 < npages);
 		draw_text_centered(c, FONT_SANS, dp(ui, FS_LABEL), rect_make(0, by, W, dp(ui, 120)), buf, GRAY_DARK);

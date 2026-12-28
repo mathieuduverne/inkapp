@@ -119,7 +119,7 @@ static void repaint(App *a)
 	labcard_draw(a, area.x, area.y, area.w);
 	canvas_reset_clip(a->canvas);
 	a->ui.nhits = hits; /* the buttons were already there */
-	app_present_rect(a, area, REFRESH_FAST);
+	screen_present(&a->panel, area, REFRESH_FAST);
 }
 
 /* ---- answers ------------------------------------------------------------------- */
@@ -298,7 +298,7 @@ static void drag_to(App *a, int x, int y)
 	r->lab.shown  = false;
 	r->lab.def->drag(&r->lab, r->lab_held - 1, plot_wx(p, (float) (x + r->lab_dx)), plot_wy(p, (float) (y + r->lab_dy)));
 	r->lab_pending = false;
-	r->last_flush  = time_ms();
+	r->lab_drawn  = time_ms();
 }
 
 bool labcard_event(App *a, const Event *ev)
@@ -306,7 +306,7 @@ bool labcard_event(App *a, const Event *ev)
 	Run *r = &a->run;
 	if (!r->seq || !lab_item(a)) return false;
 	if (!ev) { /* the pen rests: show where it is */
-		if (r->lab_pending && time_ms() - r->last_flush >= DRAG_MS) {
+		if (r->lab_pending && time_ms() - r->lab_drawn >= DRAG_MS) {
 			drag_to(a, r->lab_x, r->lab_y);
 			repaint(a);
 		}
@@ -315,7 +315,7 @@ bool labcard_event(App *a, const Event *ev)
 	switch (ev->type) {
 	case EV_PEN_DOWN:
 	case EV_TOUCH_DOWN: {
-		if (r->collapsed || r->menu != MENU_NONE || r->lab_held) return false;
+		if (r->collapsed || a->paper.menu != MENU_NONE || r->lab_held) return false;
 		int i = lab_spot_at(&r->view, ev->x, ev->y);
 		if (i < 0) return false;
 		hold(r, i, ev->x, ev->y);
@@ -337,7 +337,7 @@ bool labcard_event(App *a, const Event *ev)
 		r->lab_x       = ev->x;
 		r->lab_y       = ev->y;
 		r->lab_pending = true;
-		if (time_ms() - r->last_flush >= DRAG_MS) {
+		if (time_ms() - r->lab_drawn >= DRAG_MS) {
 			drag_to(a, ev->x, ev->y);
 			repaint(a);
 		}

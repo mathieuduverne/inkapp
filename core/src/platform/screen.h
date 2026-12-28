@@ -19,6 +19,7 @@ typedef struct {
 	Canvas      *canvas;    /* draw here */
 	Canvas      *shown;     /* what the panel shows */
 	bool         want_full; /* next update is a full (flashing) refresh */
+	Rect         ink_debt;  /* fresh ink not settled yet */
 	PlatformInfo info;
 } Screen;
 
@@ -28,6 +29,10 @@ void screen_free(Screen *s);
 void screen_update(Screen *s, RefreshMode mode);
 /* Sends one rectangle as it is in the canvas. */
 void screen_present(Screen *s, Rect r, RefreshMode mode);
+/* Fresh pen ink: as drawn, with the fast waveform. Its soft edges and the
+ * dots around it come back with screen_settle, once the pen rests. */
+void screen_present_ink(Screen *s, Rect r);
+void screen_settle(Screen *s);
 /* After EV_RESUME: the panel content is unknown, refresh everything. */
 void screen_invalidate(Screen *s);
 

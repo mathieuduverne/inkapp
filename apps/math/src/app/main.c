@@ -63,6 +63,8 @@ static void import_workbook(App *a)
 	free(path);
 }
 
+static void refresh(void *app, RefreshMode mode) { app_refresh(app, mode); }
+
 int main(int argc, char **argv)
 {
 	const char *root = NULL, *data = NULL, *fonts = NULL, *models = NULL;
@@ -108,7 +110,6 @@ int main(int argc, char **argv)
 	char *prog = path_join(app.data_dir, "progress.txt");
 	app.prog   = progress_load(prog);
 	import_workbook(&app);
-	nb_settings_load(&app);
 	app_settings_load(&app);
 	recog_set_language(LANG_CODES[app.lang]);
 	free(prog);
@@ -120,11 +121,11 @@ int main(int argc, char **argv)
 	app.today = today_days();
 	if (!debug_on()) library_remove_kind(&app.lib, COURSE_CHECK);
 	LOG_INFO("started on %s (%dx%d, %d dpi): %d course(s)", app.info.name, app.info.width, app.info.height, app.info.dpi, app.lib.ncourses);
-	app.canvas = canvas_new(app.info.width, app.info.height);
-	app.shown  = canvas_new(app.info.width, app.info.height);
-	canvas_clear(app.shown, 0x80); /* unknown panel content: force the first refresh everywhere */
-	app.ui.c   = app.canvas;
+	screen_init(&app.panel, &app.info);
+	app.canvas = app.ui.c = app.panel.canvas;
 	app.ui.dpi = app.info.dpi;
+	paper_init(&app.paper, &app.panel, &app.ui, path_join(app.data_dir, "notebook.txt"), refresh, &app);
+	paper_set_language(&app.paper, LANG_CODES[app.lang]);
 	app.screen = SCR_HOME;
 
 #ifdef MB_SIM
@@ -145,9 +146,8 @@ int main(int argc, char **argv)
 	progress_free(app.prog);
 	mastery_free(app.mastery);
 	library_free(&app.lib);
-	canvas_free(app.canvas);
-	canvas_free(app.shown);
-	canvas_free(app.run.layer);
+	paper_free(&app.paper);
+	screen_free(&app.panel);
 	fonts_shutdown();
 	free(app.data_dir);
 	free(root_dir);

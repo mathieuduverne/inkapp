@@ -1,6 +1,6 @@
 # InkApp - build
 #
-# core/        the shared library: util, gfx, ui, ink, recog, platform (kobo, sim)
+# core/        the shared library: util, gfx, ui, ink, paper, recog, platform (kobo, sim)
 # apps/math/   Math Lab, built on the core
 #
 #   make            desktop build of Math Lab with the headless simulator (build/host/mathlab)
@@ -25,7 +25,8 @@ MATH_HDR    := $(wildcard $(MATH)/src/*/*.h)
 # Sources in the order the single-command builds compile them.
 COMMON_SRC  := $(MATH)/src/expr/expr.c $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c) \
                $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(MATH)/src/lab/*.c $(CORE)/recog/*.c)
-APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
+PAPER_SRC   := $(wildcard $(CORE)/paper/*.c)
+APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(PAPER_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 INC         := -I$(CORE)
 FONTS       := core/assets/fonts
 MODELS      := core/models
@@ -64,7 +65,7 @@ $(TEST_BIN): $(COMMON_SRC) tests/test_main.c $(CORE)/platform/job.c $(CORE_HDR) 
 
 # The core compiles on its own: it never includes an app.
 CORE_LIB   := build/host/libinkapp-core.a
-CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c)
+CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(PAPER_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c)
 core: $(CORE_LIB) check-boundaries
 $(CORE_LIB): $(CORE_OBJ)
 	ar rcs $@ $^
