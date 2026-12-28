@@ -1080,12 +1080,6 @@ static void test_jobs(void)
 	CHECK(platform_job_start(job_slow, NULL) && platform_job_start(job_answer, &in));
 	pfd.fd = job_fd();
 	CHECK(poll(&pfd, 1, 5000) == 1 && job_collect(&ev) && ev.x == 42);
-	/* in a replay, jobs are not run */
-	job_set_replay(true);
-	CHECK(platform_job_start(job_slow, NULL) && platform_job_running() && job_fd() < 0);
-	platform_job_cancel();
-	CHECK(!platform_job_running());
-	job_set_replay(false);
 }
 
 /* The small network of the "train" lab: its slopes are those of the loss, and the

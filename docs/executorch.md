@@ -72,7 +72,7 @@ The log names the backend of each model: `math.pte: ExecuTorch backend, inks up 
 
 ## Measured on the Libra Colour
 
-Measured with `ml-compare` on 22 Dec 2026 (firmware 4.46, Nickel running), on the real `math.seq` and `text.seq` weights. Each figure is the second of two runs. The details are in [research/DEVICE-FACTS.md](research/DEVICE-FACTS.md), part 10.
+Firmware 4.46, Nickel running, with the weights of `math.seq` and `text.seq`. Each figure is the second of two runs: the first one packs the weights.
 
 | Ink | C network | ExecuTorch | Speed-up |
 |---|---|---|---|
@@ -87,7 +87,6 @@ Measured with `ml-compare` on 22 Dec 2026 (firmware 4.46, Nickel running), on th
 - **The break-even point is about 17 points.** ExecuTorch has a fixed cost of about 25 ms per run. Below that length, the C network is faster.
 - **Peak memory** was 45.8 MB with both models and all buckets loaded. The device has about 680 MB free with Nickel running.
 - **Binary size:** the app grows from 0.7 MB to 2.5 MB (stripped). The two `.pte` files are 7.4 and 7.2 MB, because the weights are stored as fp32.
-- **Robustness:** the run lasted 3 minutes 20 seconds, and the device suspended five times during it without any problem.
 
 **Not measured yet:** the latency while writing in Math Lab with the ExecuTorch package installed. This is item 4 in [device-test-backlog.md](device-test-backlog.md). Until then, the default build stays the C network.
 
@@ -164,8 +163,6 @@ The package holds `models/math.pte` and `models/text.pte` beside the `.seq` file
 
 An estimate until then: the emulator needs 7 to 9 s for such a line, and it is 3.5 to 4 times slower than the Kobo on `math.pte`, which was timed on both. That makes about 2 s a line. The app shows "Reading…" meanwhile, and writes the time of each reader in the log (`recognition: reader 0, 22 strokes, 528 pixels wide, … ms`).
 
-## Comparing the two backends on the device
+## Checking a package
 
-The ExecuTorch package also holds `ml-compare` and `ml-compare.sh`. The script runs both backends on inks of 3 to 600 points and writes `data/ml-compare.txt`: the largest difference, whether the text matches, each backend's time and the peak memory. It runs from a copy in `/tmp`, so plugging in a cable mid-run cannot leave the storage busy. Start it from the list of the [debug version](debug.md), **ML compare**: it runs in the background for about three minutes.
-
-On a computer, `qemu-arm-static build/kobo/ml-compare <folder with the .seq and .pte files>` runs the same check on ARM code. The times it reports mean nothing.
+`tests/check_package.sh executorch` runs the packaged models under `qemu-arm-static`: both backends must compute the same scores and read the same text, and the readers of pictures must read a word drawn by the script. CI does it for every change. The program it uses, `tests/models_test.c`, also reads a file of lines and gives the time of each, on a computer or on the Kobo.

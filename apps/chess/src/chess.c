@@ -1,20 +1,19 @@
 /*
  * chess.c - Chess: two players on one Kobo, or against a bot.
  *
- *   chess [--root DIR] [--data DIR] [--record DIR]   (simulator: --sim SCRIPT ...)
+ *   chess [--root DIR] [--data DIR]   (simulator: --sim SCRIPT ...)
  *
  * The rules and the bots are engine.c; this file is the interface, built on inkapp's core: canvas,
  * fonts (DejaVu Sans has the chess pieces), ui, the screen helper and a
  * background job for the bot, so the screen keeps answering while it thinks
  * and "Undo" can stop it. The game is saved after every move in
- * DATA/chess.txt. Sessions can be recorded and replayed like Math Lab's
- * (docs/recording.md); the bot's moves are part of the recording.
+ * DATA/chess.txt.
  */
 #include "engine.h"
 
 #include "gfx/font.h"
 #include "platform/screen.h"
-#include "platform/session.h"
+#include "platform/io.h"
 #include "ui/ui.h"
 #include "util/util.h"
 
@@ -516,13 +515,12 @@ static void tap(Chess *c, int x, int y)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *data = NULL, *record = NULL;
+	const char *root = NULL, *data = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
-		else if (!strcmp(argv[i], "--record") && i + 1 < argc) record = argv[++i];
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: chess [--root DIR] [--data DIR] [--record DIR]");
+			puts("usage: chess [--root DIR] [--data DIR]");
 			return 0;
 		}
 	}
@@ -550,7 +548,6 @@ int main(int argc, char **argv)
 
 	PlatformInfo info;
 	if (!platform_init(argc, argv, &info)) return 1;
-	if (record) session_record_start(record, datadir, &info, today_days());
 	LOG_INFO("started on %s (%dx%d, %d dpi)", info.name, info.width, info.height, info.dpi);
 	screen_init(&c->s, &info);
 	c->ui.c   = c->s.canvas;
@@ -560,7 +557,7 @@ int main(int argc, char **argv)
 
 	while (!c->quit) {
 		Event ev;
-		if (!session_wait_event(&ev, -1)) continue;
+		if (!io_wait_event(&ev, -1)) continue;
 		switch (ev.type) {
 		case EV_TOUCH_DOWN:
 		case EV_PEN_DOWN: tap(c, ev.x, ev.y); break;
@@ -579,7 +576,6 @@ int main(int argc, char **argv)
 	}
 	bot_cancel(c);
 	if (c->started) save_game(c);
-	session_record_stop();
 	platform_shutdown();
 	screen_free(&c->s);
 	fonts_shutdown();

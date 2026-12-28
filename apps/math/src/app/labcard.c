@@ -31,7 +31,7 @@ static const Item *lab_item(App *a)
 }
 
 /* A new problem. The seed comes from the card, the day and the answers given
- * so far: no hidden randomness, so a recorded session replays the same. */
+ * so far: no hidden randomness. */
 static void new_problem(App *a, int level)
 {
 	Run            *r  = &a->run;

@@ -13,7 +13,7 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | lab | `apps/math/src/lab` | Interactive exercises: the kit (`lab.c`), plots (`plot.c`) the small network that some labs train on the spot (`net.c`) and one file of labs per part of the programme. Knows nothing of lessons or progress. |
 | learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak; the level reached in each lab (`mastery.c`). |
 | ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
-| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. `session.c` records what crosses that interface, and the simulator replays it ([recording.md](recording.md)). `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. `trace.c` writes the system trace, and `kobo/traced.c` (`inkapp-traced`) watches Nickel and the rest of the device beside the apps ([tracing.md](tracing.md)), both only in the [debug version](debug.md). |
+| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. Apps call it through `io.c`, which writes what crosses it to the trace. `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. `trace.c` writes the system trace, and `kobo/traced.c` (`inkapp-traced`) watches Nickel and the rest of the device beside the apps ([tracing.md](tracing.md)), both only in the [debug version](debug.md). |
 | app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
 | expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
 
@@ -23,7 +23,7 @@ util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by ev
 
 Two more apps use the core:
 
-- **Chess** (`apps/chess/`) adds its own engine (`engine.c`: rules, search, six bot levels). The bot thinks in a background job, so the screen keeps answering and *Undo* can stop it. Its moves are recorded with the session, so a game against the bot replays exactly.
+- **Chess** (`apps/chess/`) adds its own engine (`engine.c`: rules, search, six bot levels). The bot thinks in a background job, so the screen keeps answering and *Undo* can stop it.
 - **The launcher** (`apps/launcher/`) shows `apps.txt` and prints the chosen command. `inkapp.sh` runs that command, then shows the list again. Only one program holds the screen and the input devices at a time.
 
 Both link the core without the recogniser.
@@ -53,7 +53,7 @@ The scratch layer (`Run.layer`) holds the dot grid and the ink of the current pa
 
 ## Interactive exercises
 
-A **lab** (`lab/lab.h`) is one kind of problem: "put your curve on the dashed one". A problem is a lab, a level and a seed. The same three always give the same problem, so there is no list of exercises to run out of, and a recorded session replays exactly. The seed comes from the card, the date and the number of answers given so far.
+A **lab** (`lab/lab.h`) is one kind of problem: "put your curve on the dashed one". A problem is a lab, a level and a seed. The same three always give the same problem, so there is no list of exercises to run out of. The seed comes from the card, the date and the number of answers given so far.
 
 What the learner sets is a few numbers (`p[]`), changed by dragging a handle in the view or with the −/+ buttons under it. A lab makes the problem (`make`), draws it (`draw`), says how far the answer is (`error`, at most 1 when accepted) and knows a right one (`solve`). Some labs have cells to fill in instead (`cells`): each one is a number typed on the keypad, empty until then, and only the wrong ones are crossed out. `app/labcard.c` does the rest: tries, hints, "Another one", and the way to the full course.
 
@@ -99,12 +99,12 @@ They live in `data/`, next to the binary:
 | `progress.txt` | Text, one record per line: `lesson <key> <stars> <best> <total>`, `item <key> <box> <due> <seen> <wrong>`, `streak <days> <last_day>`. Unknown lines are ignored. The last line is a check sum; `progress.txt.bak`, the file of an earlier day, is read when it is wrong. |
 | `ink/<course>/<lesson>/<item>.ink` | `MBINK4` binary: pages, then strokes (pen, colour, width, and the LaTeX of converted formulas), then points (x, y, pressure). `MBINK1` to `MBINK3` files still load. |
 | `mastery.txt` | The level reached in each lab: `lab <id> <level> <streak> <misses> <tries>`. |
-| `attempts.log` | One line per answer of the tablet check (`ask=<card> answer=<letter> "<text>"`), and one per answer checked in a lab: time, lab, level, seed, try, right or not, distance to the answer, milliseconds, moves, hints, card. Made to find what is too easy, too hard or too slow. Exercises other than labs have one line each when they end (`item=<card> kind= right= misses= hints=`). It leaves the Kobo only if its owner sets up [Sync](sync.md), and recorded sessions leave it out. |
+| `attempts.log` | One line per answer of the tablet check (`ask=<card> answer=<letter> "<text>"`), and one per answer checked in a lab: time, lab, level, seed, try, right or not, distance to the answer, milliseconds, moves, hints, card. Made to find what is too easy, too hard or too slow. Exercises other than labs have one line each when they end (`item=<card> kind= right= misses= hints=`). It leaves the Kobo only if its owner sets up [Sync](sync.md). |
 | `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts (and the problem, for a lab). Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
 | `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
 | `mathlab.log` | Log, useful to debug on the device. |
 
-Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress. The storage itself can still give back damaged files (`research/DEVICE-FACTS.md`, parts 9 and 13), hence the check sum and the backup.
+Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress. The storage can still show old files to a computer ([device.md](device.md#files-that-read-back-old-over-usb)), hence the check sum and the backup.
 
 ## Adding a new item kind
 

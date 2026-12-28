@@ -4,11 +4,7 @@
  *   mathlab [--root DIR] [--data DIR]       run the app
  *   mathlab --check CONTENT_DIR             validate course files and exit
  *   mathlab --sim SCRIPT --shots DIR ...    (simulator build) scripted run
- *   mathlab --replay SESSION_DIR ...        (simulator build) replay a recorded session
  *
- * --record DIR records the session (input, timeouts, screen refreshes) into
- * DIR, with a copy of the data folder as it was at start (see
- * platform/session.h). Off unless asked for: a recording holds handwriting.
  * --preview DIR [--only COURSE[/LESSON]] (simulator build) renders every card.
  * --today DAYS pins the date (days since 1970-01-01), for tests.
  *
@@ -67,15 +63,14 @@ static void import_workbook(App *a)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *data = NULL, *record = NULL;
+	const char *root = NULL, *data = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--check") && i + 1 < argc) return check_content(argv[i + 1]);
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
-		else if (!strcmp(argv[i], "--record") && i + 1 < argc) record = argv[++i];
 		else if (!strcmp(argv[i], "--today") && i + 1 < argc) today_set(atoi(argv[++i]));
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: mathlab [--root DIR] [--data DIR] [--record DIR] [--today DAYS] | --check CONTENT_DIR");
+			puts("usage: mathlab [--root DIR] [--data DIR] [--today DAYS] | --check CONTENT_DIR");
 			return 0;
 		}
 	}
@@ -117,10 +112,9 @@ int main(int argc, char **argv)
 	app.mastery   = mastery_load(mastery);
 	free(mastery);
 
-	if (!platform_init(argc, argv, &app.info)) return 1; /* a replay pins the date and debug_on() here */
+	if (!platform_init(argc, argv, &app.info)) return 1;
 	app.today = today_days();
 	if (!debug_on()) library_remove_kind(&app.lib, COURSE_CHECK);
-	if (record) session_record_start(record, app.data_dir, &app.info, app.today);
 	LOG_INFO("started on %s (%dx%d, %d dpi): %d course(s)", app.info.name, app.info.width, app.info.height, app.info.dpi, app.lib.ncourses);
 	app.canvas = canvas_new(app.info.width, app.info.height);
 	app.shown  = canvas_new(app.info.width, app.info.height);
@@ -137,14 +131,12 @@ int main(int argc, char **argv)
 		if (!strcmp(argv[i], "--preview") && i + 1 < argc) {
 			int over = lesson_preview_all(&app, sim_save_png, argv[i + 1], only);
 			printf("preview: %d panel(s) too tall\n", over);
-			session_record_stop();
 			platform_shutdown();
 			return over ? 2 : 0;
 		}
 #endif
 	app_run(&app);
 
-	session_record_stop();
 	platform_shutdown();
 	progress_free(app.prog);
 	mastery_free(app.mastery);

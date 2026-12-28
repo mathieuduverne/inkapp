@@ -13,7 +13,7 @@
  */
 #include "gfx/font.h"
 #include "platform/screen.h"
-#include "platform/session.h"
+#include "platform/io.h"
 #include "ui/ui.h"
 #include "util/util.h"
 
@@ -45,7 +45,6 @@ typedef struct {
 typedef struct {
 	char *root, *adds, *run, *config, *log, *list;
 	bool  fr, wait_helper;
-	bool  replay;           /* a recorded session: the helper is not run */
 	bool  started[NVERBS];  /* since this screen opened */
 	bool  running[NVERBS];
 	char  state[NVERBS][128]; /* "CODE ARG", see helper/main.go */
@@ -118,7 +117,6 @@ static bool is_running(const Sync *y, Verb v)
 
 static void start(Sync *y, Verb v, const char *version)
 {
-	if (y->replay) return;
 	int lock = take_lock(y, v);
 	if (lock < 0) return;
 	LOG_INFO("%s %s", VERB[v], version ? version : "");
@@ -215,7 +213,7 @@ static void read_versions(Sync *y)
 static void refresh(Sync *y)
 {
 	for (int v = 0; v < NVERBS; v++) {
-		y->running[v] = !y->replay && is_running(y, (Verb) v);
+		y->running[v] = is_running(y, (Verb) v);
 		char *p = run_file(y, (Verb) v, ""), *txt = file_read_all(p, NULL);
 		snprintf(y->state[v], sizeof y->state[v], "%s", txt ? str_trim(txt) : "wait");
 		free(p);
@@ -509,20 +507,18 @@ static bool tap(Sync *y, int id)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *run = NULL, *adds = NULL, *record = NULL;
+	const char *root = NULL, *run = NULL, *adds = NULL;
 	Sync        y = { 0 };
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--wait-helper")) y.wait_helper = true;
-		if (!strcmp(argv[i], "--replay")) y.replay = true;
 		if (i + 1 == argc) break;
 		if (!strcmp(argv[i], "--root")) root = argv[++i];
 		else if (!strcmp(argv[i], "--run")) run = argv[++i];
 		else if (!strcmp(argv[i], "--adds")) adds = argv[++i];
-		else if (!strcmp(argv[i], "--record")) record = argv[++i];
 		else if (!strcmp(argv[i], "--lang")) y.fr = !strcmp(argv[++i], "fr");
 	}
 	if (!root || !run || !adds) {
-		fputs("usage: sync --root DIR --run DIR --adds DIR [--lang fr] [--record DIR]\n", stderr);
+		fputs("usage: sync --root DIR --run DIR --adds DIR [--lang fr]\n", stderr);
 		return 2;
 	}
 	log_set_name("sync");
@@ -544,7 +540,6 @@ int main(int argc, char **argv)
 
 	PlatformInfo info;
 	if (!platform_init(argc, argv, &info)) return 2;
-	if (record) session_record_start(record, data, &info, today_days());
 	Screen s;
 	UI     ui = { 0 };
 	screen_init(&s, &info);
@@ -560,7 +555,7 @@ int main(int argc, char **argv)
 		Event ev;
 		if (any_running(&y)) platform_stay_awake();
 		/* once a second is plenty for e-ink */
-		if (!session_wait_event(&ev, any_running(&y) ? 1000 : -1)) ev.type = EV_NONE;
+		if (!io_wait_event(&ev, any_running(&y) ? 1000 : -1)) ev.type = EV_NONE;
 		if (ev.type == EV_QUIT) break;
 		if (ev.type == EV_RESUME) screen_invalidate(&s);
 		if ((ev.type == EV_TOUCH_DOWN || ev.type == EV_PEN_DOWN) && !tap(&y, ui_hit_test(&ui, ev.x, ev.y))) break;
@@ -572,7 +567,6 @@ int main(int argc, char **argv)
 		screen_update(&s, REFRESH_UI);
 	}
 	LOG_INFO("closed (%d)", code);
-	session_record_stop();
 	platform_shutdown();
 	screen_free(&s);
 	fonts_shutdown();

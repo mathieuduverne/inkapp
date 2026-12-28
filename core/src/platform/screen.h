@@ -8,7 +8,7 @@
  * columns, so a new button at the bottom and a new line at the top do not
  * refresh everything between them. A fast refresh shows black and white
  * only (canvas_show_fast); the next normal one brings the grays. Every
- * refresh goes through the session recorder (session_present).
+ * refresh goes through io_present (io.h).
  */
 #ifndef MB_PLATFORM_SCREEN_H
 #define MB_PLATFORM_SCREEN_H

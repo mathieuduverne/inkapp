@@ -1,11 +1,11 @@
 # InkApp - build
 #
-# core/        the shared library: util, gfx, ui, ink, recog, platform (kobo, sim, session)
+# core/        the shared library: util, gfx, ui, ink, recog, platform (kobo, sim)
 # apps/math/   Math Lab, built on the core
 #
 #   make            desktop build of Math Lab with the headless simulator (build/host/mathlab)
 #   make core       the core alone, as a static library (build/host/libinkapp-core.a)
-#   make test       unit tests + content check + simulator tour + session replay
+#   make test       unit tests + content check + simulator tours
 #   make check      validate the course files in apps/math/content/
 #   make kobo       cross-compile for Kobo (needs zig, see docs/building.md)
 #   make package    build/kobo/mathlab/ folder ready to copy to the device
@@ -24,7 +24,7 @@ MATH_HDR    := $(wildcard $(MATH)/src/*/*.h)
 # Sources in the order the single-command builds compile them.
 COMMON_SRC  := $(MATH)/src/expr/expr.c $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c) \
                $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(MATH)/src/lab/*.c $(CORE)/recog/*.c)
-APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
+APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 INC         := -I$(CORE)
 FONTS       := core/assets/fonts
 MODELS      := core/models
@@ -36,7 +36,7 @@ TEST_BIN   := build/host/tests
 
 # Apps other than Math Lab link only the core (no recogniser).
 UI_CORE_SRC := $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c) \
-               $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
+               $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 CHESS       := apps/chess
 CHESS_SRC   := $(CHESS)/src/chess.c $(CHESS)/src/engine.c
 CHESS_BIN   := build/host/chess
@@ -49,7 +49,7 @@ KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries ml-compare read-lines chess launcher sync test-sync kobo-apps package-apps traced
+.PHONY: all core test test-private test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries models-test chess launcher sync test-sync kobo-apps package-apps traced
 
 all: $(HOST_BIN)
 
@@ -63,7 +63,7 @@ $(TEST_BIN): $(COMMON_SRC) tests/test_main.c $(CORE)/platform/job.c $(CORE_HDR) 
 
 # The core compiles on its own: it never includes an app.
 CORE_LIB   := build/host/libinkapp-core.a
-CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/session.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c)
+CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c)
 core: $(CORE_LIB) check-boundaries
 $(CORE_LIB): $(CORE_OBJ)
 	ar rcs $@ $^
@@ -110,7 +110,9 @@ check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 
 # Independent parts: `make -j test` runs them side by side.
-test: core test-unit test-content test-sim test-engine test-apps test-trace test-sync
+test: core test-private test-unit test-content test-sim test-engine test-apps test-trace test-sync
+test-private:
+	./tests/run_private.sh
 test-unit: $(TEST_BIN)
 	$(TEST_BIN)
 test-content: $(HOST_BIN)
@@ -199,20 +201,13 @@ build/kobo/cpuinfo_musl.o: $(CORE)/ml/cpuinfo_musl.c
 	@mkdir -p $(dir $@)
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) -c $< -o $@
 
-# tests/ml_compare.c on the Kobo (or qemu-arm): both backends must agree
-ml-compare: build/kobo/ml-compare
-build/kobo/ml-compare: tests/ml_compare.c $(CORE)/recog/seq.c $(CORE)/recog/ctc.c $(CORE)/util/util.c $(CORE)/util/utf8.c $(ET_OBJ)
-	@mkdir -p build/kobo/ml-objs
-	cd build/kobo/ml-objs && $(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(filter %.c,$^))
-	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/ml-objs/*.o $(ET_OBJ) $(ET_LIBS) -lm
-
-# tests/read_lines.c: the whole reading of text, to try under qemu-arm or on the Kobo
-READ_LINES_SRC := tests/read_lines.c $(wildcard $(CORE)/recog/*.c) $(CORE)/util/util.c $(CORE)/util/utf8.c
-read-lines: build/kobo/read-lines
-build/kobo/read-lines: $(READ_LINES_SRC) $(CORE_HDR) $(ET_OBJ)
-	@mkdir -p build/kobo/rl-objs
-	cd build/kobo/rl-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(READ_LINES_SRC))
-	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/rl-objs/*.o $(ET_OBJ) $(ET_LIBS) -lm
+# tests/models_test.c: the packaged models on ARM (tests/check_package.sh)
+MODELS_TEST_SRC := tests/models_test.c $(wildcard $(CORE)/recog/*.c) $(CORE)/util/util.c $(CORE)/util/utf8.c
+models-test: build/kobo/models-test
+build/kobo/models-test: $(MODELS_TEST_SRC) $(CORE_HDR) $(ET_OBJ)
+	@mkdir -p build/kobo/mt-objs
+	cd build/kobo/mt-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(MODELS_TEST_SRC))
+	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/mt-objs/*.o $(ET_OBJ) $(ET_LIBS) -lm
 else
 KOBO_LINK := $(ZIG) cc
 endif
@@ -228,7 +223,7 @@ else
 endif
 
 # Chess and the launcher for the Kobo, packaged together in build/kobo/inkapp
-# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, debug.sh, debug-apps.txt, inkapp-traced, version.txt, fonts/, chess/, sync/.
+# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, debug.sh, inkapp-traced, version.txt, fonts/, chess/, sync/.
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS) -lm
@@ -252,7 +247,7 @@ package-apps: kobo-apps
 build/kobo/.ml-$(ML):
 	@mkdir -p build/kobo && rm -f build/kobo/.ml-* && touch $@
 
-package: $(KOBO_BIN) check $(if $(filter executorch,$(ML)),build/kobo/ml-compare)
+package: $(KOBO_BIN) check
 	rm -rf build/kobo/mathlab
 	mkdir -p build/kobo/mathlab/fonts
 	cp $(KOBO_BIN) build/kobo/mathlab/mathlab-bin
@@ -263,7 +258,6 @@ package: $(KOBO_BIN) check $(if $(filter executorch,$(ML)),build/kobo/ml-compare
 	cp $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md build/kobo/mathlab/models/
 ifeq ($(ML),executorch)
 	cp $(PTE_DIR)/*.pte $(wildcard $(PTE_DIR)/LICENSES-*.txt) build/kobo/mathlab/models/
-	cp build/kobo/ml-compare tools/executorch/ml-compare.sh build/kobo/mathlab/
 endif
 	cp LICENSE build/kobo/mathlab/
 	@echo "Package ready in build/kobo/mathlab (see docs/installing.md)"

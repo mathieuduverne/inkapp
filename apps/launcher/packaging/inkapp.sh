@@ -13,6 +13,13 @@ ADDS="$(dirname "$DIR")" APP=inkapp
 mkdir -p "$DIR/data"
 cd "$DIR" || exit 1
 . "$DIR/debug.sh"
+# entries of the Kobo menu that started tools which no longer exist
+for F in "$ADDS"/nm/*; do
+	GONE='/\.adds/(mathlab|inkapp)/.*( --record|ml-compare\.sh)'
+	grep -qsE "$GONE" "$F" || continue
+	grep -vE "$GONE" "$F" > "$DIR/data/nm.tmp" # 1: no line is left
+	[ $? -le 1 ] && mv "$DIR/data/nm.tmp" "$F"
+done
 # Nickel's screen, saved by the first program: the apps and the list draw
 # over each other, and Nickel's screen comes back only when the list closes
 # (no flash of the home screen between two programs).
