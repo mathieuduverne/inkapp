@@ -37,7 +37,7 @@ From the inkapp list, Sync cannot turn Wi-Fi on: only Nickel does that, and we l
 |---|---|
 | `.adds/mathlab/data/` | `mathlab/`: `ink/` (what you wrote under each card), `attempts.log`, `progress.txt`, `mastery.txt`, `runs/`, settings and logs |
 | `.adds/mathbook/data/` | `mathbook/`: the same, for the old Math Workbook if it is still there |
-| `.adds/inkapp/<app>/data/` | `<app>/`: `chess/` and any other app |
+| `.adds/inkapp/<app>/data/` | `<app>/`: `chess/`, `playground/` and any other app |
 | `.adds/inkapp/data/` | `inkapp/` |
 
 Only files that changed are sent, in one commit. A file deleted on the Kobo stays in the repository. Of a long log, the last megabyte is sent.
@@ -72,6 +72,7 @@ Everything comes in packages, each with its own version and its own releases:
 | `mathlab` | `mathlab/` | Math Lab |
 | `handwriting` | `inkapp/handwriting/` | the networks that read handwriting, used by the apps that need them |
 | `chess` | `inkapp/chess/` | Chess |
+| `playground` | `inkapp/playground/` | the Playground; the networks of its owner in `mine/` ([playground.md](playground.md)) |
 
 A package is a folder with:
 
@@ -101,11 +102,11 @@ An update needs about five times the size of the package in free space. `handwri
 ## Publishing a version
 
 1. Write what is new for the reader in `releases/TAG.md`, under `## English` and `## Français`: short lines, one per change. The tag is `v0.4.0` for inkapp itself and `chess-v0.4.0` for an app. An app that uses something new of inkapp asks for it with `core=` in its `app.txt`.
-2. On GitHub, open **Actions > release > Run workflow**. It tests and builds what is on `main`, then publishes every version of `releases/` that is not out yet (`tools/unpublished.sh` lists them). There is nothing to type.
+2. On GitHub, open **Actions > release > Run workflow**. It tests and builds what is on `main`, then publishes the newest version of each package in `releases/` that is not out yet (`tools/unpublished.sh` lists them). There is nothing to type.
 
 A new app needs a folder with the files above, a target `package-ID` in the `Makefile`, its id in `PACKAGES`, and its notes. The ids `sync`, `fonts` and `data` are taken.
 
-To follow another repository, such as your fork, add `app=your-name/inkapp` to `config.txt` on the Kobo.
+To follow another repository, such as your fork, add `app=your-name/inkapp` to `config.txt` on the Kobo. [improve.md](improve.md) goes through the whole way.
 
 ## Code
 

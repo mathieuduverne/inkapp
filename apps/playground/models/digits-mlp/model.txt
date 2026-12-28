@@ -1,0 +1,7 @@
+name=Digits, simplest
+name-fr=Chiffres, simple
+about=Write one digit. The simplest network: every pixel to 64 numbers, then to the ten digits.
+about-fr=Écris un chiffre. Le réseau le plus simple : tous les pixels vers 64 nombres, puis vers les dix chiffres.
+margin=4
+pen=2.5
+centre=mass

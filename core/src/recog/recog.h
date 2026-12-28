@@ -85,8 +85,12 @@ bool recog_load_models(const char *dir);
 /* Words of this language ("en", "fr") win over the other ones. */
 void recog_set_language(const char *code);
 void recog_unload_models(void);
+/* What did the last reading: "ExecuTorch", "C" (the same networks in plain C),
+ * or "symbols" (without the models). */
+const char *recog_engine(void);
 
-/* ---- pictures of a line, for ml/line_et.h ---- */
+/* ---- pictures of the ink, for the networks that look at pictures ---- */
+/* A line of writing (ml/line_et.h) */
 typedef struct {
 	int   height;    /* pixels, margins included */
 	int   max_width; /* the writing is squeezed to fit */
@@ -98,6 +102,16 @@ typedef struct {
 /* *width x height, malloc'ed: 0 = paper, 1 = ink. *width is a multiple of 8.
  * NULL without ink. */
 float *recog_picture(const RStroke *s, int ns, const RFrame *f, int *width);
+
+/* Anything, in a square: its longer side fills size - 2 margin (ml/net_et.h) */
+typedef struct {
+	int   size;    /* pixels */
+	float margin, pen; /* the same */
+	bool  by_mass; /* the middle of the ink in the middle, as in MNIST; else the middle of its box */
+} RSquare;
+
+/* size x size, malloc'ed: 0 = paper, 1 = ink. NULL without ink. */
+float *recog_square(const RStroke *s, int ns, const RSquare *how);
 
 /* ---- text ---- */
 /* One line of handwritten text: its characters and the strokes it used. */

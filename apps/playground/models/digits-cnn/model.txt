@@ -1,0 +1,7 @@
+name=Digits, CNN
+name-fr=Chiffres, CNN
+about=Write one digit. This network looks for small shapes first, wherever they are, then for what they make together.
+about-fr=Écris un chiffre. Ce réseau cherche d'abord de petites formes, où qu'elles soient, puis ce qu'elles font ensemble.
+margin=4
+pen=2.5
+centre=mass

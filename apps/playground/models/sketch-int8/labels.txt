@@ -1,0 +1,137 @@
+airplane|avion
+alarm clock|réveil
+ambulance|ambulance
+ant|fourmi
+apple|pomme
+axe|hache
+backpack|sac à dos
+banana|banane
+baseball bat|batte
+basketball|ballon de basket
+bed|lit
+bee|abeille
+bicycle|vélo
+bird|oiseau
+birthday cake|gâteau d'anniversaire
+book|livre
+bowtie|nœud papillon
+bread|pain
+bridge|pont
+broom|balai
+bus|bus
+butterfly|papillon
+cactus|cactus
+calculator|calculatrice
+camera|appareil photo
+candle|bougie
+car|voiture
+carrot|carotte
+castle|château
+cat|chat
+chair|chaise
+church|église
+circle|cercle
+clock|horloge
+cloud|nuage
+coffee cup|tasse de café
+computer|ordinateur
+cookie|cookie
+couch|canapé
+cow|vache
+crab|crabe
+crown|couronne
+diamond|diamant
+dog|chien
+dolphin|dauphin
+donut|donut
+door|porte
+duck|canard
+ear|oreille
+elephant|éléphant
+envelope|enveloppe
+eye|œil
+eyeglasses|lunettes
+face|visage
+feather|plume
+fish|poisson
+flower|fleur
+fork|fourchette
+frog|grenouille
+giraffe|girafe
+grapes|raisin
+guitar|guitare
+hamburger|hamburger
+hammer|marteau
+hand|main
+hat|chapeau
+headphones|casque audio
+helicopter|hélicoptère
+hexagon|hexagone
+horse|cheval
+hot air balloon|montgolfière
+house|maison
+ice cream|glace
+key|clé
+knife|couteau
+ladder|échelle
+laptop|ordinateur portable
+leaf|feuille
+light bulb|ampoule
+lighthouse|phare
+lightning|éclair
+line|ligne
+lion|lion
+lollipop|sucette
+moon|lune
+mountain|montagne
+mouse|souris
+mushroom|champignon
+octopus|pieuvre
+owl|hibou
+palm tree|palmier
+pants|pantalon
+pear|poire
+pencil|crayon
+penguin|pingouin
+piano|piano
+pig|cochon
+pineapple|ananas
+pizza|pizza
+rabbit|lapin
+rainbow|arc-en-ciel
+sailboat|voilier
+scissors|ciseaux
+shark|requin
+sheep|mouton
+shoe|chaussure
+skull|crâne
+smiley face|smiley
+snail|escargot
+snake|serpent
+snowflake|flocon
+snowman|bonhomme de neige
+sock|chaussette
+spider|araignée
+spoon|cuillère
+square|carré
+stairs|escalier
+star|étoile
+strawberry|fraise
+sun|soleil
+sword|épée
+table|table
+teapot|théière
+telephone|téléphone
+tent|tente
+The Eiffel Tower|tour Eiffel
+toothbrush|brosse à dents
+tractor|tracteur
+traffic light|feu tricolore
+train|train
+tree|arbre
+triangle|triangle
+truck|camion
+t-shirt|t-shirt
+umbrella|parapluie
+whale|baleine
+wine glass|verre à vin

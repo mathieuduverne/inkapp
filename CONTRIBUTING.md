@@ -14,7 +14,7 @@ git clone --recursive https://github.com/mathieuduverne/inkapp.git
 cd inkapp && make -j4 test
 ```
 
-The tests run Chess and the launcher in the simulator and leave their screens in `build/shots-apps/`. Then:
+The tests run the apps in the simulator and leave their screens in `build/shots*/`. Then:
 
 1. Pick something you would like to fix or add. [Open an issue](https://github.com/mathieuduverne/inkapp/issues/new/choose) to say what you are on, or take one that is already there.
 2. Change the code. To see a screen, add a `shot NAME` line to a script in `tests/sim/`; the commands are listed in [docs/building.md](docs/building.md).
@@ -28,6 +28,7 @@ No Kobo? Say so in the pull request, and someone who has one will try it. For a 
 |---|---|---|
 | Chess | `apps/chess/` | No |
 | The app list | `apps/launcher/` | No |
+| The Playground and its networks | `apps/playground/`, [docs/playground.md](docs/playground.md) | No |
 | A new app | `apps/<name>/`, starting from the [minimal app](README.md#a-minimal-app) | No |
 | Simulator, tests, CI | `core/src/platform/sim/`, `tests/`, `.github/` | No |
 | Installing and packaging | `apps/*/packaging/`, `docs/installing.md` | To check it |

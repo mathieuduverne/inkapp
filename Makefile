@@ -1,7 +1,8 @@
 # InkApp - build
 #
 # core/        the shared library: util, gfx, ui, ink, paper, recog, platform (kobo, sim)
-# apps/math/   Math Lab, built on the core
+# apps/        what is built on it: math (Math Lab), chess, playground, and the
+#              launcher and sync, which come with the core
 #
 #   make            desktop build of Math Lab with the headless simulator (build/host/mathlab)
 #   make core       the core alone, as a static library (build/host/libinkapp-core.a)
@@ -51,7 +52,7 @@ KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test test-private test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries models-test chess launcher sync test-sync dist traced $(PACKAGES:%=package-%)
+.PHONY: all core test test-private test-unit test-content test-sim test-engine test-apps test-playground test-trace check kobo package clean screenshots preview check-boundaries models-test chess playground launcher sync test-sync dist traced $(PACKAGES:%=package-%)
 
 all: $(HOST_BIN)
 
@@ -81,6 +82,15 @@ $(CHESS_BIN): $(UI_CORE_SRC) $(CHESS_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR)
 $(ENGINE_TEST): $(CHESS)/tests/engine_test.c $(CHESS)/src/engine.c $(CHESS)/src/engine.h
 	@mkdir -p $(dir $@)
 	$(CC) -O2 $(CHESS_WARN) -o $@ $(CHESS)/tests/engine_test.c $(CHESS)/src/engine.c
+
+# Playground (apps/playground): the scratch paper and the recognisers, for any network
+PLAY     := apps/playground
+PLAY_SRC := $(CORE_SRC) $(PAPER_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c $(PLAY)/src/playground.c
+PLAY_BIN := build/host/playground
+playground: $(PLAY_BIN)
+$(PLAY_BIN): $(PLAY_SRC) $(CORE)/platform/sim/sim.c $(CORE_HDR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $@ $(PLAY_SRC) $(CORE)/platform/sim/sim.c -lm
 
 # Launcher (apps/launcher): the app list shown by inkapp.sh
 LAUNCHER     := apps/launcher
@@ -112,7 +122,7 @@ check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 
 # Independent parts: `make -j test` runs them side by side.
-test: core test-private test-unit test-content test-sim test-engine test-apps test-trace test-sync
+test: core test-private test-unit test-content test-sim test-engine test-apps test-playground test-trace test-sync
 test-private:
 	./tests/run_private.sh
 test-unit: $(TEST_BIN)
@@ -128,6 +138,8 @@ test-engine: $(ENGINE_TEST)
 	$(ENGINE_TEST)
 test-apps: chess launcher
 	./tests/run_apps.sh
+test-playground: playground
+	./tests/run_playground.sh
 test-sync: sync
 	cd $(SYNC)/helper && $(GO) vet . && $(GO) test .
 	./tests/run_sync.sh
@@ -179,7 +191,7 @@ $(error ML=executorch needs ET_BUILD=<folder made by tools/executorch/build-runt
 endif
 ET_SRC  ?= ../executorch
 PTE_DIR ?= build/pte
-ET_OBJ  := build/kobo/seq_et.o build/kobo/line_et.o build/kobo/cpuinfo_musl.o
+ET_OBJ  := build/kobo/seq_et.o build/kobo/line_et.o build/kobo/net_et.o build/kobo/cpuinfo_musl.o
 ET_LIBS := -Wl,--whole-archive $(ET_BUILD)/backends/xnnpack/libxnnpack_backend.a $(ET_BUILD)/libexecutorch_selected_kernels.a \
 	$(ET_BUILD)/libexecutorch.a -Wl,--no-whole-archive \
 	$(ET_BUILD)/backends/xnnpack/libxnnpack_profiler.a \
@@ -203,9 +215,10 @@ build/kobo/cpuinfo_musl.o: $(CORE)/ml/cpuinfo_musl.c
 	@mkdir -p $(dir $@)
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) -c $< -o $@
 
-# tests/models_test.c: the packaged models on ARM (tests/check_package.sh)
+# The packaged models on ARM, with tests/check_package.sh: tests/models_test.c
+# reads with those of handwriting, playground-sim runs those of the Playground.
 MODELS_TEST_SRC := tests/models_test.c $(wildcard $(CORE)/recog/*.c) $(CORE)/util/util.c $(CORE)/util/utf8.c
-models-test: build/kobo/models-test
+models-test: build/kobo/models-test build/kobo/playground-sim
 build/kobo/models-test: $(MODELS_TEST_SRC) $(CORE_HDR) $(ET_OBJ)
 	@mkdir -p build/kobo/mt-objs
 	cd build/kobo/mt-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) -I$(CURDIR)/$(CORE) -c $(addprefix $(CURDIR)/,$(MODELS_TEST_SRC))
@@ -214,15 +227,34 @@ else
 KOBO_LINK := $(ZIG) cc
 endif
 
+# $(call kobo_with_et,name,C sources[,every]): ExecuTorch is C++, so C first, then
+# the link. "every": with all of ExecuTorch's operators, not only those of the
+# handwriting models, for networks that are not known yet.
+define kobo_with_et
+	@rm -rf build/kobo/$(1)-objs && mkdir -p build/kobo/$(1)-objs
+	cd build/kobo/$(1)-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) $(addprefix -I$(CURDIR)/,$(patsubst -I%,%,$(INC)) $(FBINK_DIR)) -c $(addprefix $(CURDIR)/,$(2))
+	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/$(1)-objs/*.o $(KOBO_OBJS) $(ET_OBJ) \
+		$(if $(3),$(subst $(ET_BUILD)/libexecutorch_selected_kernels.a,$(ET_BUILD)/kernels/portable/libportable_ops_lib.a,$(ET_LIBS)),$(ET_LIBS)) -lm
+endef
+
 KOBO_OBJS := $(FBINK_OBJ) build/kobo/cutef8.o build/kobo/dfa.o build/kobo/qimagescale.o
 $(KOBO_BIN): $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/.ml-$(ML)
 ifeq ($(ML),executorch)
-	@mkdir -p build/kobo/c-objs
-	cd build/kobo/c-objs && $(ZIG) cc $(KOBO_CFLAGS) -std=c11 $(WARN) $(KOBO_ML_DEFS) $(addprefix -I$(CURDIR)/,$(patsubst -I%,%,$(INC)) $(FBINK_DIR)) -c $(addprefix $(CURDIR)/,$(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c)
-	$(KOBO_LINK) $(KOBO_CFLAGS) -o $@ build/kobo/c-objs/*.o $(KOBO_OBJS) $(ET_OBJ) $(ET_LIBS) -lm
+	$(call kobo_with_et,mathlab,$(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c)
 else
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) -lm
 endif
+
+build/kobo/playground-bin: $(PLAY_SRC) $(CORE_HDR) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/.ml-$(ML)
+ifeq ($(ML),executorch)
+	$(call kobo_with_et,playground,$(PLAY_SRC) $(CORE)/platform/kobo/kobo.c,every)
+else
+	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(PLAY_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) -lm
+endif
+
+# the same with the simulator in place of the screen and the pen: tests/check_package.sh runs it with qemu
+build/kobo/playground-sim: $(PLAY_SRC) $(CORE_HDR) $(CORE)/platform/sim/sim.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/.ml-$(ML)
+	$(call kobo_with_et,playground-sim,$(PLAY_SRC) $(CORE)/platform/sim/sim.c,every)
 
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
@@ -240,21 +272,25 @@ build/kobo/.ml-$(ML):
 #   make package                        build/kobo/.adds
 # One, as a release publishes it (docs/sync.md):
 #   make dist APP=chess VERSION=v0.4.0  dist/chess-v0.4.0.zip and dist/notes.md
-PACKAGES := inkapp handwriting mathlab chess
+PACKAGES := inkapp handwriting mathlab chess playground
 package: $(PACKAGES:%=package-%)
 	rm -rf build/kobo/.adds && mkdir -p build/kobo/.adds
 	for p in $(PACKAGES); do cp -R build/kobo/packages/$$p/.adds/. build/kobo/.adds/; done
 	@echo "Ready in build/kobo/.adds (see docs/installing.md)"
+# they travel with what contains ExecuTorch or the readers of text
+ET_LICENSES = $(if $(filter executorch,$(ML)),$(PTE_DIR)/LICENSES-executorch.txt)
 package-inkapp: $(addprefix build/kobo/,launcher-bin sync-bin inkapp-sync inkapp-traced)
 	tools/pack.sh inkapp $(VERSION) $(LAUNCHER)/app.txt $(LAUNCHER)/packaging/* build/kobo/launcher-bin build/kobo/inkapp-traced \
 		fonts/: $(FONTS)/*.ttf $(FONTS)/LICENSES.md sync/: $(SYNC)/packaging/* build/kobo/sync-bin build/kobo/inkapp-sync
 package-handwriting:
 	tools/pack.sh handwriting $(VERSION) $(MODELS)/app.txt $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md \
-		$(if $(filter executorch,$(ML)),$(PTE_DIR)/*.pte $(PTE_DIR)/LICENSES-*.txt)
+		$(if $(filter executorch,$(ML)),$(PTE_DIR)/*.pte) $(ET_LICENSES)
 package-mathlab: $(KOBO_BIN) check
-	tools/pack.sh mathlab $(VERSION) $(MATH)/app.txt $(MATH)/packaging/* $(KOBO_BIN) content/: $(CONTENT)/*
+	tools/pack.sh mathlab $(VERSION) $(MATH)/app.txt $(MATH)/packaging/* $(KOBO_BIN) $(ET_LICENSES) content/: $(CONTENT)/*
 package-chess: build/kobo/chess-bin
 	tools/pack.sh chess $(VERSION) $(CHESS)/app.txt $(CHESS)/packaging/* build/kobo/chess-bin
+package-playground: build/kobo/playground-bin
+	tools/pack.sh playground $(VERSION) $(PLAY)/app.txt $(PLAY)/packaging/* build/kobo/playground-bin $(ET_LICENSES) $(PLAY)/models
 dist: package-$(APP)
 	tools/dist.sh $(APP) $(VERSION)
 

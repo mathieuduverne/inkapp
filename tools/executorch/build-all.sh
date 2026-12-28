@@ -42,7 +42,8 @@ fi
 
 # The licences of what ends up in the app and its models: they travel with it
 {
-	echo "mathlab-bin contains ExecuTorch and the libraries below. line.pte is made from"
+	echo "Math Lab and the Playground contain ExecuTorch and the libraries below. In the"
+	echo "package handwriting, line.pte is made from"
 	echo "PP-OCRv6 small (PaddlePaddle, Apache 2.0), line-fr.pte and line-en.pte from PyLaia"
 	echo "RIMES and IAM (Teklia, MIT); see LICENSES.md."
 	cd "$OUT/executorch"

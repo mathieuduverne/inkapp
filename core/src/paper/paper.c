@@ -25,7 +25,6 @@
 
 #include "../gfx/palette.h"
 #include "../ink/shape.h"
-#include "../recog/recog.h"
 #include "../util/util.h"
 
 #include <math.h>
@@ -440,6 +439,22 @@ static RStroke *to_rstrokes(const InkPage *pg, const int *idx, int n, int *out_n
 	return rs;
 }
 
+void paper_writing_free(RStroke *s, int n)
+{
+	for (int i = 0; i < n; i++) free((void *) s[i].pts);
+	free(s);
+}
+
+RStroke *paper_writing(const Paper *p, int *n)
+{
+	const InkPage *pg  = ink_page(p->ink);
+	int           *all = xcalloc((size_t) pg->n + 1, sizeof(int));
+	for (int i = 0; i < pg->n; i++) all[i] = i;
+	RStroke *s = to_rstrokes(pg, all, pg->n, n);
+	free(all);
+	return s;
+}
+
 static int cmp_int(const void *a, const void *b) { return *(const int *) a - *(const int *) b; }
 
 static bool convert_to_formula(Paper *p, const int *sel, int n)
@@ -465,8 +480,7 @@ static bool convert_to_formula(Paper *p, const int *sel, int n)
 		tex = recog_expression_symbols(rs, ns);
 		LOG_INFO("convert: not typeset, symbol engine -> \"%s\"", tex);
 	}
-	for (int i = 0; i < ns; i++) free((void *) rs[i].pts);
-	free(rs);
+	paper_writing_free(rs, ns);
 	bool ok = false;
 	if (tex[0]) {
 		Rect box = { 0, 0, 0, 0 };
@@ -501,8 +515,7 @@ static bool convert_to_text(Paper *p, const int *sel, int n)
 	RStroke  *rs = to_rstrokes(pg, idx, m, &ns);
 	RTextLine lines[32];
 	int       nl = ns ? recog_text(rs, ns, lines, 32) : 0;
-	for (int i = 0; i < ns; i++) free((void *) rs[i].pts);
-	free(rs);
+	paper_writing_free(rs, ns);
 	bool ok = false;
 	for (int l = 0; l < nl; l++) {
 		LOG_INFO("convert to text: line %d, %d strokes -> \"%s\"", l + 1, lines[l].nstrokes, lines[l].text);
@@ -541,8 +554,7 @@ static bool convert_at(Paper *p, int x, int y)
 	int      nrs;
 	RStroke *rs  = to_rstrokes(pg, all, na, &nrs);
 	float    ref = recog_ref_height(rs, nrs);
-	for (int i = 0; i < nrs; i++) free((void *) rs[i].pts);
-	free(rs);
+	paper_writing_free(rs, nrs);
 	bool *in   = xcalloc((size_t) (na ? na : 1), sizeof(bool));
 	int   nin  = 0;
 	int   near = dp(p->ui, 40);

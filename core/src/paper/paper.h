@@ -24,6 +24,7 @@
 
 #include "../ink/ink.h"
 #include "../platform/screen.h"
+#include "../recog/recog.h"
 #include "../ui/ui.h"
 
 /* Tap targets of the paper: an app keeps its own below 9000. */
@@ -94,6 +95,10 @@ void paper_init(Paper *p, Screen *s, UI *ui, char *settings_file, void (*refresh
 void paper_free(Paper *p);
 void paper_set_language(Paper *p, const char *code); /* "fr", or English */
 void paper_open(Paper *p, InkDoc *ink);              /* NULL for none */
+
+/* What is written on the page with the pens, in order: for the recognisers. */
+RStroke *paper_writing(const Paper *p, int *n);
+void     paper_writing_free(RStroke *s, int n);
 
 void paper_draw(Paper *p, Rect visible);
 int  paper_draw_tools(Paper *p, int x, int y, int size); /* five buttons; returns the next x */

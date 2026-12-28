@@ -22,6 +22,9 @@ static SeqModel *g_math, *g_text;
 static Lexicon  *g_lex;
 static char     *g_dir;
 static char      g_lang[8] = "en";
+static const char *g_engine = "";
+
+const char *recog_engine(void) { return g_engine; }
 
 /* Models trained on the owner's own writing (tools/personal/) go in mine/,
  * beside the ones of the app: an update never touches them, and deleting the
@@ -97,6 +100,7 @@ static char *read_picture(const RStroke *s, int ns)
 	load_readers();
 	CtcScores r[2];
 	int       n = 0;
+	if (g_reader[0]) g_engine = "ExecuTorch";
 	for (int i = 0; i < 2 && g_reader[i]; i++) {
 		struct timespec a, b;
 		clock_gettime(CLOCK_MONOTONIC, &a);
@@ -187,7 +191,9 @@ static float *run(const SeqModel *m, const RStroke *s, int ns, int *t)
 	clock_gettime(CLOCK_MONOTONIC, &a);
 	int    nf;
 	float *ft = seq_features(s, ns, &nf);
+	int    before = seq_et_fallbacks();
 	float *lp = seq_run(m, ft, nf, t);
+	g_engine  = seq_with_et(m, nf) && seq_et_fallbacks() == before ? "ExecuTorch" : "C";
 	free(ft);
 	clock_gettime(CLOCK_MONOTONIC, &b);
 	LOG_INFO("recognition: %d strokes, %d points, %.0f ms", ns, nf,
@@ -289,6 +295,7 @@ static RStroke *reading_order(const RStroke *s, int ns)
 
 char *recog_expression(const RStroke *s, int ns)
 {
+	g_engine = "symbols";
 	if (!g_math || ns <= 0) return recog_expression_symbols(s, ns);
 	int      t;
 	RStroke *way = usual_direction(s, ns), *ord = reading_order(way, ns);
@@ -307,6 +314,7 @@ char *recog_expression(const RStroke *s, int ns)
 
 int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
 {
+	g_engine = "symbols";
 	if (!g_text) return recog_text_symbols(s, ns, out, max);
 	if (ns <= 0 || max <= 0) return 0;
 	/* lines in writing order: a stroke starts a new line when it is below
