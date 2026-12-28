@@ -151,7 +151,7 @@ You need:
    make package ML=executorch ET_BUILD=build/et ET_SRC=../executorch PTE_DIR=build/pte
    ```
 
-The package holds `models/math.pte` and `models/text.pte` beside the `.seq` files. To go back to the C network on the device, delete the two `.pte` files, or set `INKAPP_ML=c`.
+The package `handwriting` holds `math.pte` and `text.pte` beside the `.seq` files. To go back to the C network on the device, delete the two `.pte` files, or set `INKAPP_ML=c`.
 
 ## The readers of pictures: what they cost
 

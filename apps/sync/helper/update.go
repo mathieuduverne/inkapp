@@ -14,21 +14,18 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
+	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
 )
 
-const (
-	maxZip      = 200 << 20
-	versionFile = "inkapp/version.txt"
-)
+const maxZip = 200 << 20
 
-// updater installs a release over the apps in adds (.adds on the Kobo), in
-// .inkapp-update/:
+// updater installs a version of one package (packages.go) in adds (.adds on
+// the Kobo). It works in .inkapp-update/ for inkapp itself, and in
+// .inkapp-update-ID/ for an app:
 //
 //	part/        a download under way: zip, and package ("v0.2.0 SIZE SHA256")
 //	new/         the version, unpacked; manifest lists the check sum of its files
@@ -38,38 +35,31 @@ const (
 //	trial-APP    APP has not started yet since the installation (packaging/trial.sh)
 //
 // Downloading never touches the apps. Installing replaces each file by a
-// rename, the version file last. If the Kobo stops halfway, "ready" is still
-// there and the next start of any app finishes the job. Nothing under a data/
-// folder is ever written.
+// rename, then takes away those the new version no longer has, the version
+// file last. If the Kobo stops halfway, "ready" is still there and the next
+// start of the app finishes the job. Nothing under a data/ folder is ever
+// written.
 type updater struct {
 	adds string
-	skip string // read by the first Sync (v0.1.0), which updated by itself: a version to leave alone
+	id   string
 }
 
 func (u *updater) path(parts ...string) string {
 	return filepath.Join(append([]string{u.adds}, parts...)...)
 }
 func (u *updater) stage(parts ...string) string {
-	return u.path(append([]string{".inkapp-update"}, parts...)...)
+	dir := ".inkapp-update"
+	if u.id != core {
+		dir += "-" + u.id
+	}
+	return u.path(append([]string{dir}, parts...)...)
 }
+
+func (u *updater) versionFile() string { return folder(u.id) + "/version.txt" }
 
 func (u *updater) installed() string {
-	text, _ := os.ReadFile(u.path(versionFile))
+	text, _ := os.ReadFile(u.path(u.versionFile()))
 	return strings.TrimSpace(string(text))
-}
-
-var releaseTag = regexp.MustCompile(`^v(\d+)\.(\d+)\.(\d+)$`)
-
-func newer(a, b string) bool {
-	x, y := releaseTag.FindStringSubmatch(a), releaseTag.FindStringSubmatch(b)
-	for i := 1; i <= 3; i++ {
-		m, _ := strconv.Atoi(x[i])
-		n, _ := strconv.Atoi(y[i])
-		if m != n {
-			return m > n
-		}
-	}
-	return false
 }
 
 // partial reads part/package: a download may go on without asking GitHub again.
@@ -140,7 +130,7 @@ func (u *updater) fetch(g *github, repo, version string, set func(code, arg stri
 	for since := time.Now(); ; {
 		err := error(nil)
 		if p.url == "" {
-			if p, err = find(g, repo, version); err == nil {
+			if p, err = find(g, repo, u.id, version); err == nil {
 				err = u.prepare(p)
 			}
 		}
@@ -284,23 +274,6 @@ func (u *updater) verify() error {
 	return err
 }
 
-// target checks a path of the archive: "" if Sync must not write it.
-func target(name string) string {
-	rel, ok := strings.CutPrefix(name, ".adds/")
-	if !ok || path.Clean(rel) != rel || strings.Contains(rel, "\\") || !fs.ValidPath(rel) {
-		return ""
-	}
-	if !strings.HasPrefix(rel, "mathlab/") && !strings.HasPrefix(rel, "inkapp/") {
-		return ""
-	}
-	for _, part := range strings.Split(rel, "/") {
-		if part == "data" {
-			return ""
-		}
-	}
-	return rel
-}
-
 func (u *updater) unpack(version string) error {
 	zr, err := zip.OpenReader(u.stage("part/zip"))
 	if err != nil {
@@ -317,7 +290,7 @@ func (u *updater) unpack(version string) error {
 		if f.FileInfo().IsDir() {
 			continue
 		}
-		rel := target(f.Name)
+		rel := target(u.id, f.Name)
 		if rel == "" {
 			return fail("release", "unexpected file %q", f.Name)
 		}
@@ -335,7 +308,7 @@ func (u *updater) unpack(version string) error {
 		}
 		fmt.Fprintf(&manifest, "%x %s\n", sha256.Sum256(text), rel)
 	}
-	got, _ := os.ReadFile(u.stage("new", versionFile))
+	got, _ := os.ReadFile(u.stage("new", u.versionFile()))
 	if strings.TrimSpace(string(got)) != version {
 		return fail("release", "the package says version %q, not %q", got, version)
 	}
@@ -386,7 +359,9 @@ func (u *updater) install() (string, error) {
 			return "", err
 		}
 	}
-	u.leaveAlone(version)
+	if err := u.adopt(); err != nil {
+		return "", err
+	}
 	if err := writeFile(u.stage("ready"), []byte(version+"\n")); err != nil {
 		return "", err
 	}
@@ -401,7 +376,7 @@ func (u *updater) intact() error {
 		return err
 	}
 	lines := strings.Split(strings.TrimSpace(string(text)), "\n")
-	files, err := listFiles(u.stage("new"))
+	files, err := u.listFiles(u.stage("new"))
 	if err != nil {
 		return err
 	}
@@ -410,7 +385,7 @@ func (u *updater) intact() error {
 	}
 	for _, line := range lines {
 		want, rel, _ := strings.Cut(line, " ")
-		if target(".adds/"+rel) == "" {
+		if target(u.id, ".adds/"+rel) == "" {
 			return fmt.Errorf("unexpected file %q", rel)
 		}
 		sum, err := hashFile(u.stage("new", rel))
@@ -424,35 +399,75 @@ func (u *updater) intact() error {
 	return nil
 }
 
-// leaveAlone keeps the first Sync from updating again by itself, when going
-// from the installed version back to it.
-func (u *updater) leaveAlone(next string) {
-	have := u.installed()
-	if releaseTag.MatchString(have) && releaseTag.MatchString(next) && newer(have, next) {
-		if err := writeFile(u.skip, []byte(have+"\n")); err != nil {
-			log(err)
+// trial marks what must show its screen once before the new version is
+// trusted: the app, or the two programs of inkapp itself (packaging/trial.sh).
+func (u *updater) trial(on bool) error {
+	marks, _ := filepath.Glob(u.stage("trial-*"))
+	for _, name := range marks {
+		if err := os.Remove(name); err != nil {
+			return err
 		}
 	}
+	apps := []string{u.id}
+	if u.id == core {
+		apps = append(apps, "sync")
+	} else if _, err := os.Stat(u.path(folder(u.id), u.id+".sh")); err != nil {
+		return nil // nothing to start: a package of models
+	}
+	for _, app := range apps {
+		if on {
+			if err := os.WriteFile(u.stage("trial-"+app), nil, 0o644); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
-// Every app that packaging/trial.sh follows.
-var trials = []string{"trial-inkapp", "trial-mathlab", "trial-chess", "trial-sync"}
+func minus(a, b []string) []string {
+	return slices.DeleteFunc(slices.Clone(a), func(s string) bool { return slices.Contains(b, s) })
+}
+
+// retire moves what the new version no longer has to old/.
+func (u *updater) retire() error {
+	next := readList(u.stage("new", folder(u.id), "files.txt"))
+	if next == nil {
+		return nil // done already, before the Kobo stopped
+	}
+	for _, rel := range minus(u.programFiles(), u.checked(next)) {
+		if strings.HasPrefix(rel, "mathlab/models/") {
+			continue // from version 0.3: mathlab.sh drops them once the handwriting package is there
+		}
+		if err := os.MkdirAll(filepath.Dir(u.stage("old", rel)), 0o755); err != nil {
+			return err
+		}
+		if err := os.Rename(u.path(rel), u.stage("old", rel)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	dropEmpty(u.path(folder(u.id)))
+	return nil
+}
 
 func (u *updater) apply() error {
-	files, err := listFiles(u.stage("new"))
+	files, err := u.listFiles(u.stage("new"))
 	if err != nil {
 		return err
 	}
 	for _, rel := range files {
 		from, to, old := u.stage("new", rel), u.path(rel), u.stage("old", rel)
+		if path.Base(rel) == "files.txt" {
+			if err := u.retire(); err != nil {
+				return err
+			}
+		}
 		next, err := os.ReadFile(from)
 		if err != nil {
 			return err
 		}
 		now, err := os.ReadFile(to)
 		exists := err == nil
-		// apps.txt is a list its owner may have changed
-		if exists && (rel == "inkapp/apps.txt" || bytes.Equal(now, next)) {
+		if exists && bytes.Equal(now, next) {
 			if err := os.Remove(from); err != nil {
 				return err
 			}
@@ -470,10 +485,8 @@ func (u *updater) apply() error {
 			return err
 		}
 	}
-	for _, name := range trials {
-		if err := os.WriteFile(u.stage(name), nil, 0o644); err != nil {
-			return err
-		}
+	if err := u.trial(true); err != nil {
+		return err
 	}
 	for _, name := range []string{"downloaded", "manifest"} {
 		if err := os.RemoveAll(u.stage(name)); err != nil {
@@ -487,38 +500,45 @@ func (u *updater) apply() error {
 	return os.RemoveAll(u.stage("new"))
 }
 
-// undo puts the replaced files back. Files the update added stay: nothing
-// refers to them any more.
+// undo puts the files of the version before back.
 func (u *updater) undo() error {
 	if _, err := os.Stat(u.stage("ready")); err == nil {
 		if err := u.apply(); err != nil { // finish first, so that "old" is complete
 			return err
 		}
 	}
-	files, err := listFiles(u.stage("old"))
+	files, err := u.listFiles(u.stage("old"))
 	if err != nil {
 		return err
 	}
 	if len(files) == 0 {
 		return fail("release", "no previous version")
 	}
-	if text, err := os.ReadFile(u.stage("old", versionFile)); err == nil {
-		u.leaveAlone(strings.TrimSpace(string(text)))
+	// what the update added goes, if the version before says what it had
+	if before := readList(u.stage("old", folder(u.id), "files.txt")); before != nil {
+		for _, rel := range minus(u.programFiles(), u.checked(before)) {
+			if err := os.Remove(u.path(rel)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+				return err
+			}
+		}
 	}
 	for _, rel := range files {
+		if err := os.MkdirAll(filepath.Dir(u.path(rel)), 0o755); err != nil {
+			return err
+		}
 		if err := os.Rename(u.stage("old", rel), u.path(rel)); err != nil {
 			return err
 		}
 	}
-	for _, name := range trials {
-		os.Remove(u.stage(name))
+	if err := u.trial(false); err != nil {
+		return err
 	}
 	syscall.Sync()
 	return os.RemoveAll(u.stage("old"))
 }
 
-// listFiles returns paths relative to root, the version file last.
-func listFiles(root string) ([]string, error) {
+// listFiles returns paths relative to root: files.txt, then the version file, at the end.
+func (u *updater) listFiles(root string) ([]string, error) {
 	var files []string
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -536,9 +556,12 @@ func listFiles(root string) ([]string, error) {
 		}
 		return nil
 	})
+	last := func(rel string) int {
+		return slices.Index([]string{"files.txt", "version.txt"}, strings.TrimPrefix(rel, folder(u.id)+"/"))
+	}
 	sort.Slice(files, func(i, j int) bool {
-		if (files[i] == versionFile) != (files[j] == versionFile) {
-			return files[j] == versionFile
+		if a, b := last(files[i]), last(files[j]); a != b {
+			return a < b
 		}
 		return files[i] < files[j]
 	})

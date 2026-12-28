@@ -10,7 +10,7 @@ This picture was made with the symbol engine. The line model, used today when th
 
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
 
-- **Line models** (`core/src/recog/seq.c`, `lines.c`), used when `core/models/` is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
+- **Line models** (`core/src/recog/seq.c`, `lines.c`), used when the package `handwriting` (`core/models/`) is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
 - **Readers of pictures** (`core/src/ml/line_et.cpp`, `core/src/recog/picture.c`), text only, in builds with ExecuTorch. Two networks other people trained on scans and photos of real handwriting. They replace the text line model when their files are installed.
 - **Symbol engine** (`features.c`, `classify.c`, `segment.c`, `layout.c`, `text.c`), compiled into the binary. It is the fallback when the models are missing, or when the formula model writes something the formula engine cannot typeset (a matrix, for example).
 
@@ -78,7 +78,7 @@ To score the binary of the Kobo itself, `make models-test` builds `tests/models_
 
 ## Your own hand
 
-A model of the same name in `models/mine/` is preferred to the one of the app. [tools/personal](../tools/personal/README.md) makes them from annotated pages of one person: it measures every page with a model that never saw it, and keeps an eye on what the model still reads of other people.
+A model of the same name in `handwriting/mine/` is preferred to the one of the app. [tools/personal](../tools/personal/README.md) makes them from annotated pages of one person: it measures every page with a model that never saw it, and keeps an eye on what the model still reads of other people.
 
 ## Symbol engine
 

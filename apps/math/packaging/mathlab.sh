@@ -35,4 +35,14 @@ if [ -e "$OLD/progress.txt" ] && { [ ! -e "$MARK" ] || [ "$OLD/progress.txt" -nt
 	echo "$(date '+%Y-%m-%d %H:%M:%S') Math Workbook taken over (complete: $OK)" >> "$DIR/data/launch.log"
 fi
 [ -f "$ADDS/inkapp/debug.sh" ] && . "$ADDS/inkapp/debug.sh"
-exec "$DIR/mathlab-bin" --root "$DIR" >> "$DIR/data/launch.log" 2>&1
+# The handwriting models are a package of their own. Until it is installed,
+# those that came with Math Lab 0.3 serve; then they go.
+MODELS="$ADDS/inkapp/handwriting"
+if [ ! -e "$MODELS/version.txt" ]; then
+	MODELS="$DIR/models"
+elif [ -d "$DIR/models" ]; then
+	[ -d "$DIR/models/mine" ] && [ ! -e "$MODELS/mine" ] && mv "$DIR/models/mine" "$MODELS/mine"
+	rm -f "$DIR"/models/*.seq "$DIR"/models/*.pte "$DIR"/models/*.txt "$DIR"/models/*.md
+	rmdir "$DIR/models" 2> /dev/null
+fi
+exec "$DIR/mathlab-bin" --root "$DIR" --fonts "$ADDS/inkapp/fonts" --models "$MODELS" >> "$DIR/data/launch.log" 2>&1

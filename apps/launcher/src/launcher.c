@@ -1,20 +1,21 @@
 /*
  * launcher.c - "inkapp": the list of inkapp apps on the Kobo.
  *
- *   launcher [--root DIR] [--apps FILE] [--data DIR]   (simulator: --sim SCRIPT ...)
+ *   launcher [--root DIR] [--data DIR]   (simulator: --sim SCRIPT ...)
  *
- * Shows the apps listed in FILE (default ROOT/apps.txt), one per line:
+ * Shows every installed app: a folder with an app.txt that says what it is and
+ * a start script (util/apps.h). Apps come and go with Sync. Programs that are
+ * not packages go in ROOT/apps.txt, a file that is the owner's own, one per
+ * line:
  *
  *   name|icon|description|command
  *
  * icon is one character drawn large (e.g. ♚ or ∑); command is run by
- * /bin/sh from ROOT. Lines starting with # are ignored. An app whose
- * command starts with a path that does not exist is shown as not installed,
- * or not shown at all if its line starts with '?'.
+ * /bin/sh from ROOT. Lines starting with # are ignored, and so are lines whose
+ * program does not exist or is in the list already.
  *
- * Sync (apps/sync) is part of inkapp: when ROOT/sync/sync.sh is there, it has
- * its own place at the bottom, with the version in use and the newer one that
- * Sync has seen, and a line of FILE that starts it is left out.
+ * Sync (apps/sync) has its own place at the bottom, with what can be updated
+ * as far as it has seen.
  *
  * The switch at the bottom turns the debug version (docs/debug.md) on and off:
  * it is on while DATA/debug exists. The launcher then prints "restart", and
@@ -32,6 +33,7 @@
 #include "platform/screen.h"
 #include "platform/io.h"
 #include "ui/ui.h"
+#include "util/apps.h"
 #include "util/utf8.h"
 #include "util/util.h"
 
@@ -41,44 +43,22 @@
 #include <string.h>
 #include <unistd.h>
 
-#define MAX_APPS 24
-
 typedef struct {
 	char *name, *icon, *desc, *cmd;
-	bool  installed;
 } AppEntry;
 
 #define SYNC_CMD "sync/sync.sh"
-#define WORKBOOK "/mathbook/mathbook.sh" /* Math Workbook, before Math Lab */
 #define RESTART_CMD "restart" /* for inkapp.sh */
 
 enum { ID_CLOSE = 1, ID_LANG, ID_SYNC, ID_DEBUG, ID_APP = 100 };
 
 static AppEntry g_apps[MAX_APPS];
 static int      g_napps;
-static bool     g_fr, g_sync;
-static char     g_version[64], g_newest[64]; /* installed; published, as far as Sync knows */
+static bool     g_fr;
+static char    *g_news; /* what Sync can update, NULL for nothing */
 static char    *g_settings;
 
-/* The apps that come with inkapp, in French (their names stay). */
-static const struct {
-	const char *en, *fr;
-} FRENCH[] = {
-	{ "Ideas to play with, and full courses", "Des idées à manipuler et des cours complets" },
-	{ "Two players, or against a bot with six levels", "À deux, ou contre un robot à six niveaux" },
-	{ "The old maths app, as it was", "L'ancienne app de maths, telle quelle" },
-	{ "Debug mode", "Mode debug" },
-	{ "Test tools and a technical log", "Outils de test et journal technique" },
-	{ "Not installed", "Pas installée" },
-	{ "No apps in apps.txt", "Aucune app dans apps.txt" },
-};
-
-static const char *tr(const char *en)
-{
-	for (size_t i = 0; g_fr && i < MB_ARRAY_LEN(FRENCH); i++)
-		if (!strcmp(FRENCH[i].en, en)) return FRENCH[i].fr;
-	return en;
-}
+static const char *tr(const char *en, const char *fr) { return g_fr ? fr : en; }
 
 static void read_language(void)
 {
@@ -105,49 +85,55 @@ static void change_language(void)
 	sb_free(&out);
 }
 
-static void read_first(const char *root, const char *name, const char *format, char out[64])
-{
-	char *p = path_join(root, name), *txt = file_read_all(p, NULL);
-	if (txt) sscanf(txt, format, out);
-	free(p);
-	free(txt);
-}
-
-static bool newer(const char *a, const char *b)
-{
-	int x[3], y[3];
-	if (sscanf(a, "v%d.%d.%d", &x[0], &x[1], &x[2]) != 3 || sscanf(b, "v%d.%d.%d", &y[0], &y[1], &y[2]) != 3) return false;
-	for (int i = 0; i < 3; i++)
-		if (x[i] != y[i]) return x[i] > y[i];
-	return false;
-}
-
-/* First word of the command, if it looks like a path: it must exist. */
-static bool command_present(const char *root, const char *cmd)
+/* First word of the command: a path that exists, seen from ROOT. */
+static char *program_of(const char *root, const char *cmd)
 {
 	char first[1024];
-	if (sscanf(cmd, "%1023s", first) != 1) return false;
-	if (!strchr(first, '/')) return true; /* a plain command name: trust it */
-	char *p  = first[0] == '/' ? xstrdup(first) : path_join(root, first);
-	bool  ok = file_exists(p);
+	if (sscanf(cmd, "%1023s", first) != 1) return NULL;
+	char *p = first[0] == '/' ? xstrdup(first) : path_join(root, first), *real = realpath(p, NULL);
 	free(p);
-	return ok;
+	return real;
 }
 
-static void load_apps(const char *path, const char *root)
+static bool listed(const char *root, const char *program)
 {
-	char *txt = file_read_all(path, NULL);
-	if (!txt) {
-		LOG_ERR("cannot read %s", path);
-		return;
+	bool found = false;
+	for (int i = 0; i < g_napps && !found; i++) {
+		char *p = program_of(root, g_apps[i].cmd);
+		found   = p && !strcmp(p, program);
+		free(p);
 	}
-	bool  mathlab = command_present(root, "../mathlab/mathlab.sh");
-	char *save    = NULL;
-	for (char *line = strtok_r(txt, "\n", &save); line && g_napps < MAX_APPS; line = strtok_r(NULL, "\n", &save)) {
+	return found;
+}
+
+static void add_app(char *name, char *icon, char *desc, char *cmd)
+{
+	g_apps[g_napps++] = (AppEntry) { name, icon ? icon : xstrdup("●"), desc ? desc : xstrdup(""), cmd };
+}
+
+static void load_installed(const char *adds)
+{
+	App apps[MAX_APPS];
+	int n = apps_list(adds, apps);
+	for (int i = 0; i < n; i++) {
+		App  *a    = &apps[i];
+		char *name = app_value_in(a->text, "name", g_fr);
+		if (a->starts && name) { /* without a name: from version 0.3, still in apps.txt */
+			char *dir = app_folder(adds, a->id);
+			add_app(name, app_value(a->text, "icon"), app_value_in(a->text, "about", g_fr), xasprintf("%s/%s.sh", dir, a->id));
+			free(dir);
+		} else free(name);
+		app_free(a);
+	}
+}
+
+static void load_own_list(const char *path, const char *root)
+{
+	char *txt = file_read_all(path, NULL), *save = NULL;
+	for (char *line = txt ? strtok_r(txt, "\n", &save) : NULL; line && g_napps < MAX_APPS; line = strtok_r(NULL, "\n", &save)) {
 		line = str_trim(line);
 		if (!*line || *line == '#') continue;
-		bool  optional = *line == '?';
-		char *f[4]     = { line + optional, NULL, NULL, NULL };
+		char *f[4] = { line + (*line == '?'), NULL, NULL, NULL }; /* "?": from version 0.3, "hide it when missing" */
 		int   n    = 1;
 		for (; n < 4; n++) {
 			char *bar = strchr(f[n - 1], '|');
@@ -159,19 +145,57 @@ static void load_apps(const char *path, const char *root)
 			LOG_WARN("%s: line ignored (expected name|icon|description|command): %s", path, line);
 			continue;
 		}
-		if (g_sync && str_starts_with(str_trim(f[3]), SYNC_CMD)) continue; /* it has its own place */
-		/* Math Lab has taken it over. Said here because an update leaves apps.txt as it is. */
-		if (mathlab && strstr(f[3], WORKBOOK)) continue;
-		if (optional && !command_present(root, str_trim(f[3]))) continue;
-		AppEntry *a  = &g_apps[g_napps++];
-		a->name      = xstrdup(str_trim(f[0]));
-		a->icon      = xstrdup(str_trim(f[1]));
-		a->desc      = xstrdup(str_trim(f[2]));
-		a->cmd       = xstrdup(str_trim(f[3]));
-		a->installed = command_present(root, a->cmd);
+		char *program = program_of(root, f[3]);
+		/* Math Lab took the old Math Workbook over; Sync has its own place */
+		if (program && !strstr(program, "/mathbook/mathbook.sh") && !strstr(program, "/" SYNC_CMD) && !listed(root, program))
+			add_app(xstrdup(str_trim(f[0])), xstrdup(str_trim(f[1])), xstrdup(str_trim(f[2])), xstrdup(str_trim(f[3])));
+		free(program);
 	}
 	free(txt);
-	LOG_INFO("%d app(s) in %s", g_napps, path);
+}
+
+/* What Sync last saw (helper/releases.go, store.txt), against what is installed. */
+static void look_for_news(const char *adds)
+{
+	char *p = path_join(adds, "inkapp/sync/data/store.txt"), *txt = file_read_all(p, NULL), *save = NULL;
+	char  id[32] = "", name[64] = "", name_fr[64] = "", one[160] = "", newest[64];
+	bool  first = false;
+	int   count = 0;
+	for (char *l = txt ? strtok_r(txt, "\n", &save) : NULL; l; l = strtok_r(NULL, "\n", &save)) {
+		if (sscanf(l, "@ %31s", id) == 1) first = true, name[0] = name_fr[0] = 0;
+		else if (str_starts_with(l, "name=")) snprintf(name, sizeof name, "%s", l + 5);
+		else if (g_fr && str_starts_with(l, "name-fr=")) snprintf(name_fr, sizeof name_fr, "%s", l + 8);
+		else if (first && sscanf(l, "= %63s", newest) == 1) {
+			App a;
+			first = false;
+			if (app_read(&a, adds, id) && version_compare(newest, a.version) > 0 && ++count == 1)
+				snprintf(one, sizeof one, "%s %s", name_fr[0] ? name_fr : name, newest);
+			app_free(&a);
+		}
+	}
+	if (count == 1) g_news = xasprintf(tr("%s is available", "%s est disponible"), one);
+	if (count > 1) g_news = xasprintf(tr("%d updates", "%d mises à jour"), count);
+	free(txt);
+	free(p);
+}
+
+/* Everything shown, in the language of the moment. */
+static void load(const char *root)
+{
+	while (g_napps) {
+		AppEntry *a = &g_apps[--g_napps];
+		free(a->name), free(a->icon), free(a->desc), free(a->cmd);
+	}
+	free(g_news);
+	g_news     = NULL;
+	char *up   = path_join(root, ".."), *adds = realpath(up, NULL), *own = path_join(root, "apps.txt");
+	load_installed(adds ? adds : up);
+	load_own_list(own, root);
+	look_for_news(adds ? adds : up);
+	LOG_INFO("%d app(s)", g_napps);
+	free(own);
+	free(adds);
+	free(up);
 }
 
 static Rect sync_rect(const Canvas *c, const UI *ui)
@@ -182,23 +206,22 @@ static Rect sync_rect(const Canvas *c, const UI *ui)
 
 static void render_sync(Canvas *c, UI *ui)
 {
-	Rect    r    = sync_rect(c, ui);
-	bool    pr   = ui->pressed == ID_SYNC, news = newer(g_newest, g_version);
-	uint8_t fg   = pr ? GRAY_WHITE : GRAY_BLACK;
-	char   *line = news ? xasprintf(g_fr ? "%s est disponible" : "%s is available", g_newest) : xasprintf("Version %s", g_version);
-	int     px   = dp(ui, FS_LABEL);
-	canvas_round_rect(c, r, dp(ui, 24), pr ? GRAY_BLACK : GRAY_WHITE, dp(ui, news ? 4 : 3), news ? GRAY_BLACK : GRAY_LIGHT);
-	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_BODY), r.x + dp(ui, 45), r.y + dp(ui, 90), g_fr ? "Synchroniser" : "Sync", fg);
-	draw_text(c, news ? FONT_SANS_BOLD : FONT_SANS, px, r.x + r.w - dp(ui, 45) - text_width(news ? FONT_SANS_BOLD : FONT_SANS, px, line),
-	          r.y + dp(ui, 88), line, pr ? GRAY_WHITE : news ? GRAY_BLACK : GRAY_DARK);
+	Rect        r    = sync_rect(c, ui);
+	bool        pr   = ui->pressed == ID_SYNC;
+	uint8_t     fg   = pr ? GRAY_WHITE : GRAY_BLACK;
+	const char *line = g_news ? g_news : tr("Notes, apps, updates", "Notes, apps, mises à jour");
+	int         px = dp(ui, FS_LABEL), font = g_news ? FONT_SANS_BOLD : FONT_SANS;
+	canvas_round_rect(c, r, dp(ui, 24), pr ? GRAY_BLACK : GRAY_WHITE, dp(ui, g_news ? 4 : 3), g_news ? GRAY_BLACK : GRAY_LIGHT);
+	draw_text(c, FONT_SANS_BOLD, dp(ui, FS_BODY), r.x + dp(ui, 45), r.y + dp(ui, 90), tr("Sync", "Synchroniser"), fg);
+	draw_text(c, font, px, r.x + r.w - dp(ui, 45) - text_width(font, px, line), r.y + dp(ui, 88), line,
+	          pr ? GRAY_WHITE : g_news ? GRAY_BLACK : GRAY_DARK);
 	ui_hit(ui, ID_SYNC, r);
-	free(line);
 }
 
 static Rect debug_rect(const Canvas *c, const UI *ui)
 {
 	int m = dp(ui, 40), h = dp(ui, 104);
-	return rect_make(m, (g_sync ? sync_rect(c, ui).y : c->h) - h - dp(ui, 10), c->w - 2 * m, h);
+	return rect_make(m, sync_rect(c, ui).y - h - dp(ui, 10), c->w - 2 * m, h);
 }
 
 /* A quiet line with a switch: black, knob on the right when on. */
@@ -207,9 +230,9 @@ static void render_debug(Canvas *c, UI *ui)
 	Rect r  = debug_rect(c, ui);
 	bool on = debug_on() != (ui->pressed == ID_DEBUG); /* the tap shows at once */
 	int  px = dp(ui, FS_LABEL), base = r.y + dp(ui, 64), x = r.x + dp(ui, 45);
-	draw_text(c, FONT_SANS_BOLD, px, x, base, tr("Debug mode"), GRAY_DARK);
-	x += (int) text_width(FONT_SANS_BOLD, px, tr("Debug mode")) + dp(ui, 30);
-	draw_text(c, FONT_SANS, dp(ui, FS_SMALL), x, base, tr("Test tools and a technical log"), GRAY_DARK);
+	draw_text(c, FONT_SANS_BOLD, px, x, base, tr("Debug mode", "Mode debug"), GRAY_DARK);
+	x += (int) text_width(FONT_SANS_BOLD, px, tr("Debug mode", "Mode debug")) + dp(ui, 30);
+	draw_text(c, FONT_SANS, dp(ui, FS_SMALL), x, base, tr("Test tools and a technical log", "Outils de test et journal technique"), GRAY_DARK);
 	Rect sw   = rect_make(r.x + r.w - dp(ui, 45 + 104), r.y + dp(ui, 24), dp(ui, 104), dp(ui, 56));
 	int  k    = sw.h - dp(ui, 20);
 	Rect knob = rect_make(on ? sw.x + sw.w - k - dp(ui, 10) : sw.x + dp(ui, 10), sw.y + dp(ui, 10), k, k);
@@ -236,11 +259,11 @@ static void render(Screen *s, UI *ui)
 	ui_icon_button(ui, ID_CLOSE, rect_make(c->w - dp(ui, 130), dp(ui, 20), dp(ui, 110), dp(ui, 110)), ICON_CLOSE, false, true);
 	draw_text(c, FONT_SERIF_BOLD, dp(ui, FS_TITLE), dp(ui, 60), dp(ui, 105), debug_on() ? "inkapp debug" : "inkapp", GRAY_BLACK);
 	ui_button(ui, ID_LANG, rect_make(c->w - dp(ui, 400), dp(ui, 30), dp(ui, 240), dp(ui, 90)), g_fr ? "English" : "Français", BTN_QUIET);
-	if (g_sync) render_sync(c, ui);
+	render_sync(c, ui);
 	render_debug(c, ui);
 	canvas_hline(c, 0, c->w - 1, dp(ui, 150), dp(ui, 2), GRAY_LIGHT);
 	if (!g_napps) {
-		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), tr("No apps in apps.txt"), GRAY_DARK);
+		draw_text_centered(c, FONT_SANS, dp(ui, FS_BODY), rect_make(0, dp(ui, 400), c->w, dp(ui, 60)), tr("No apps yet: choose some in Sync", "Aucune app : choisis-en dans Synchroniser"), GRAY_DARK);
 		return;
 	}
 	int m = dp(ui, 40), h = dp(ui, 210), gap = dp(ui, 30), y = dp(ui, 190);
@@ -251,10 +274,10 @@ static void render(Screen *s, UI *ui)
 		/* pressed (the tap that opens it): inverted, the classic e-ink feedback */
 		bool      pr = ui->pressed == ID_APP + i;
 		uint8_t   bg = pr ? GRAY_BLACK : GRAY_WHITE;
-		uint8_t   fg = pr ? GRAY_WHITE : a->installed ? GRAY_BLACK : GRAY_MID;
-		canvas_round_rect(c, r, dp(ui, 24), bg, dp(ui, a->installed ? 4 : 2), a->installed ? GRAY_BLACK : GRAY_LIGHT);
+		uint8_t   fg = pr ? GRAY_WHITE : GRAY_BLACK;
+		canvas_round_rect(c, r, dp(ui, 24), bg, dp(ui, 4), GRAY_BLACK);
 		Rect ic = rect_make(r.x + dp(ui, 25), r.y + dp(ui, 25), h - dp(ui, 50), h - dp(ui, 50));
-		canvas_round_rect(c, ic, dp(ui, 20), pr ? GRAY_WHITE : a->installed ? GRAY_BLACK : GRAY_LIGHT, 0, 0);
+		canvas_round_rect(c, ic, dp(ui, 20), pr ? GRAY_WHITE : GRAY_BLACK, 0, 0);
 		const char *ip = a->icon;
 		uint32_t    cp = utf8_next(&ip);
 		char        one[8] = { 0 };
@@ -264,22 +287,21 @@ static void render(Screen *s, UI *ui)
 		char *name = text_ellipsize(FONT_SANS_BOLD, dp(ui, FS_HEADING), a->name, tw);
 		draw_text(c, FONT_SANS_BOLD, dp(ui, FS_HEADING), tx, r.y + dp(ui, 90), name, fg);
 		free(name);
-		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), tr(a->installed ? a->desc : "Not installed"), tw);
-		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), tx, r.y + dp(ui, 160), desc, pr ? GRAY_WHITE : a->installed ? GRAY_DARK : GRAY_MID);
+		char *desc = text_ellipsize(FONT_SANS, dp(ui, FS_LABEL), a->desc, tw);
+		draw_text(c, FONT_SANS, dp(ui, FS_LABEL), tx, r.y + dp(ui, 160), desc, pr ? GRAY_WHITE : GRAY_DARK);
 		free(desc);
-		if (a->installed) ui_hit(ui, ID_APP + i, r);
+		ui_hit(ui, ID_APP + i, r);
 	}
 }
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *apps = NULL, *data = NULL;
+	const char *root = NULL, *data = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
-		else if (!strcmp(argv[i], "--apps") && i + 1 < argc) apps = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: launcher [--root DIR] [--apps FILE] [--data DIR]");
+			puts("usage: launcher [--root DIR] [--data DIR]");
 			return 0;
 		}
 	}
@@ -298,12 +320,7 @@ int main(int argc, char **argv)
 	free(fonts);
 	g_settings = path_join(rootdir, "../mathlab/data/settings.txt");
 	read_language();
-	g_sync = command_present(rootdir, SYNC_CMD);
-	read_first(rootdir, "version.txt", "%63s", g_version);
-	read_first(rootdir, "sync/data/releases.txt", "= %63s", g_newest);
-	char *list = apps ? xstrdup(apps) : path_join(rootdir, "apps.txt");
-	load_apps(list, rootdir);
-	free(list);
+	load(rootdir);
 
 	PlatformInfo info;
 	if (!platform_init(argc, argv, &info)) return 2;
@@ -326,6 +343,7 @@ int main(int argc, char **argv)
 			int id = ui_hit_test(&ui, ev.x, ev.y);
 			if (id == ID_LANG) {
 				change_language();
+				load(rootdir);
 				render(&s, &ui);
 				screen_update(&s, REFRESH_UI);
 				break;

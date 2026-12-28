@@ -31,7 +31,7 @@ build/host/mathlab --root build/root --data /tmp/mb --sim my-script.txt --shots 
 
 ## Kobo (cross-compilation)
 
-`make package-apps` also needs [Go](https://go.dev/dl/) 1.26 or newer, for the network helper of [Sync](sync.md).
+`make package` also needs [Go](https://go.dev/dl/) 1.26 or newer, for the network helper of [Sync](sync.md).
 
 You need [Zig](https://ziglang.org) 0.17 or newer (CI uses 0.17.1), which brings a cross C compiler and the musl C library. The binary is linked statically, so it does not depend on the Kobo's system libraries.
 
@@ -39,7 +39,8 @@ You need [Zig](https://ziglang.org) 0.17 or newer (CI uses 0.17.1), which brings
 git submodule update --init third_party/FBInk
 git -C third_party/FBInk submodule update --init stb
 make kobo       # build/kobo/mathlab-bin (ARMv7, static)
-make package    # build/kobo/mathlab/ = binary + launcher script + fonts + content
+make package    # every package, in build/kobo/.adds/: copy it to the root of the Kobo drive
+make dist APP=chess VERSION=v0.4.0   # one package as a release holds it, in dist/
 ```
 
 If Zig is not on your PATH, pass it explicitly: `make kobo ZIG=/path/to/zig`. It is also available on PyPI (`pip install ziglang`, then `ZIG="python -m ziglang"`).

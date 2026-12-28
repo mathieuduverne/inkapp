@@ -3,21 +3,27 @@
 # the models. With qemu-arm there too, the networks run: ExecuTorch against the
 # C network, then the readers of text on a word drawn here.
 #
-#   tests/check_package.sh [executorch]      after "make package package-apps"
+#   tests/check_package.sh [executorch]      after "make package"
 set -e
 cd "$(dirname "$0")/.."
 K=build/kobo
 for b in mathlab-bin chess-bin launcher-bin sync-bin inkapp-sync inkapp-traced; do
 	file "$K/$b" | grep -q "ARM, EABI5.*statically linked" || { echo "package: $b is not a static ARM binary"; exit 1; }
 done
+for p in inkapp inkapp/handwriting mathlab inkapp/chess; do
+	D=$K/.adds/$p
+	[ -s "$D/version.txt" ] && [ -s "$D/app.txt" ] || { echo "package: $D is not complete"; exit 1; }
+	(cd "$D" && tr '\n' '\0' < files.txt | xargs -0 ls > /dev/null) || { echo "package: $D lacks files of its list"; exit 1; }
+done
+M=$K/.adds/inkapp/handwriting
 [ "$1" = executorch ] || exit 0
 
 for m in math.pte text.pte line.pte line-fr.pte line-en.pte LICENSES-executorch.txt; do
-	[ -s "$K/mathlab/models/$m" ] || { echo "package: no $m"; exit 1; }
+	[ -s "$M/$m" ] || { echo "package: no $m"; exit 1; }
 done
-grep -q "ExecuTorch backend" "$K/mathlab/mathlab-bin" || { echo "package: mathlab-bin has no ExecuTorch"; exit 1; }
+grep -q "ExecuTorch backend" "$K/mathlab-bin" || { echo "package: mathlab-bin has no ExecuTorch"; exit 1; }
 QEMU=$(command -v qemu-arm || command -v qemu-arm-static) || { echo "package: no qemu-arm, networks not run"; exit 0; }
-"$QEMU" "$K/models-test" "$K/mathlab/models"
+"$QEMU" "$K/models-test" "$M"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -41,7 +47,7 @@ with open(sys.argv[1], "wb") as f:
         f.write(struct.pack("i", len(s)) + b"".join(struct.pack("ff", *p) for p in s))
 PY
 for lang in fr en; do
-	"$QEMU" "$K/models-test" "$K/mathlab/models" $lang "$TMP/hello.bin" > "$TMP/out" 2> "$TMP/log" || { cat "$TMP/log"; exit 1; }
+	"$QEMU" "$K/models-test" "$M" $lang "$TMP/hello.bin" > "$TMP/out" 2> "$TMP/log" || { cat "$TMP/log"; exit 1; }
 	cat "$TMP/log" "$TMP/out"
 	cut -f2 "$TMP/out" | grep -qi "^hello$" || { echo "package: the $lang readers do not read HELLO"; exit 1; }
 	[ "$(grep -c "reader" "$TMP/log")" -ge 2 ] || { echo "package: not both readers ran ($lang)"; exit 1; }

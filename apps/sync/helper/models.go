@@ -14,10 +14,10 @@ import (
 )
 
 // The models trained on the learner's own hand (tools/personal/README.md): a
-// folder of the private repository, copied into the one Math Lab prefers.
+// folder of the private repository, copied into the one the apps prefer.
 const (
 	modelsThere = "training/models"
-	modelsHere  = "mathlab/models/mine"
+	modelsHere  = "inkapp/handwriting/mine"
 	maxModel    = 100 << 20 // as much as GitHub gives of a file
 )
 

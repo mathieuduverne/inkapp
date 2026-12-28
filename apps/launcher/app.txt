@@ -1,0 +1,4 @@
+name=inkapp
+icon=i
+about=The list of apps, Sync, and what the apps share
+about-fr=La liste des apps, Synchroniser, et ce que les apps partagent

@@ -106,13 +106,13 @@ int main(int argc, char **argv)
 }
 ```
 
-The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`); only the platform file changes. `apps/launcher/src/launcher.c`, at about 220 lines, is the smallest real app in the repository. To add an app to the launcher's list, add a line to `apps/launcher/packaging/apps.txt`.
+The same file builds for the simulator (`sim/sim.c`) or the Kobo (`kobo/kobo.c`); only the platform file changes. `apps/launcher/src/launcher.c`, at under 400 lines, is the smallest real app in the repository. To put an app in the list, give it an `app.txt` and a start script ([packages](docs/sync.md#packages)).
 
 ## The apps
 
 - **Math Lab** (`apps/math/`): maths from curves to neural networks, on two sides. Short lessons take one idea and let you move it: drag a curve, the arrows of a matrix or a learning rate, then solve problems that are different every time. When one is too hard, a button opens the full course on that topic. Every question has scratch paper under it, and handwriting turns into formulas or text. English and French. Courses are plain text files ([docs/content-format.md](docs/content-format.md)).
 - **Chess** (`apps/chess/`): two players on one Kobo, or against a bot with six levels. The bot thinks in a background job.
-- **Sync** (`apps/sync/`): sends your notes and answers to a private GitHub repository of yours over Wi-Fi, and lets you choose, download and install a version of the apps. Off until you set it up ([docs/sync.md](docs/sync.md)). Its network half is written in Go, for HTTPS.
+- **Sync** (`apps/sync/`): sends your notes and answers to a private GitHub repository of yours over Wi-Fi, and is where you get, update and remove the apps, each with its own version ([docs/sync.md](docs/sync.md)). Its network half is written in Go, for HTTPS.
 - **The launcher** (`apps/launcher/`): the "inkapp" list, started from a NickelMenu button. Apps hand the screen straight to each other, and Nickel's screen comes back only when the list closes.
 
 ## Building
@@ -128,10 +128,10 @@ cd inkapp && make test
 `make test` runs the unit tests, the content check, the simulator tours, and the chess engine tests. No Kobo is needed.
 
 ```bash
-make package package-apps
+make package
 ```
 
-This cross-compiles with Zig (on the PATH, or `ZIG="python -m ziglang"` after `pip install ziglang`) into `build/kobo/mathlab/` and `build/kobo/inkapp/`. To install, see [docs/installing.md](docs/installing.md). For the toolchain and the ExecuTorch build, see [docs/building.md](docs/building.md) and [docs/executorch.md](docs/executorch.md).
+This cross-compiles with Zig (on the PATH, or `ZIG="python -m ziglang"` after `pip install ziglang`) into `build/kobo/.adds/`, laid out like the Kobo drive. To install, see [docs/installing.md](docs/installing.md). For the toolchain and the ExecuTorch build, see [docs/building.md](docs/building.md) and [docs/executorch.md](docs/executorch.md).
 
 ## Supported devices
 
@@ -146,7 +146,7 @@ The maintainer works on the maths courses and on-device inference. Everything el
 | A Kobo other than the Libra Colour | Try the apps and [report what happens](https://github.com/mathieuduverne/inkapp/issues/new?template=device-report.yml), even if nothing works |
 | Some C, no Kobo | Improve Chess or the launcher, or write a new app: the simulator is enough |
 | A Libra Colour | Test pull requests on the device |
-| Packaging experience | Make installing simpler than copying folders and editing a NickelMenu file |
+| Packaging experience | Make the first install simpler than unzipping a folder and editing a NickelMenu file |
 
 A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduverne/inkapp/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) goes from a clone to a pull request.
 
@@ -158,7 +158,7 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [executorch.md](docs/executorch.md) | On-device ML: what ExecuTorch is, how it is built in, device measurements, limits |
 | [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
-| [sync.md](docs/sync.md) | Sync: setup, what is sent, how updates are installed and undone |
+| [sync.md](docs/sync.md) | Sync: setup, what is sent, packages, how updates are installed, undone and published |
 | [debug.md](docs/debug.md), [tracing.md](docs/tracing.md) | The debug version; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
 | [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Lab courses |

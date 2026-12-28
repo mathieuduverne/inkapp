@@ -8,7 +8,8 @@
 #   make test       unit tests + content check + simulator tours
 #   make check      validate the course files in apps/math/content/
 #   make kobo       cross-compile for Kobo (needs zig, see docs/building.md)
-#   make package    build/kobo/mathlab/ folder ready to copy to the device
+#   make package    every package for the Kobo, ready to copy to it (build/kobo/.adds)
+#   make dist       one package as a release publishes it
 #   make clean
 
 CC      ?= cc
@@ -49,7 +50,7 @@ KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test test-private test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries models-test chess launcher sync test-sync kobo-apps package-apps traced
+.PHONY: all core test test-private test-unit test-content test-sim test-engine test-apps test-trace check kobo package clean screenshots preview check-boundaries models-test chess launcher sync test-sync dist traced $(PACKAGES:%=package-%)
 
 all: $(HOST_BIN)
 
@@ -93,8 +94,8 @@ GO        ?= go
 SYNC      := apps/sync
 SYNC_BIN  := build/host/sync
 SYNC_GO   := $(wildcard $(SYNC)/helper/*.go) $(SYNC)/helper/go.mod
-# written into the package; only a release (vX.Y.Z) updates itself
-VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo unknown)
+# written into the packages; a release gives vX.Y.Z
+VERSION   ?= $(shell git describe --tags --match 'v*' --always --dirty 2>/dev/null || echo unknown)
 sync: $(SYNC_BIN)
 $(SYNC_BIN): $(UI_CORE_SRC) $(SYNC)/src/sync.c $(CORE)/platform/sim/sim.c $(CORE_HDR)
 	@mkdir -p $(dir $@)
@@ -222,8 +223,6 @@ else
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(COMMON_SRC) $(APP_SRC) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) -lm
 endif
 
-# Chess and the launcher for the Kobo, packaged together in build/kobo/inkapp
-# (docs/installing.md): inkapp.sh, launcher-bin, apps.txt, debug.sh, inkapp-traced, version.txt, fonts/, chess/, sync/.
 KOBO_UI_SRC := $(UI_CORE_SRC) $(CORE)/platform/kobo/kobo.c
 build/kobo/chess-bin: $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(CHESS_WARN) $(INC) -I$(CHESS)/src -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(CHESS_SRC) $(KOBO_OBJS) -lm
@@ -231,36 +230,32 @@ build/kobo/launcher-bin: $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(LAUNCHER)/src/launcher.c $(KOBO_OBJS) -lm
 build/kobo/sync-bin: $(KOBO_UI_SRC) $(SYNC)/src/sync.c $(KOBO_OBJS)
 	$(ZIG) cc $(KOBO_CFLAGS) $(WARN) $(INC) -I$(FBINK_DIR) -o $@ $(KOBO_UI_SRC) $(SYNC)/src/sync.c $(KOBO_OBJS) -lm
-kobo-apps: build/kobo/chess-bin build/kobo/launcher-bin build/kobo/sync-bin build/kobo/inkapp-sync build/kobo/inkapp-traced
-package-apps: kobo-apps
-	rm -rf build/kobo/inkapp
-	mkdir -p build/kobo/inkapp/fonts build/kobo/inkapp/chess build/kobo/inkapp/sync
-	cp build/kobo/launcher-bin build/kobo/inkapp-traced $(wildcard $(LAUNCHER)/packaging/*) build/kobo/inkapp/
-	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/inkapp/fonts/
-	cp build/kobo/chess-bin $(CHESS)/packaging/chess.sh build/kobo/inkapp/chess/
-	cp build/kobo/sync-bin build/kobo/inkapp-sync $(SYNC)/packaging/sync.sh $(SYNC)/packaging/trial.sh build/kobo/inkapp/sync/
-	echo "$(VERSION)" > build/kobo/inkapp/version.txt
-	cp LICENSE build/kobo/inkapp/
-	@echo "Package ready in build/kobo/inkapp (see docs/installing.md)"
-
 # rebuild the binary when ML changes
 build/kobo/.ml-$(ML):
 	@mkdir -p build/kobo && rm -f build/kobo/.ml-* && touch $@
 
-package: $(KOBO_BIN) check
-	rm -rf build/kobo/mathlab
-	mkdir -p build/kobo/mathlab/fonts
-	cp $(KOBO_BIN) build/kobo/mathlab/mathlab-bin
-	cp $(MATH)/packaging/mathlab.sh build/kobo/mathlab/
-	cp $(FONTS)/*.ttf $(FONTS)/LICENSES.md build/kobo/mathlab/fonts/
-	cp -r $(CONTENT) build/kobo/mathlab/content
-	mkdir -p build/kobo/mathlab/models
-	cp $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md build/kobo/mathlab/models/
-ifeq ($(ML),executorch)
-	cp $(PTE_DIR)/*.pte $(wildcard $(PTE_DIR)/LICENSES-*.txt) build/kobo/mathlab/models/
-endif
-	cp LICENSE build/kobo/mathlab/
-	@echo "Package ready in build/kobo/mathlab (see docs/installing.md)"
+# Packages (core/src/util/apps.h): inkapp itself, the handwriting models, and the
+# apps, each with its own version. All of them, laid out like the Kobo drive:
+#   make package                        build/kobo/.adds
+# One, as a release publishes it (docs/sync.md):
+#   make dist APP=chess VERSION=v0.4.0  dist/chess-v0.4.0.zip and dist/notes.md
+PACKAGES := inkapp handwriting mathlab chess
+package: $(PACKAGES:%=package-%)
+	rm -rf build/kobo/.adds && mkdir -p build/kobo/.adds
+	for p in $(PACKAGES); do cp -R build/kobo/packages/$$p/.adds/. build/kobo/.adds/; done
+	@echo "Ready in build/kobo/.adds (see docs/installing.md)"
+package-inkapp: $(addprefix build/kobo/,launcher-bin sync-bin inkapp-sync inkapp-traced)
+	tools/pack.sh inkapp $(VERSION) $(LAUNCHER)/app.txt $(LAUNCHER)/packaging/* build/kobo/launcher-bin build/kobo/inkapp-traced \
+		fonts/: $(FONTS)/*.ttf $(FONTS)/LICENSES.md sync/: $(SYNC)/packaging/* build/kobo/sync-bin build/kobo/inkapp-sync
+package-handwriting:
+	tools/pack.sh handwriting $(VERSION) $(MODELS)/app.txt $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/LICENSES.md \
+		$(if $(filter executorch,$(ML)),$(PTE_DIR)/*.pte $(PTE_DIR)/LICENSES-*.txt)
+package-mathlab: $(KOBO_BIN) check
+	tools/pack.sh mathlab $(VERSION) $(MATH)/app.txt $(MATH)/packaging/* $(KOBO_BIN) content/: $(CONTENT)/*
+package-chess: build/kobo/chess-bin
+	tools/pack.sh chess $(VERSION) $(CHESS)/app.txt $(CHESS)/packaging/* build/kobo/chess-bin
+dist: package-$(APP)
+	tools/dist.sh $(APP) $(VERSION)
 
 clean:
-	rm -rf build
+	rm -rf build dist

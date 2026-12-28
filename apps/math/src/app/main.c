@@ -8,9 +8,11 @@
  * --preview DIR [--only COURSE[/LESSON]] (simulator build) renders every card.
  * --today DAYS pins the date (days since 1970-01-01), for tests.
  *
- * --root is the install folder holding fonts/ and content/ (default: the
- * folder of the executable). --data is where progress and scratch work are
- * saved (default: ROOT/data).
+ * --root is the install folder, with content/ (default: the folder of the
+ * executable). --fonts and --models are the folders of the fonts and of the
+ * handwriting models (default: ROOT/fonts, ROOT/models); the app works without
+ * the models. --data is where progress and scratch work are saved (default:
+ * ROOT/data).
  */
 #include "app.h"
 #include "recog/recog.h"
@@ -63,14 +65,16 @@ static void import_workbook(App *a)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *data = NULL;
+	const char *root = NULL, *data = NULL, *fonts = NULL, *models = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--check") && i + 1 < argc) return check_content(argv[i + 1]);
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
+		else if (!strcmp(argv[i], "--fonts") && i + 1 < argc) fonts = argv[++i];
+		else if (!strcmp(argv[i], "--models") && i + 1 < argc) models = argv[++i];
 		else if (!strcmp(argv[i], "--today") && i + 1 < argc) today_set(atoi(argv[++i]));
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: mathlab [--root DIR] [--data DIR] [--today DAYS] | --check CONTENT_DIR");
+			puts("usage: mathlab [--root DIR] [--fonts DIR] [--models DIR] [--data DIR] [--today DAYS] | --check CONTENT_DIR");
 			return 0;
 		}
 	}
@@ -83,16 +87,16 @@ int main(int argc, char **argv)
 	log_open_file(log);
 	free(log);
 
-	char *fonts = path_join(root_dir, "fonts");
-	if (!fonts_init(fonts)) {
-		LOG_ERR("fonts missing in %s", fonts);
+	char *font_dir = fonts ? xstrdup(fonts) : path_join(root_dir, "fonts");
+	if (!fonts_init(font_dir)) {
+		LOG_ERR("fonts missing in %s", font_dir);
 		return 1;
 	}
-	free(fonts);
+	free(font_dir);
 
-	char *models = path_join(root_dir, "models");
-	recog_load_models(models);
-	free(models);
+	char *model_dir = models ? xstrdup(models) : path_join(root_dir, "models");
+	recog_load_models(model_dir);
+	free(model_dir);
 
 	char         *content = path_join(root_dir, "content");
 	ContentErrors errs    = { 0 };

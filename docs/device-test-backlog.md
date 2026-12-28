@@ -52,6 +52,8 @@ its cards after each one; the rest waits in the list below, for normal use.
 | 31 | Greys in the network's answer | In **Train a real network**, first card, and **What a neuron draws**, first card. | Black points, white points and the small frames stay readable on the grey side. |
 | 32 | The readers of pictures: speed and quality | In a notebook, write five or six ordinary sentences, one per line, in French then in English. Circle each with the lasso, tap **Text**. | "Reading…" shows at once. The log has two lines per line of text, `recognition: reader 0` and `reader 1`, with the time: about 2 s in all is expected. Note what was written and what was read. |
 | 33 | Sync, step by step | Open Sync from the Kobo menu. Look at a version, download it, leave for a book or Math Lab, come back, pause, continue, then install. Plug a USB cable in during another download. | Nothing starts without a tap. The percentage goes on after leaving, and starts again from where it stopped after a pause, a cable or a sleep. After installing, Sync opens again on the new version. |
+| 34 | From version 0.3 to packages | In Sync, update inkapp to v0.4.0. Look at the list, open Math Lab and Chess. Back in Sync, update Math Lab, install Handwriting, open Math Lab and convert a line. | Everything opens before and after each step. Notes, progress and the game under way are still there. The conversion works as before. |
+| 35 | Remove and get back an app | In Sync, remove Chess (two taps), look at the list, then install it again. | Chess leaves the list and comes back with its game. |
 
 ## Watch for
 
