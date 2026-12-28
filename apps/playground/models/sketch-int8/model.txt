@@ -1,0 +1,6 @@
+name=Drawings, small
+name-fr=Dessins, petit
+about=The same network, its numbers rounded to one byte each. Draw the same thing for both: is anything lost?
+about-fr=Le même réseau, chaque nombre arrondi à un octet. Dessine la même chose pour les deux : perd-on quelque chose ?
+margin=2
+pen=1.8

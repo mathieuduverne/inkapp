@@ -840,6 +840,30 @@ static void test_line_picture(void)
 	free(p);
 }
 
+/* The square a network that names a picture looks at. */
+static void test_square(void)
+{
+	RPoint  bar[] = { { 100, 200 }, { 100, 300 } }, foot[] = { { 100, 300 }, { 150, 300 } }, dot = { 5, 5 };
+	RStroke ell[] = { { bar, 2 }, { foot, 2 } }, one = { &dot, 1 };
+	RSquare how   = { .size = 28, .margin = 4, .pen = 2 };
+	CHECK(recog_square(ell, 0, &how) == NULL);
+	/* an L, 100 high: 4 pixels of paper around it, 50 wide in the middle */
+	float *p = recog_square(ell, 2, &how);
+	CHECK(p && p[3 * 28 + 9] < 0.01f && p[4 * 28 + 9] > 0.4f && p[23 * 28 + 9] > 0.4f && p[24 * 28 + 9] < 0.01f);
+	CHECK(p[14 * 28 + 6] == 0 && p[14 * 28 + 9] > 0.4f && p[14 * 28 + 18] == 0 && p[22 * 28 + 18] > 0.4f && p[22 * 28 + 21] == 0);
+	free(p);
+	/* the middle of its ink in the middle: it moves to the right and up */
+	how.by_mass = true;
+	p           = recog_square(ell, 2, &how);
+	float sum = 0, mx = 0, my = 0;
+	for (int i = 0; i < 28 * 28; i++) sum += p[i], mx += p[i] * ((float) (i % 28) + 0.5f), my += p[i] * ((float) (i / 28) + 0.5f);
+	CHECK(fabsf(mx / sum - 14) < 0.1f && fabsf(my / sum - 14) < 0.1f);
+	free(p);
+	p = recog_square(&one, 1, &how); /* a point has no size: a dot in the middle */
+	CHECK(p && p[14 * 28 + 14] > 0.5f && p[0] == 0);
+	free(p);
+}
+
 /* Two readers over the letters a-e: scores of T steps from the characters
  * each one hesitates between ('-' is the blank). */
 static void fake_reader(float *lp, const char *sure, const char *maybe, float p)
@@ -1383,6 +1407,7 @@ int main(void)
 	test_recognition();
 	test_translations();
 	test_line_picture();
+	test_square();
 	test_ctc_agree();
 	test_text_lines();
 	test_line_models();

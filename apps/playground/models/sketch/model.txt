@@ -1,0 +1,6 @@
+name=Drawings
+name-fr=Dessins
+about=Draw a cat, a bicycle, an umbrella… one of the 137 things it knows. It learnt from half a million drawings.
+about-fr=Dessine un chat, un vélo, un parapluie… une des 137 choses qu'il connaît. Il a appris sur un demi-million de dessins.
+margin=2
+pen=1.8

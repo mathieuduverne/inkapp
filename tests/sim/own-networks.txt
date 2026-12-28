@@ -1,0 +1,14 @@
+# four networks of one's own, on a 1 (tests/check_package.sh)
+pen 560 860 640 790 640 960 640 1120
+tap 610 180
+wait 900
+shot own-1
+tap 800 180
+wait 900
+shot own-2
+tap 990 180
+wait 900
+shot own-3
+tap 115 278
+wait 900
+shot own-4

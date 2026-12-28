@@ -356,6 +356,15 @@ static void lstm_dir(const Mat *wih, const Mat *whh, const float *x, int n, int 
 	free(g), free(r), free(h), free(c);
 }
 
+bool seq_with_et(const SeqModel *m, int n)
+{
+#ifdef INKAPP_EXECUTORCH
+	return m->et && n <= seq_et_max_points(m->et);
+#else
+	return (void) m, (void) n, false;
+#endif
+}
+
 static int g_et_fallbacks;
 int        seq_et_fallbacks(void) { return g_et_fallbacks; }
 

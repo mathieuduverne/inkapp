@@ -35,6 +35,7 @@ bool        seq_is_text(const SeqModel *m);
 float *seq_run(const SeqModel *m, const float *feat, int n, int *tout);
 /* How many runs fell back from ExecuTorch to the C network (0 without it). */
 int seq_et_fallbacks(void);
+bool seq_with_et(const SeqModel *m, int n); /* an ink of n points goes to ExecuTorch */
 
 /* Best path decoding, tokens joined into a LaTeX string (malloc'ed). */
 char *seq_decode_latex(const SeqModel *m, const float *lp, int t);

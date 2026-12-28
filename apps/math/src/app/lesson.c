@@ -100,14 +100,10 @@ static void item_enter(App *a)
 	free(r->ink_path);
 	r->ink_path = xasprintf("%s/%s.ink", dir, it->id);
 	free(dir);
-	ink_free(r->ink);
-	r->ink = NULL;
+	ink_free(a->paper.ink);
 	if (r->review) unlink(r->ink_path);
-	else r->ink = ink_load(r->ink_path);
-	if (!r->ink) r->ink = ink_new();
-	r->layer_valid = false;
-	r->ink_dirty   = rect_make(0, 0, 0, 0);
-	nb_item_reset(a);
+	InkDoc *ink = r->review ? NULL : ink_load(r->ink_path);
+	paper_open(&a->paper, ink ? ink : ink_new());
 }
 
 static void item_leave(App *a)
@@ -122,10 +118,11 @@ static void item_leave(App *a)
 		                    .feedback = r->feedback ? xstrdup(r->feedback) : NULL, .lab = r->lab, .lab_again = r->lab_again };
 		memcpy(st->input, r->input, sizeof st->input);
 	}
-	if (r->ink && r->ink->dirty && r->ink_path) {
-		if (ink_is_empty(r->ink)) unlink(r->ink_path);
-		else ink_save(r->ink, r->ink_path);
-		r->ink->dirty = false;
+	InkDoc *ink = a->paper.ink;
+	if (ink && ink->dirty && r->ink_path) {
+		if (ink_is_empty(ink)) unlink(r->ink_path);
+		else ink_save(ink, r->ink_path);
+		ink->dirty = false;
 	}
 }
 
@@ -229,9 +226,8 @@ void lesson_leave(App *a)
 	if (!r->seq) return;
 	item_leave(a);
 	run_file_save(a);
-	ink_free(r->ink);
-	r->ink = NULL;
-	nb_free(a);
+	ink_free(a->paper.ink);
+	paper_open(&a->paper, NULL);
 	free(r->ink_path);
 	r->ink_path = NULL;
 	if (r->states)
@@ -248,7 +244,6 @@ void lesson_leave(App *a)
 static void run_begin(App *a)
 {
 	Run *r = &a->run;
-	if (!r->layer) r->layer = canvas_new(a->canvas->w, a->canvas->h);
 	r->pos               = 0;
 	r->first_try_correct = 0;
 	r->exercises         = 0;
@@ -257,7 +252,7 @@ static void run_begin(App *a)
 	run_file_load(a); /* back where the learner left this lesson */
 	item_enter(a);
 	app_go(a, SCR_LESSON);
-	a->want_full = true; /* a clean screen at the start of every lesson */
+	a->panel.want_full = true; /* a clean screen at the start of every lesson */
 	a->nav_count = 0;
 }
 
@@ -363,7 +358,7 @@ static void finish_run(App *a)
 	if (done_path) unlink(done_path); /* finished: next time starts from the top */
 	free(done_path);
 	app_go(a, SCR_SUMMARY);
-	a->want_full = true;
+	a->panel.want_full = true;
 }
 
 static void prev_item(App *a)
@@ -568,7 +563,7 @@ void lesson_tap(App *a, int id)
 {
 	Run  *r  = &a->run;
 	Item *it = cur_item(a);
-	if (nb_tap(a, id) || labcard_tap(a, id)) return;
+	if (paper_tap(&a->paper, id) || labcard_tap(a, id)) return;
 	switch (id) {
 	case ID_BACK: {
 		Course *c  = r->course;
@@ -602,19 +597,6 @@ void lesson_tap(App *a, int id)
 	case ID_NOT_YET:
 		lesson_feedback(a, NULL);
 		lesson_outcome(a, id == ID_GOT_IT && r->hints == 0);
-		return;
-	case ID_PAGE_PREV:
-		if (r->ink->cur > 0) r->ink->cur--;
-		r->layer_valid = false;
-		return;
-	case ID_PAGE_NEXT:
-		if (r->ink->cur + 1 < r->ink->npages) r->ink->cur++;
-		r->layer_valid = false;
-		return;
-	case ID_PAGE_ADD:
-		ink_add_page(r->ink);
-		r->ink->dirty  = true;
-		r->layer_valid = false;
 		return;
 	case ID_SEE_COURSE: open_full_course(a); return;
 	case ID_TRANSLATE:
@@ -964,18 +946,8 @@ static void draw_toolbar(App *a, Rect bar)
 	canvas_hline(c, bar.x, bar.x + bar.w, bar.y, dp(ui, 2), GRAY_LIGHT);
 	int s = dp(ui, 96);
 	int x = dp(ui, 8), y = bar.y + (bar.h - s) / 2;
-	x = nb_draw_tools(a, x, y, s) + dp(ui, 8);
-	/* pages */
-	ui_icon_button(ui, ID_PAGE_PREV, rect_make(x, y, s * 8 / 10, s), ICON_PREV, false, r->ink->cur > 0);
-	x += s * 8 / 10;
-	char buf[16];
-	snprintf(buf, sizeof buf, S.page, r->ink->cur + 1, r->ink->npages);
-	draw_text_centered(c, FONT_SANS, dp(ui, FS_SMALL), rect_make(x, y, s * 9 / 10, s), buf, GRAY_DARK);
-	x += s * 9 / 10;
-	bool last = r->ink->cur + 1 >= r->ink->npages;
-	ui_icon_button(ui, last ? ID_PAGE_ADD : ID_PAGE_NEXT, rect_make(x, y, s * 8 / 10, s), last ? ICON_PLUS : ICON_NEXT, false,
-	               !last || r->ink->npages < INK_MAX_PAGES);
-	x += s * 8 / 10;
+	x = paper_draw_tools(&a->paper, x, y, s) + dp(ui, 8);
+	x = paper_draw_pages(&a->paper, x, y, s);
 	/* hint */
 	Item *it = cur_item(a);
 	bool  can_hint = item_is_exercise(it) && !r->done && r->hints < it->nhints;
@@ -1047,8 +1019,8 @@ void lesson_render(App *a)
 	Item   *it = cur_item(a);
 	int     top_h = dp(ui, 120), bar_h = dp(ui, 140);
 
-	r->writable = rect_make(0, top_h, W, H - top_h - bar_h);
-	if (!r->layer_valid) nb_layer_rebuild(a);
+	Paper  *paper = &a->paper;
+	paper->area   = rect_make(0, top_h, W, H - top_h - bar_h);
 
 	/* top bar with progress */
 	const char *title = r->review ? S.review : lesson_in(r->seq[0].lesson, a->lang)->title;
@@ -1072,7 +1044,7 @@ void lesson_render(App *a)
 
 	/* panel: measure, then draw on white */
 	int  panel_bottom;
-	Rect panel_area = rect_make(0, top_h, W, r->writable.h);
+	Rect panel_area = rect_make(0, top_h, W, paper->area.h);
 	if (r->collapsed && foldable) {
 		panel_bottom = top_h + dp(ui, 100);
 	} else {
@@ -1086,8 +1058,8 @@ void lesson_render(App *a)
 	}
 	/* scratch paper below the panel */
 	int scratch_bottom = H - bar_h - (r->keypad ? dp(ui, 620) : 0);
-	r->scratch         = rect_make(0, panel_bottom, W, MB_MAX(0, scratch_bottom - panel_bottom));
-	canvas_copy_rect(c, r->layer, r->scratch);
+	int edge           = panel_bottom + dp(ui, 3); /* the line drawn below: no writing over it */
+	paper_draw(paper, rect_make(0, edge, W, MB_MAX(0, scratch_bottom - edge)));
 
 	/* panel itself */
 	canvas_set_clip(c, rect_make(0, top_h, W, panel_bottom - top_h));
@@ -1106,9 +1078,7 @@ void lesson_render(App *a)
 
 	if (r->keypad) draw_keypad(a, rect_make(0, scratch_bottom, W, dp(ui, 620)));
 	draw_toolbar(a, rect_make(0, H - bar_h, W, bar_h));
-	r->scratch.y += dp(ui, 3); /* do not write over the edge line */
-	r->scratch.h -= dp(ui, 3);
-	nb_draw_overlay(a); /* tool menus and the lasso selection */
+	paper_draw_overlay(paper); /* tool menus and the lasso selection */
 }
 
 /* ---- preview (development tool) -------------------------------------------------------------------

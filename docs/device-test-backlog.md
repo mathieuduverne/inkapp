@@ -54,6 +54,7 @@ its cards after each one; the rest waits in the list below, for normal use.
 | 33 | Sync, step by step | Open Sync from the Kobo menu. Look at a version, download it, leave for a book or Math Lab, come back, pause, continue, then install. Plug a USB cable in during another download. | Nothing starts without a tap. The percentage goes on after leaving, and starts again from where it stopped after a pause, a cable or a sleep. After installing, Sync opens again on the new version. |
 | 34 | From version 0.3 to packages | In Sync, update inkapp to v0.4.0. Look at the list, open Math Lab and Chess. Back in Sync, update Math Lab, install Handwriting, open Math Lab and convert a line. | Everything opens before and after each step. Notes, progress and the game under way are still there. The conversion works as before. |
 | 35 | Remove and get back an app | In Sync, remove Chess (two taps), look at the list, then install it again. | Chess leaves the list and comes back with its game. |
+| 36 | The Playground | In Sync, install Playground. Write a digit with **Digits, simplest**, then tap **Digits, CNN**; on a new page draw a cat, a bicycle, then something of yours with **Drawings** and **Drawings, small**; write a formula with **Formula**. | The answer comes about a second after the pen rests, and writing never waits for it. Note the times shown under the scores: they go in [playground.md](playground.md). |
 
 ## Watch for
 

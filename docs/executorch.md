@@ -59,7 +59,7 @@ The converter stops unless three things all reproduce the golden output that `se
 - `zig-cc-wrapper.sh`: `zig cc` rejects XNNPACK's `-march=armv7-a` style flags, so the wrapper translates them into `-mcpu=` names.
 - `core/src/ml/cpuinfo_musl.c`: cpuinfo, which XNNPACK uses to detect the CPU, reads the CPU features with `getauxval` only when built against glibc. Built against musl, it found no NEON, and XNNPACK refused to start (status 0x5). This file supplies the function with musl's `getauxval`. It was the last obstacle on the device.
 
-**In the app.** `core/src/ml/seq_et.{h,cpp}` is the only C++ in the project: a C bridge (`seq_et_load`, `seq_et_run`, `seq_et_error`) that picks the bucket, pads, runs and returns log-probabilities. `seq.c` loads `<model>.pte` when one sits beside the `.seq` file. Decoding (best path, beam search with the word list) is the same C code for both backends.
+**In the app.** `core/src/ml/` is the only C++ in the project. `seq_et.{h,cpp}`, the bridge of the recogniser, has a C interface (`seq_et_load`, `seq_et_run`, `seq_et_error`): it picks the bucket, pads, runs and returns log-probabilities. `seq.c` loads `<model>.pte` when one sits beside the `.seq` file. Decoding (best path, beam search with the word list) is the same C code for both backends.
 
 The C network takes over when:
 
@@ -92,8 +92,8 @@ Firmware 4.46, Nickel running, with the weights of `math.seq` and `text.seq`. Ea
 
 ## Limits, bluntly
 
-- **Two bridges, not every model.** `seq_et.cpp` runs the line models on strokes, `line_et.cpp` the readers of pictures. Another kind of model needs its own bridge of about 150 lines, or a generic one: load any `.pte`, name a method, pass float tensors in and out. The core does not have that generic API yet. It is the next step if apps are going to bring their own models.
-- **One runtime build per set of operators.** `build-runtime.sh` compiles in the operators of the `.pte` files it is given, and no others. A new model may need the runtime built again.
+- **Three bridges, not every model.** `seq_et.cpp` runs the line models on strokes, `line_et.cpp` the readers of pictures, and `net_et.cpp` any network that takes one picture and scores a list of names. That last one is what the [Playground](playground.md) uses: such a network needs no code. Another kind of model needs its own bridge, of 80 to 150 lines.
+- **Operators.** Math Lab contains the operators of the `.pte` files given to `build-runtime.sh`, and no others: a new reader may need the runtime built again. The Playground is linked with all of ExecuTorch's portable operators, for 2.7 MB more.
 - **fp32 only.** The `.pte` files are about 7 times larger than the int8 `.seq` files. XNNPACK's int8 quantisation would shrink them. It has not been tried on the real weights, so its effect on accuracy and speed is unknown.
 - **Shapes.** `convert_seq.py` exports one method per length, and pads. `convert_line.py` exports a width that varies (`torch.export.Dim`), which XNNPACK accepts, and runs the LSTM 16 steps at a time with its state handed on: no padding, same result as the original.
 - **Cost.** ExecuTorch adds a C++ dependency and a 15-minute runtime build. CI keeps the result until a model or `tools/executorch/` changes.

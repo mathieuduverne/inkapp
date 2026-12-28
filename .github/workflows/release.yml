@@ -1,7 +1,7 @@
-# Actions > release > Run workflow: tests, builds from main, and publishes every
-# version that has its notes in releases/ and is not published yet: v0.4.0.md
-# is inkapp itself, chess-v0.4.0.md is Chess (docs/sync.md). Every Kobo with
-# Sync is then offered them.
+# Actions > release > Run workflow: tests, builds from main, and publishes the
+# newest version of each package that has its notes in releases/, when it is not
+# out yet: v0.4.0.md is inkapp itself, chess-v0.4.0.md is Chess (docs/sync.md).
+# Every Kobo with Sync is then offered them.
 name: release
 on: workflow_dispatch
 permissions:
@@ -20,7 +20,7 @@ jobs:
         run: |
           [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::releases are made from main"; exit 1; }
           tools/unpublished.sh | tee /tmp/versions
-          [ -s /tmp/versions ] || { echo "::error::every version of releases/ is published already"; exit 1; }
+          [ -s /tmp/versions ] || { echo "::error::the newest version of every package is published already"; exit 1; }
       - name: FBInk sources
         run: |
           git submodule update --init third_party/FBInk

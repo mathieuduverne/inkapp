@@ -10,24 +10,6 @@
 /* Every N screen changes, do one flashing refresh to clear ghosting. */
 #define FULL_REFRESH_EVERY 8
 
-void app_present_rect(App *a, Rect r, RefreshMode mode)
-{
-	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
-	/* `shown` stays true: the grays a fast refresh leaves out are changes for the next normal one */
-	if (mode == REFRESH_FAST) r = canvas_show_fast(a->shown, a->canvas, r);
-	else canvas_copy_rect(a->shown, a->canvas, r);
-	if (!rect_empty(r)) io_present(a->shown, r, mode);
-}
-
-void app_present_ink(App *a, Rect r)
-{
-	r = rect_intersect(r, rect_make(0, 0, a->canvas->w, a->canvas->h));
-	if (rect_empty(r)) return;
-	io_present(a->canvas, r, REFRESH_FAST);
-	canvas_copy_rect(a->shown, a->canvas, r);
-	a->ink_debt = rect_union(a->ink_debt, r);
-}
-
 static void render(App *a)
 {
 	ui_begin(&a->ui);
@@ -42,55 +24,10 @@ static void render(App *a)
 	canvas_reset_clip(a->canvas);
 }
 
-/* Find the bounding columns of changes in rows [y0, y1). */
-static Rect changed_cols(App *a, int y0, int y1)
-{
-	int w = a->canvas->w, x0 = w, x1 = -1;
-	for (int y = y0; y < y1; y++) {
-		const uint8_t *p = a->canvas->px + (size_t) y * w, *q = a->shown->px + (size_t) y * w;
-		const uint8_t *pt = a->canvas->tint + (size_t) y * w, *qt = a->shown->tint + (size_t) y * w;
-		if (!memcmp(p, q, (size_t) w) && !memcmp(pt, qt, (size_t) w)) continue;
-		int l = 0, r = w - 1;
-		while (l < x0 && p[l] == q[l] && pt[l] == qt[l]) l++;
-		while (r > x1 && p[r] == q[r] && pt[r] == qt[r]) r--;
-		x0 = MB_MIN(x0, l);
-		x1 = MB_MAX(x1, r);
-	}
-	return x1 < 0 ? rect_make(0, 0, 0, 0) : rect_make(x0, y0, x1 - x0 + 1, y1 - y0);
-}
-
-/*
- * Redraw the current screen and send only what changed. Changed rows are
- * grouped in bands so that, e.g., a new button at the bottom and a new
- * line at the top do not cause a refresh of everything in between.
- */
 void app_refresh(App *a, RefreshMode mode)
 {
 	render(a);
-	if (a->want_full) {
-		mode         = REFRESH_FULL;
-		a->want_full = false;
-	}
-	if (mode == REFRESH_FULL) {
-		app_present_rect(a, rect_make(0, 0, a->canvas->w, a->canvas->h), REFRESH_FULL);
-		a->ink_debt = rect_make(0, 0, 0, 0);
-		return;
-	}
-	int w = a->canvas->w, h = a->canvas->h;
-	int gap_limit = dp(&a->ui, 60);
-	int band_start = -1, last_changed = -1;
-	for (int y = 0; y <= h; y++) {
-		bool changed = y < h && (memcmp(a->canvas->px + (size_t) y * w, a->shown->px + (size_t) y * w, (size_t) w) != 0 ||
-		                         memcmp(a->canvas->tint + (size_t) y * w, a->shown->tint + (size_t) y * w, (size_t) w) != 0);
-		if (changed) {
-			if (band_start < 0) band_start = y;
-			last_changed = y;
-		} else if (band_start >= 0 && (y == h || y - last_changed > gap_limit)) {
-			Rect r = changed_cols(a, band_start, last_changed + 1);
-			app_present_rect(a, r, mode);
-			band_start = -1;
-		}
-	}
+	screen_update(&a->panel, mode);
 }
 
 void app_navigated(App *a)
@@ -98,7 +35,7 @@ void app_navigated(App *a)
 	a->ui.pressed = 0;
 	if (++a->nav_count >= FULL_REFRESH_EVERY) {
 		a->nav_count = 0;
-		a->want_full = true;
+		a->panel.want_full = true;
 	}
 }
 
@@ -111,8 +48,8 @@ void app_go(App *a, ScreenId s)
 
 static void app_save(App *a)
 {
-	if (a->screen == SCR_LESSON && a->run.ink && a->run.ink->dirty && a->run.ink_path) {
-		if (ink_save(a->run.ink, a->run.ink_path)) a->run.ink->dirty = false;
+	if (a->screen == SCR_LESSON && a->paper.ink && a->paper.ink->dirty && a->run.ink_path) {
+		if (ink_save(a->paper.ink, a->run.ink_path)) a->paper.ink->dirty = false;
 	}
 	progress_save(a->prog);
 }
@@ -148,6 +85,7 @@ void app_set_lang(App *a, Lang lang)
 	a->lang = lang;
 	strings_set_lang(lang);
 	recog_set_language(LANG_CODES[lang]);
+	paper_set_language(&a->paper, LANG_CODES[lang]);
 	app_settings_save(a);
 	LOG_INFO("language: %s", LANG_CODES[lang]);
 }
@@ -194,32 +132,19 @@ static void key(App *a, EventType k)
 void app_run(App *a)
 {
 	int pressed_id = 0;
-	a->want_full   = true;
+	a->panel.want_full   = true;
 	app_refresh(a, REFRESH_FULL);
 	while (!a->quit) {
 		Event ev;
-		int   timeout = -1;
-		if (a->screen == SCR_LESSON && !rect_empty(a->run.ink_dirty)) timeout = 30;
-		else if (a->screen == SCR_LESSON && a->run.drawing && !a->run.shaped) timeout = 100; /* shape hold */
-		Run *rn       = &a->run;
-		bool pen_busy = a->screen == SCR_LESSON && (rn->drawing || rn->erasing || rn->lassoing || rn->drag || rn->lab_held);
-		if (timeout < 0 && a->screen == SCR_LESSON && rn->lab_pending) timeout = 60;
-		if (timeout < 0 && !rect_empty(a->ink_debt) && !pen_busy) timeout = 600;
+		int   timeout = paper_timeout(&a->paper);
+		if (a->screen == SCR_LESSON && a->run.lab_pending && (timeout < 0 || timeout > 60)) timeout = 60;
 		if (!io_wait_event(&ev, timeout)) {
-			/* idle: flush pending ink */
 			if (a->screen == SCR_LESSON) labcard_event(a, NULL);
-			if (a->screen == SCR_LESSON) lesson_ink_event(a, NULL);
-			/* the pen rests: give the fresh ink its soft edges and the dots
-			 * around it back (the fast waveform drew them black or white) */
-			if (!pen_busy && !rect_empty(a->ink_debt) && rect_empty(rn->ink_dirty)) {
-				Rect d      = a->ink_debt;
-				a->ink_debt = rect_make(0, 0, 0, 0);
-				app_present_rect(a, d, REFRESH_UI);
-			}
+			if (!a->run.lab_held) paper_idle(&a->paper);
 			continue;
 		}
-		if (ev.type == EV_PEN_DOWN || ev.type == EV_PEN_MOVE) a->stylus_seen = true;
-		if (a->screen == SCR_LESSON && (labcard_event(a, &ev) || lesson_ink_event(a, &ev))) continue;
+		if (a->screen == SCR_LESSON && labcard_event(a, &ev)) continue;
+		if (paper_event(&a->paper, &ev)) continue;
 
 		switch (ev.type) {
 		case EV_PEN_DOWN:
@@ -252,7 +177,7 @@ void app_run(App *a)
 			app_save(a);
 			break;
 		case EV_RESUME:
-			a->want_full = true;
+			a->panel.want_full = true;
 			app_refresh(a, REFRESH_FULL);
 			break;
 		case EV_QUIT: a->quit = true; break;

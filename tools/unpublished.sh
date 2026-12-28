@@ -1,13 +1,18 @@
 #!/bin/sh
-# The versions that have their notes in releases/ and are not published yet, one
-# "ID VERSION" per line, inkapp itself first. .github/workflows/release.yml
-# publishes them.
+# The newest version of each package that has its notes in releases/, when it is
+# not published yet: one "ID VERSION" per line, inkapp itself first.
+# .github/workflows/release.yml publishes them. All are built from the same
+# code, so an older version that was never published stays so.
+#
+#   tools/unpublished.sh [FOLDER]    another folder than releases/ (tests)
 set -e
 cd "$(dirname "$0")/.."
+NOTES=${1:-releases}
 TAGS=$(git ls-remote --tags origin | sed 's|.*refs/tags/||')
-for F in releases/v*.md releases/[!v]*-v*.md; do
-	[ -f "$F" ] || continue
-	TAG=$(basename "$F" .md)
-	echo "$TAGS" | grep -qxF "$TAG" && continue
-	case $TAG in v*) echo "inkapp $TAG" ;; *) echo "${TAG%-v*} v${TAG##*-v}" ;; esac
+newest() { ls "$NOTES" | grep -E "^$1v[0-9]+\.[0-9]+\.[0-9]+\.md$" | sort -V | tail -n 1; }
+for ID in inkapp $(ls "$NOTES" | sed -n 's/-v[0-9][0-9.]*\.md$//p' | sort -u); do
+	[ "$ID" = inkapp ] && F=$(newest '') || F=$(newest "$ID-")
+	TAG=${F%.md}
+	[ -n "$TAG" ] || continue
+	echo "$TAGS" | grep -qxF "$TAG" || echo "$ID v${TAG##*v}"
 done

@@ -1,0 +1,39 @@
+# The Playground without ExecuTorch: the paper, and what the C networks read.
+shot 01-start
+# x + 1
+pen 300 900 330 930 360 980 400 1050
+pen 400 900 360 960 320 1020 300 1050
+pen 520 970 600 970
+pen 560 930 560 1010
+pen 720 940 760 890 760 960 760 1050
+wait 900
+# Formula reads by itself, when the pen rests
+tap 290 180
+shot 02-formula
+pen 880 970 960 970
+pen 920 930 920 1010
+pen 1080 940 1120 890 1120 960 1120 1050
+wait 900
+shot 03-longer
+# a second page, with a word: Text waits for its button
+tap 696 1610
+tap 455 180
+pen 300 900 300 1000
+pen 360 900 360 1000
+pen 300 950 360 950
+pen 440 900 380 900 380 1000 440 1000
+pen 380 950 425 950
+pen 460 900 460 1000 515 1000
+pen 540 900 540 1000 595 1000
+pen 650 900 628 915 620 950 628 985 650 1000 672 985 680 950 672 915 650 900
+wait 900
+shot 04-text
+tap 900 1610
+shot 05-read
+# a network needs ExecuTorch
+tap 640 180
+shot 06-network
+# back to the first page
+tap 532 1610
+tap 290 180
+shot 07-first-page

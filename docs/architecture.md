@@ -7,8 +7,9 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | util | `core/src/util` | Memory, strings, files (atomic writes), time, logging, UTF-8. |
 | gfx | `core/src/gfx` | `Canvas` (8-bit gray surface), anti-aliased drawing, TrueType fonts with a glyph cache, the TeX-like formula engine (`math.c`), rich text layout (`richtext.c`). |
 | ink | `core/src/ink` | The five Kobo notebook pens, colours, stroke and precise erasers, lasso (select, move, scale, delete), undo/redo, pages, binary ink files, shape recognition (`shape.c`), converted formulas. |
+| paper | `core/src/paper` | The scratch paper as a part of a screen: its tools and their menus, pages, lasso and conversions, the pen and finger gestures, saved settings. An app gives it a rectangle, the ink file and the events. |
 | recog | `core/src/recog` | Handwriting recognition: line models (`seq.c`, `lines.c`; weights and word lists in `core/models/`) for formulas and French/English text, and the older symbol engine (features, small network, stroke grouping, layout to LaTeX) as fallback. See [recognition.md](recognition.md). |
-| ml | `core/src/ml` | Optional: the same line network through ExecuTorch (`seq_et.cpp`, the only C++), built with `ML=executorch`. See [executorch.md](executorch.md). |
+| ml | `core/src/ml` | Optional, built with `ML=executorch`, the only C++: the same line networks through ExecuTorch (`seq_et`), the readers of pictures of text (`line_et`), and any network that names a picture (`net_et`). See [executorch.md](executorch.md). |
 | content | `apps/math/src/content` | Parser and validator for `course.txt` and `.lesson` files. |
 | lab | `apps/math/src/lab` | Interactive exercises: the kit (`lab.c`), plots (`plot.c`) the small network that some labs train on the spot (`net.c`) and one file of labs per part of the programme. Knows nothing of lessons or progress. |
 | learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak; the level reached in each lab (`mastery.c`). |
@@ -17,39 +18,41 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
 | expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
 
-`platform/screen.c` is the screen helper apps other than Math Lab use: draw everything into a canvas, then `screen_update` sends only the bands that changed.
+`platform/screen.c` is the screen helper of every app: draw everything into a canvas, then `screen_update` sends only the bands that changed.
 
-util, gfx, ink, recog, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, lab, learn, app and expr belong to Math Lab (`apps/math/`).
+util, gfx, ink, paper, recog, ml, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, lab, learn, app and expr belong to Math Lab (`apps/math/`).
 
-Two more apps use the core:
+The other apps:
 
 - **Chess** (`apps/chess/`) adds its own engine (`engine.c`: rules, search, six bot levels). The bot thinks in a background job, so the screen keeps answering and *Undo* can stop it.
+- **The Playground** (`apps/playground/`) is the paper, the recognisers and any number of networks in folders, in one file of C ([playground.md](playground.md)).
+- **Sync** (`apps/sync/`) has its screen in C and its network half in Go ([sync.md](sync.md)).
 - **The launcher** (`apps/launcher/`) shows the installed apps ([packages](sync.md#packages), read by `util/apps.c`) and prints the chosen command. `inkapp.sh` runs that command, then shows the list again. Only one program holds the screen and the input devices at a time.
 
-Both link the core without the recogniser.
+Chess, Sync and the launcher link the core without the paper and the recognisers.
 
 ## Rendering and e-ink refresh
 
-The app keeps two full-screen canvases: `canvas` (what we want to show) and `shown` (what the panel shows).
+`Screen` (`platform/screen.c`) keeps two full-screen canvases: `canvas` (what we want to show) and `shown` (what the panel shows).
 
 1. After every change, the current screen is redrawn completely into `canvas`. The code stays simple because there is no invalidation logic.
-2. `app_refresh()` compares the two canvases row by row. Changed rows are grouped into bands (bands closer than about 5 mm are merged), and each band is narrowed to its changed columns.
+2. `screen_update()` compares the two canvases row by row. Changed rows are grouped into bands (bands closer than about 5 mm are merged), and each band is narrowed to its changed columns.
 3. Only these rectangles are sent to the panel:
    - `REFRESH_UI` (GL16): clean gray updates without flashing,
    - `REFRESH_FAST` (DU): ink strokes and the instant "pressed" feedback on buttons,
    - `REFRESH_FULL` (GC16 with a flash): at the start of each lesson and every 8 screen changes, to clear ghosting.
 
-Handwriting bypasses the full redraw. Each new segment is drawn into the scratch layer and into `canvas`, and the dirty rectangle is flushed about every 25 ms with `REFRESH_FAST`.
+Handwriting bypasses the full redraw. Each new segment is drawn into the layer of the paper and into `canvas`, and the dirty rectangle is flushed about every 25 ms with `REFRESH_FAST`.
 
 DU draws black and white only, and leaves a pixel as it was when asked for gray. Sent as it is, a picture with grays falls apart when it moves: gray lines never appear, letters lose their soft edges, and the old picture shows through. So a fast refresh sends what DU can show (`canvas_show_fast`): each pixel that changes becomes black or white, gray areas and lines become dots, and pixels that do not change keep their gray. The result goes into `shown`, which stays true to the panel, so the next normal refresh finds the missing grays like any other change. The simulator's screen follows the same rule, and a unit test drags every lab on it.
 
-Fresh pen ink is the exception: it is sent as drawn, and `ink_debt` collects it to go out with GL16 once the pen has rested for 0.6 s, so writing stays fast.
+Fresh pen ink is the exception: it is sent as drawn, and `ink_debt` collects it (`screen_present_ink`) to go out with GL16 once the pen has rested for 0.6 s, so writing stays fast.
 
-The scratch layer (`Run.layer`) holds the dot grid and the ink of the current page. Screens copy it instead of re-rendering every stroke.
+The layer (`Paper.layer`) holds the dot grid and the ink of the current page. Screens copy it instead of re-rendering every stroke.
 
 **Colour.** Canvases are grayscale, plus a `tint` plane: a byte per pixel that names a colour from `gfx/palette.c` (the Kobo notebook's pen and highlighter colours). Grayscale screens show the gray value, which is the colour's luminance. On the Kaleido panel of the Libra Colour, rectangles that contain tinted pixels are sent as RGB and refreshed with the colour waveforms (GLRC16, or GCC16 for full refreshes). While writing, colour ink goes out with the fast DU waveform. When the pen lifts, the stroke is sent again with a colour waveform.
 
-**The notebook** (`app/notebook.c`) holds the tools, menus, lasso and gestures of the scratch paper. Their values (pen sizes in mm, colours, eraser radius, how the stylus buttons behave) come from the Kobo Advanced Notebook in firmware 4.46, so the paper feels the same as the notebook people already know.
+**The paper** (`core/src/paper/paper.c`) holds the tools, menus, lasso and gestures of the scratch paper. Their values (pen sizes in mm, colours, eraser radius, how the stylus buttons behave) come from the Kobo Advanced Notebook in firmware 4.46, so the paper feels the same as the notebook people already know.
 
 ## Interactive exercises
 
@@ -101,7 +104,7 @@ They live in `data/`, next to the binary:
 | `mastery.txt` | The level reached in each lab: `lab <id> <level> <streak> <misses> <tries>`. |
 | `attempts.log` | One line per answer of the tablet check (`ask=<card> answer=<letter> "<text>"`), and one per answer checked in a lab: time, lab, level, seed, try, right or not, distance to the answer, milliseconds, moves, hints, card. Made to find what is too easy, too hard or too slow. Exercises other than labs have one line each when they end (`item=<card> kind= right= misses= hints=`). It leaves the Kobo only if its owner sets up [Sync](sync.md). |
 | `runs/<course>/<lesson>.txt` | Where you are in an unfinished lesson: the card, and each visited card's answer, hints and attempts (and the problem, for a lab). Written on every card change and answer, deleted when the lesson ends. Opening the lesson again continues from there. |
-| `notebook.txt` | The notebook settings: tool, pen, size of each pen, colours, eraser mode. |
+| `notebook.txt` | The settings of the paper: tool, pen, size of each pen, colours, eraser mode. |
 | `mathlab.log` | Log, useful to debug on the device. |
 
 Every file but the logs is written atomically (temporary file, `fsync`, `rename`), so a crash or a battery death can't corrupt progress. The storage can still show old files to a computer ([device.md](device.md#files-that-read-back-old-over-usb)), hence the check sum and the backup.

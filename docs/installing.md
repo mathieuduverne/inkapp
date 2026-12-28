@@ -15,7 +15,7 @@
 
    The first line names the NickelMenu button on Nickel's home screen; only one file in `.adds/nm/` should set it. **With your own launcher**, run `/mnt/onboard/.adds/inkapp/inkapp.sh`.
 
-4. Eject the Kobo, open **Sync** from the menu and choose your apps: Math Lab, Chess, and Handwriting for the apps that read what you write. No account is needed ([sync.md](sync.md)).
+4. Eject the Kobo, open **Sync** from the menu and choose your apps: Math Lab, Playground, Chess, and Handwriting for the apps that read what you write. No account is needed ([sync.md](sync.md)).
 
 Without Wi-Fi, unzip the packages of the apps the same way.
 
@@ -57,7 +57,7 @@ The scratch paper works like the Kobo Advanced Notebook:
 
 ## Files
 
-Everything Math Lab saves lives in `.adds/mathlab/data/`: progress, scratch work and a log. Chess saves its game in `.adds/inkapp/chess/data/` after every move. Delete such a folder to start from scratch; updates and **Remove** keep it. Without the package Handwriting, Math Lab falls back to its older, less accurate recogniser.
+Everything Math Lab saves lives in `.adds/mathlab/data/`: progress, scratch work and a log. Chess saves its game in `.adds/inkapp/chess/data/` after every move, and the Playground its pages in `.adds/inkapp/playground/data/`. Delete such a folder to start from scratch; updates and **Remove** keep it. Without the package Handwriting, Math Lab falls back to its older, less accurate recogniser.
 
 ## USB cable
 

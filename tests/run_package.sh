@@ -47,4 +47,7 @@ tools/pack.sh zz-test v0.1.0 "$TMP/src/app.txt" "$TMP"/src/packaging/* more/: "$
 [ "$(tr '\n' ' ' < build/kobo/packages/zz-test/.adds/inkapp/zz-test/files.txt)" = "LICENSE app.txt files.txt more/one.txt version.txt zz-test.sh " ] || { echo "package: wrong list of files"; exit 1; }
 tools/dist.sh zz-test v0.1.0 > "$TMP/dist.log" && { echo "package: published without notes"; exit 1; }
 grep -q "releases/zz-test-v0.1.0.md" "$TMP/dist.log" || { cat "$TMP/dist.log"; exit 1; }
+# tools/unpublished.sh: the newest version of each package, inkapp first
+mkdir "$TMP/notes" && for F in v9.9.0 v9.10.0 zz-test-v0.0.9 zz-test-v0.0.10 aa-v1.0.0; do touch "$TMP/notes/$F.md"; done
+[ "$(tools/unpublished.sh "$TMP/notes" 2> /dev/null | tr '\n' ' ')" = "inkapp v9.10.0 aa v1.0.0 zz-test v0.0.10 " ] || { echo "package: wrong versions to publish"; exit 1; }
 echo "package OK: Math Workbook taken over, also when used later; archive untouched"

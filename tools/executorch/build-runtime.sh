@@ -8,8 +8,9 @@
 #                 submodules; executorch-musl-assert.patch is applied if needed
 # OUT_DIR         build folder; pass it to the app build: make kobo ML=executorch ET_BUILD=OUT_DIR
 # MODEL.pte...    the programs made by convert_seq.py (one is enough) and by
-#                 convert_line.py (line.pte and one line-*.pte): only the
-#                 operators they use are compiled in (selective build)
+#                 convert_line.py (line.pte and one line-*.pte): Math Lab gets
+#                 the operators they use and no others (selective build). The
+#                 Playground gets them all: MAX_KERNEL_NUM makes room for them
 # Needs: cmake, ninja, Python 3 with PyYAML (ExecuTorch's code generators) and the
 # ziglang package (pip install ziglang==0.17.1; set ZIG_PYTHON if it is another Python). About 15 minutes on 4 cores.
 set -e
@@ -54,7 +55,7 @@ cmake -S "$SRC" -B "$OUT" -G Ninja -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROC
 	-DCMAKE_C_COMPILER="$OUT/zig/zig-cc" -DCMAKE_CXX_COMPILER="$OUT/zig/zig-c++" \
 	-DCMAKE_AR="$OUT/zig/zig-ar" -DCMAKE_RANLIB="$OUT/zig/zig-ranlib" \
 	-DCMAKE_C_FLAGS=-DNDEBUG -DCMAKE_CXX_FLAGS=-DNDEBUG \
-	-DEXECUTORCH_BUILD_XNNPACK=ON -DEXECUTORCH_BUILD_PORTABLE_OPS=ON -DEXECUTORCH_SELECT_OPS_MODEL="$MODEL" \
+	-DEXECUTORCH_BUILD_XNNPACK=ON -DEXECUTORCH_BUILD_PORTABLE_OPS=ON -DEXECUTORCH_SELECT_OPS_MODEL="$MODEL" -DMAX_KERNEL_NUM=1000 \
 	-DEXECUTORCH_BUILD_EXTENSION_MODULE=ON -DEXECUTORCH_BUILD_EXTENSION_DATA_LOADER=ON \
 	-DEXECUTORCH_BUILD_EXTENSION_FLAT_TENSOR=ON -DEXECUTORCH_BUILD_EXTENSION_NAMED_DATA_MAP=ON \
 	-DEXECUTORCH_BUILD_EXTENSION_TENSOR=ON -DEXECUTORCH_BUILD_EXECUTOR_RUNNER=OFF \

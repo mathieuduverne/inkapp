@@ -1,0 +1,7 @@
+name=Playground
+name-fr=Terrain de jeu
+icon=✎
+about=The scratch paper with networks looking at it. Yours too
+about-fr=Le brouillon, avec des réseaux qui le regardent. Les tiens aussi
+core=v0.4.0
+with=handwriting

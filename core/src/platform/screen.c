@@ -1,4 +1,4 @@
-/* screen.c - see screen.h. Same algorithm as the Math Lab's app.c. */
+/* screen.c - see screen.h. */
 #include "screen.h"
 
 #include "io.h"
@@ -36,6 +36,22 @@ void screen_present(Screen *s, Rect r, RefreshMode mode)
 	if (!rect_empty(r)) io_present(s->shown, r, mode);
 }
 
+void screen_present_ink(Screen *s, Rect r)
+{
+	r = rect_intersect(r, rect_make(0, 0, s->canvas->w, s->canvas->h));
+	if (rect_empty(r)) return;
+	io_present(s->canvas, r, REFRESH_FAST);
+	canvas_copy_rect(s->shown, s->canvas, r);
+	s->ink_debt = rect_union(s->ink_debt, r);
+}
+
+void screen_settle(Screen *s)
+{
+	if (rect_empty(s->ink_debt)) return;
+	screen_present(s, s->ink_debt, REFRESH_UI);
+	s->ink_debt = rect_make(0, 0, 0, 0);
+}
+
 static bool row_changed(const Screen *s, int y)
 {
 	size_t w = (size_t) s->canvas->w, o = (size_t) y * w;
@@ -67,6 +83,7 @@ void screen_update(Screen *s, RefreshMode mode)
 	}
 	if (mode == REFRESH_FULL) {
 		screen_present(s, rect_make(0, 0, s->canvas->w, s->canvas->h), REFRESH_FULL);
+		s->ink_debt = rect_make(0, 0, 0, 0);
 		return;
 	}
 	int h = s->canvas->h, gap_limit = 60 * s->info.dpi / 300;
