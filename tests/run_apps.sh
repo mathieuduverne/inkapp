@@ -10,17 +10,12 @@ ln -sfn ../../core/assets/fonts "$ROOT/fonts"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-# Chess: a full scripted run, recorded
-build/host/chess --root "$ROOT" --data "$TMP/chess" --sim tests/sim/chess.txt --shots "$SHOTS" --record "$TMP/rec" 2> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
+# Chess: a full scripted run
+build/host/chess --root "$ROOT" --data "$TMP/chess" --sim tests/sim/chess.txt --shots "$SHOTS" 2> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
 grep -q "^mode bot" "$TMP/chess/chess.txt" || { cat "$TMP/chess/chess.txt"; echo "chess: bot game not saved"; exit 1; }
 grep -q "^human b" "$TMP/chess/chess.txt" || { echo "chess: colour not saved"; exit 1; }
 # the bot opened, black answered e7e5, the bot replied: 3 moves, the second is e7e5
 awk '/^moves/ { if (NF != 4 || $3 != "e7e5") exit 1 }' "$TMP/chess/chess.txt" || { cat "$TMP/chess/chess.txt"; echo "chess: unexpected moves against the bot"; exit 1; }
-# the recording replays identically: the bot's moves come from the recording
-cp -R "$TMP/rec/start-data" "$TMP/replay-data"
-build/host/chess --root "$ROOT" --data "$TMP/replay-data" --replay "$TMP/rec" --shots "$TMP/replay-shots" 2> "$TMP/replay.log" || { cat "$TMP/replay.log"; echo "chess: recording does not replay identically"; exit 1; }
-JOBS=$(grep -c "^E .* job " "$TMP/rec/session.rec")
-[ "$JOBS" -ge 2 ] || { echo "chess: bot moves not recorded ($JOBS)"; exit 1; }
 # a second run resumes the saved game
 printf 'tap 632 490\nshot chess-09-resumed\n' > "$TMP/resume.txt"
 build/host/chess --root "$ROOT" --data "$TMP/chess" --sim "$TMP/resume.txt" --shots "$SHOTS" 2>> "$TMP/chess.log" || { cat "$TMP/chess.log"; exit 1; }
@@ -55,12 +50,9 @@ count() { build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$
 touch "$TMP/mathlab/mathlab.sh"
 [ "$(count)" = 1 ] || { echo "launcher: Math Workbook still in the list"; exit 1; }
 mv "$TMP/apps/apps.keep" "$TMP/apps/apps.txt"
-# the debug version adds its own tools, and says what it is
-cp apps/launcher/packaging/debug-apps.txt "$TMP/apps/"
-printf '?Tool|●|A tool|chess/chess.sh --tool\n' >> "$TMP/apps/debug-apps.txt"
-printf 'shot launcher-04-debug\ntap 632 770\n' > "$TMP/debug.txt"
-OUT=$(INKAPP_DEBUG=1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/debug.txt" --shots "$SHOTS" 2> /dev/null)
-[ "$OUT" = "chess/chess.sh --tool" ] || { echo "launcher: debug tool gave '$OUT'"; exit 1; }
+# the debug version says what it is
+printf 'shot launcher-04-debug\n' > "$TMP/debug.txt"
+INKAPP_DEBUG=1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/debug.txt" --shots "$SHOTS" > /dev/null 2>&1 || true
 # the switch turns it on, then off, and asks for a restart
 printf 'tap 632 1430\n' > "$TMP/switch.txt"
 switch() { INKAPP_DEBUG=$1 build/host/launcher --root "$TMP/apps" --data "$TMP/launcher" --sim "$TMP/switch.txt" 2> /dev/null; }
@@ -73,7 +65,12 @@ cp apps/launcher/packaging/*.sh "$K/inkapp/"
 printf '#!/bin/sh\n[ -e "$0.done" ] && exit 1\ntouch "$0.done"\necho "echo debug=\\$INKAPP_DEBUG trace=\\$INKAPP_TRACE"\n' > "$K/inkapp/launcher-bin"
 printf '#!/bin/sh\ntouch "$0.ran"\n' > "$K/inkapp/inkapp-traced"
 chmod +x "$K/inkapp/launcher-bin" "$K/inkapp/inkapp-traced"
+mkdir -p "$K/nm"
+printf 'experimental:menu_main_15505_label:inkapp\nmenu_item :main :inkapp :cmd_spawn :quiet :exec /mnt/onboard/.adds/inkapp/inkapp.sh\n' > "$K/nm/inkapp"
+cp "$K/nm/inkapp" "$TMP/nm" && cp "$K/nm/inkapp" "$K/nm/other"
+printf 'menu_item :main :Record :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh --record\n' | tee "$K/nm/gone" >> "$K/nm/inkapp"
 env -u INKAPP_TRACE sh "$K/inkapp/inkapp.sh"
+cmp "$TMP/nm" "$K/nm/inkapp" && cmp "$TMP/nm" "$K/nm/other" && [ ! -s "$K/nm/gone" ] || { echo "inkapp.sh: old entries of the Kobo menu are still there"; exit 1; }
 grep -q "^debug= trace=$" "$K/inkapp/data/launch.log" && [ ! -e "$K/inkapp-trace" ] && [ ! -e "$K/inkapp/inkapp-traced.ran" ] || { cat "$K/inkapp/data/launch.log"; echo "inkapp.sh: the normal version debugs"; exit 1; }
 rm "$K/inkapp/launcher-bin.done"
 env -u INKAPP_TRACE sh "$K/inkapp/inkapp.sh" --debug
@@ -94,4 +91,4 @@ H
 env -u INKAPP_TRACE PATH="$TMP/bin:$PATH" sh "$K/inkapp/inkapp.sh"
 [ "$(grep "^debug=" "$K/inkapp/data/launch.log")" = "$(printf 'debug=1 trace=%s\ndebug= trace=' "$K/inkapp-trace/trace.log")" ] && [ "$(cat "$TMP/killed")" = inkapp-traced ] || { cat "$K/inkapp/data/launch.log"; echo "inkapp.sh: the switch does not work"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)
-echo "apps OK: chess ($JOBS bot moves recorded and replayed), launcher; $COUNT screenshots in $SHOTS"
+echo "apps OK: chess, launcher; $COUNT screenshots in $SHOTS"

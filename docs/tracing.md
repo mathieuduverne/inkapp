@@ -15,7 +15,7 @@ what crashed and where.
 
 | Writer | What |
 |---|---|
-| each app (`core/src/platform/trace.c`, `kobo.c`, `session.c`) | `app` start (command line) and end, `log` (every log line), `in` (every raw input frame from the devices it grabbed), `input` (grab, release), `ev` (each event the app received), `present` (each refresh), `crash` (signal, fault address, pc, lr, code addresses on the stack) |
+| each app (`core/src/platform/trace.c`, `kobo.c`, `io.c`) | `app` start (command line) and end, `log` (every log line), `in` (every raw input frame from the devices it grabbed), `input` (grab, release), `ev` (each event the app received), `present` (each refresh), `crash` (signal, fault address, pc, lr, code addresses on the stack) |
 | `inkapp-traced` (`core/src/platform/kobo/traced.c`) | `in` (input nobody grabbed: **Nickel gets it**), `file` (files Nickel opens and closes, such as a book; changes to `KoboReader.sqlite`, its `-wal`, `Kobo eReader.conf`: size and time only), `screen` (framebuffer changes, wherever they come from), `proc` (processes starting, `exec`, ending), `nickel` (pid, CPU when busy, stopped state), `kernel` (`/dev/kmsg`), `syslog` (the system log, `logread -f`: Nickel and the other Kobo programs write there; only lines written after the watcher started), `power` (suspend, battery, charger), `sys` (front light, Wi-Fi, memory) |
 | `inkapp.sh` | `script` lines: which app runs, its exit code (≥ 128: killed by a signal) |
 
@@ -49,8 +49,8 @@ Nickel closes `KoboReader.sqlite` (it does so only to share the storage).
 still running at that moment (test 2, before this rule) left the Kobo and
 the computer both writing to the storage: every file the Kobo wrote
 afterwards, Nickel's settings included, came back as stale disk blocks
-(`docs/research/DEVICE-FACTS.md`, part 9). Every inkapp program therefore
-quits when a cable is plugged in, and ML compare runs from a copy in `/tmp`.
+([device.md](device.md#files-that-read-back-old-over-usb)). Every inkapp
+program therefore quits when a cable is plugged in.
 
 ## Privacy
 

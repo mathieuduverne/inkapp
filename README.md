@@ -38,7 +38,7 @@ Four apps in this repository are built on it: Math Lab, Chess, Sync, and the lau
 | Handwriting | Offline recognition of formulas and French or English text, with small networks of about 1.1 MB each. Short answers work best: on writing by other people, a third to a half of the formulas come out exactly right ([figures](docs/recognition.md#accuracy)). | `core/src/recog`, [docs/recognition.md](docs/recognition.md) |
 | ML | The same networks through ExecuTorch and XNNPACK, with the plain C network as a fallback. | `core/src/ml`, [docs/executorch.md](docs/executorch.md) |
 | Background work | One job in a child process (a chess bot, a recogniser). The screen keeps answering while it runs, and the job can be cancelled. | `platform/job.c` |
-| Testing | A headless simulator driven by scripts, with screenshots. The app can record a session on the Kobo and replay it on a computer, checking each refresh. A system trace puts the apps, Nickel and the kernel on one timeline. | `platform/sim`, `session.c`, `trace.c` |
+| Testing | A headless simulator driven by scripts, with screenshots. On the Kobo, a system trace puts the apps, Nickel and the kernel on one timeline. | `platform/sim`, `trace.c` |
 
 There are no dependencies beyond FBInk (device only) and two stb headers. Each app is one static ARM binary that needs nothing installed on the Kobo.
 
@@ -125,7 +125,7 @@ git clone --recursive https://github.com/mathieuduverne/inkapp.git
 cd inkapp && make test
 ```
 
-`make test` runs the unit tests, the content check, the simulator tours with session replay, and the chess engine tests. No Kobo is needed.
+`make test` runs the unit tests, the content check, the simulator tours, and the chess engine tests. No Kobo is needed.
 
 ```bash
 make package package-apps
@@ -157,13 +157,12 @@ A bug, an idea or an app you miss: [open an issue](https://github.com/mathieuduv
 | [architecture.md](docs/architecture.md) | Layers, rendering and refresh, input, how the apps live beside Nickel, files written on the device |
 | [executorch.md](docs/executorch.md) | On-device ML: what ExecuTorch is, how it is built in, device measurements, limits |
 | [recognition.md](docs/recognition.md) | The handwriting recognisers: models, accuracy, training |
-| [ocr-models.md](docs/ocr-models.md) | Ready-made vision models compared on handwriting, and what they would cost |
 | [building.md](docs/building.md), [installing.md](docs/installing.md) | Toolchain, packages, NickelMenu entries |
 | [sync.md](docs/sync.md) | Sync: setup, what is sent, how updates are installed and undone |
-| [debug.md](docs/debug.md), [recording.md](docs/recording.md), [tracing.md](docs/tracing.md) | The debug version; recording a session on the Kobo and replaying it; the system trace |
+| [debug.md](docs/debug.md), [tracing.md](docs/tracing.md) | The debug version; the system trace |
 | [device-test-backlog.md](docs/device-test-backlog.md) | What still has to be checked on the device |
 | [content-format.md](docs/content-format.md), [pedagogy.md](docs/pedagogy.md) | Math Lab courses |
-| [research/](docs/research/) | Dated device measurements and the original platform research |
+| [device.md](docs/device.md) | The Kobo Libra Colour as a machine: what was measured, and the traps |
 
 ## Layout
 
@@ -173,8 +172,8 @@ apps/math/      Math Lab
 apps/chess/     Chess (interface, engine, engine tests)
 apps/sync/      Sync: the screen (C) and its network helper (Go)
 apps/launcher/  the app list and inkapp.sh, which runs the chosen app
-tests/          unit tests, simulator scripts, session replay, trace test
-tools/          recogniser training (one notebook: seqrec/train.ipynb), trials of ready-made vision models (ocr/), training on one person's hand (personal/), and the ExecuTorch converter and runtime build
+tests/          unit tests, simulator scripts, trace test
+tools/          recogniser training (one notebook: seqrec/train.ipynb), training on one person's hand (personal/), and the ExecuTorch converter and runtime build
 third_party/    FBInk, stb
 ```
 

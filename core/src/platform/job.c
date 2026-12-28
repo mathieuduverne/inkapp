@@ -13,17 +13,13 @@
 
 static pid_t g_pid = -1;
 static int   g_fd  = -1;
-static bool  g_replay, g_replay_running;
 
-void job_set_replay(bool on) { g_replay = on; }
-
-bool platform_job_running(void) { return g_replay ? g_replay_running : g_pid > 0; }
+bool platform_job_running(void) { return g_pid > 0; }
 
 int job_fd(void) { return g_fd; }
 
 void platform_job_cancel(void)
 {
-	g_replay_running = false;
 	if (g_pid > 0) {
 		kill(g_pid, SIGKILL);
 		waitpid(g_pid, NULL, 0);
@@ -36,10 +32,6 @@ void platform_job_cancel(void)
 bool platform_job_start(int (*fn)(void *arg), void *arg)
 {
 	platform_job_cancel();
-	if (g_replay) {
-		g_replay_running = true;
-		return true;
-	}
 	int p[2];
 	if (pipe(p) != 0) {
 		LOG_ERR("job: pipe failed (%s)", strerror(errno));

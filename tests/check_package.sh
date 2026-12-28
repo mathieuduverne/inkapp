@@ -17,7 +17,7 @@ for m in math.pte text.pte line.pte line-fr.pte line-en.pte LICENSES-executorch.
 done
 grep -q "ExecuTorch backend" "$K/mathlab/mathlab-bin" || { echo "package: mathlab-bin has no ExecuTorch"; exit 1; }
 QEMU=$(command -v qemu-arm || command -v qemu-arm-static) || { echo "package: no qemu-arm, networks not run"; exit 0; }
-"$QEMU" "$K/ml-compare" "$K/mathlab/models"
+"$QEMU" "$K/models-test" "$K/mathlab/models"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -41,7 +41,7 @@ with open(sys.argv[1], "wb") as f:
         f.write(struct.pack("i", len(s)) + b"".join(struct.pack("ff", *p) for p in s))
 PY
 for lang in fr en; do
-	"$QEMU" "$K/read-lines" "$K/mathlab/models" $lang "$TMP/hello.bin" > "$TMP/out" 2> "$TMP/log" || { cat "$TMP/log"; exit 1; }
+	"$QEMU" "$K/models-test" "$K/mathlab/models" $lang "$TMP/hello.bin" > "$TMP/out" 2> "$TMP/log" || { cat "$TMP/log"; exit 1; }
 	cat "$TMP/log" "$TMP/out"
 	cut -f2 "$TMP/out" | grep -qi "^hello$" || { echo "package: the $lang readers do not read HELLO"; exit 1; }
 	[ "$(grep -c "reader" "$TMP/log")" -ge 2 ] || { echo "package: not both readers ran ($lang)"; exit 1; }

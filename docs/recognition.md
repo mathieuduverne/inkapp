@@ -40,7 +40,7 @@ Measured on writing the models never saw, against the symbol engine on the same 
 | **Real lines of English** by 48 people, on other tablets, exactly right | - | **6%** |
 | the same, characters right | - | 74% |
 
-The first four lines of text are assembled by a script, from letters written by 51 people who are in no training of the line model and from words of the word lists. **Real writing scores far lower**, as the last two rows show: count on the text model for a short word, not for a sentence. [ocr-models.md](ocr-models.md) compares it with ready-made vision models. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
+The first four lines of text are assembled by a script, from letters written by 51 people who are in no training of the line model and from words of the word lists. **Real writing scores far lower**, as the last two rows show: count on the text model for a short word, not for a sentence. Large ready-made vision models read such lines far better (GLM-OCR, 1.1 billion weights: 69% of 48 lines without a mistake), but they do not fit in the memory of the Kobo, or would need half a minute per line. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
 
 The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
 
@@ -74,7 +74,7 @@ Lines real people wrote, by writers who are in no set used to tune the drawing o
 
 So: usable for notes one is ready to correct, not a transcription to trust. A word that is in neither list (a name) is the usual mistake.
 
-To score the binary of the Kobo itself, `make read-lines` builds `tests/read_lines.c`, which prints what it reads on a file of lines, on the Kobo or under `qemu-arm-static`.
+To score the binary of the Kobo itself, `make models-test` builds `tests/models_test.c`, which prints what it reads on a file of lines, on the Kobo or under `qemu-arm-static`.
 
 ## Your own hand
 
@@ -126,7 +126,7 @@ Without the text model, the text mode uses the same classifier, limited to digit
 
 It works on **print** handwriting, with separate letters. Joined-up (cursive) writing does not work, because its letters share strokes. It has no accents and no word list (the line model has both).
 
-Accuracy, measured on 300 short phrases built from held-out CROHME letters (`tools/recog/prepare_text_eval.py`, then `tools/recog/eval_text.c`): 88% of characters right, 43% of phrases exactly right. Most errors are letters that look alike (r/n, a/o, l/P).
+Accuracy, measured on 300 short phrases built from held-out CROHME letters: 88% of characters right, 43% of phrases exactly right. Most errors are letters that look alike (r/n, a/o, l/P).
 
 ## Retraining the symbol engine
 

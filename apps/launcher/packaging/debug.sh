@@ -1,14 +1,14 @@
 # debug.sh - the debug version of inkapp (docs/debug.md): the same programs,
-# with the check of the tablet, the tools of debug-apps.txt and the system
-# trace. Every start script reads this file (". debug.sh"), with ADDS (.adds)
-# set. On when the switch of the inkapp list is (inkapp/data/debug exists), or
-# with "--debug" or "--record", for the programs it starts too.
+# with the check of the tablet and the system trace. Every start script reads
+# this file (". debug.sh"), with ADDS (.adds) set. On when the switch of the
+# inkapp list is (inkapp/data/debug exists), or with "--debug", for the
+# programs it starts too.
 #
 # The trace goes to one file (default below; INKAPP_TRACE=off for none). It
 # holds touch positions and the names of the books Nickel opens; it never
 # leaves the Kobo.
 for ARG in "$@"; do
-	case "$ARG" in --debug | --record) export INKAPP_DEBUG=1 ;; esac
+	case "$ARG" in --debug) export INKAPP_DEBUG=1 ;; esac
 done
 [ -f "$ADDS/inkapp/data/debug" ] && export INKAPP_DEBUG=1
 if [ -n "$INKAPP_DEBUG" ]; then

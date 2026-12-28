@@ -42,7 +42,7 @@ From the inkapp list, Sync cannot turn Wi-Fi on: only Nickel does that, and we l
 
 Only files that changed are sent, in one commit. A file deleted on the Kobo stays in the repository. Of a long log, the last megabyte is sent.
 
-Never sent: the token, recorded sessions, and the system trace (`.adds/inkapp-trace`), which names the books you open. Sync refuses to send anything to a public repository.
+Never sent: the token, and the system trace (`.adds/inkapp-trace`), which names the books you open. Sync refuses to send anything to a public repository.
 
 To read the notes, turn them into pictures:
 

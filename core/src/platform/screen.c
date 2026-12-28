@@ -1,7 +1,7 @@
 /* screen.c - see screen.h. Same algorithm as the Math Lab's app.c. */
 #include "screen.h"
 
-#include "session.h"
+#include "io.h"
 
 #include <string.h>
 
@@ -33,7 +33,7 @@ void screen_present(Screen *s, Rect r, RefreshMode mode)
 	/* `shown` stays true: the grays a fast refresh leaves out are changes for the next normal one */
 	if (mode == REFRESH_FAST) r = canvas_show_fast(s->shown, s->canvas, r);
 	else canvas_copy_rect(s->shown, s->canvas, r);
-	if (!rect_empty(r)) session_present(s->shown, r, mode);
+	if (!rect_empty(r)) io_present(s->shown, r, mode);
 }
 
 static bool row_changed(const Screen *s, int y)

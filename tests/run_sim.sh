@@ -12,18 +12,8 @@ ln -sfn ../../core/assets/fonts "$ROOT/fonts"
 ln -sfn "../../$CONTENT" "$ROOT/content"
 ln -sfn ../../core/models "$ROOT/models"
 DATA=$(mktemp -d)
-REC=$(mktemp -d)
-"$BIN" --root "$ROOT" --data "$DATA" --sim tests/sim/tour.txt --shots "$SHOTS" --record "$REC/tour" 2> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
+"$BIN" --root "$ROOT" --data "$DATA" --sim tests/sim/tour.txt --shots "$SHOTS" 2> "$DATA/log.txt" || { cat "$DATA/log.txt"; exit 1; }
 COUNT=$(ls "$SHOTS"/*.png | wc -l)
-# the recorded tour replays with identical screen refreshes
-./tests/replay.sh "$BIN" "$REC/tour" "$REC/shots" > "$REC/replay.txt" || { cat "$REC/replay.txt"; echo "recorded tour does not replay identically"; exit 1; }
-# and the replay notices a refresh whose pixels differ (exit code 3)
-cp -R "$REC/tour" "$REC/bad"
-awk '/^P / && ++n == 40 { $8 = "00000000" } { print }' "$REC/tour/session.rec" > "$REC/bad/session.rec"
-set +e; ./tests/replay.sh "$BIN" "$REC/bad" "$REC/shots" > "$REC/replay-bad.txt"; RC=$?; set -e
-[ "$RC" = 3 ] && grep -q "pixels differ" "$REC/replay-bad.txt" || { cat "$REC/replay-bad.txt"; echo "replay missed a difference"; exit 1; }
-REFRESHES=$(grep -c "^P " "$REC/tour/session.rec")
-rm -r "$REC"
 # progress must have been saved
 grep -q "^item short-demo/signs/" "$DATA/progress.txt" || { echo "progress not saved"; exit 1; }
 # the position in the unfinished lesson must have been kept
@@ -51,24 +41,21 @@ printf 'tap 1000 60\nshot 46-no-check\n' > "$DATA/no-check.txt"
 "$BIN" --root "$ROOT" --data "$DATA/no-check" --sim "$DATA/no-check.txt" --shots "$SHOTS" 2> "$DATA/no-check.log" || { cat "$DATA/no-check.log"; exit 1; }
 [ "$(($(ls -d "$CONTENT"/*/ | wc -l) - 1))" = "$(sed -n 's/.*: \([0-9]*\) course(s)/\1/p' "$DATA/no-check.log")" ] || { cat "$DATA/no-check.log"; echo "the check is in the normal version"; exit 1; }
 # the check of the tablet (debug version): answers are logged and can be changed; misses made on purpose count for nothing
-INKAPP_DEBUG=1 "$BIN" --root "$ROOT" --data "$DATA/check" --today 20000 --sim tests/sim/check.txt --shots "$SHOTS" --record "$DATA/check-rec" 2> "$DATA/check.log" || { cat "$DATA/check.log"; exit 1; }
+INKAPP_DEBUG=1 "$BIN" --root "$ROOT" --data "$DATA/check" --today 20000 --sim tests/sim/check.txt --shots "$SHOTS" 2> "$DATA/check.log" || { cat "$DATA/check.log"; exit 1; }
 [ "$(cut -d' ' -f2,3 "$DATA/check/attempts.log" | tr '\n' ';')" = "ask=check-demo/seen/drag answer=B;ask=check-demo/seen/drag answer=A;lab=slope-curve level=1;lab=slope-curve level=1;lab=slope-curve level=1;" ] || { cat "$DATA/check/attempts.log"; echo "wrong check answers"; exit 1; }
 grep -q "^lesson check-demo/seen" "$DATA/check/progress.txt" && ! grep -q "^item\|^resume" "$DATA/check/progress.txt" || { cat "$DATA/check/progress.txt"; echo "a check changed the progress"; exit 1; }
 grep -q "^lab slope-curve 1 0 0 3" "$DATA/check/mastery.txt" || { cat "$DATA/check/mastery.txt"; echo "a check changed the level"; exit 1; }
 # two handles that touch: the pen pulls the one on its side
 INKAPP_DEBUG=1 "$BIN" --root "$ROOT" --data "$DATA/handles" --today 20000 --sim tests/sim/handles.txt --shots "$SHOTS" 2> "$DATA/handles.log" || { cat "$DATA/handles.log"; exit 1; }
 grep -q "bell-area 1 [0-9]* 1 1 3.25 " "$DATA"/handles/runs/check-demo/edges.txt || { cat "$DATA"/handles/runs/check-demo/*.txt; echo "the wrong handle came"; exit 1; }
-# interactive cards: every answer is logged, "another one" counts for the level only, and a drag replays
-"$BIN" --root "$ROOT" --data "$DATA/labs" --today 20000 --sim tests/sim/labs.txt --shots "$SHOTS" --record "$DATA/labs-rec" 2> "$DATA/labs.log" || { cat "$DATA/labs.log"; exit 1; }
+# interactive cards: every answer is logged, and "another one" counts for the level only
+"$BIN" --root "$ROOT" --data "$DATA/labs" --today 20000 --sim tests/sim/labs.txt --shots "$SHOTS" 2> "$DATA/labs.log" || { cat "$DATA/labs.log"; exit 1; }
 [ "$(cut -d' ' -f2,3,5,6 "$DATA/labs/attempts.log" | tr '\n' ';')" = "lab=match-curve level=1 try=1 right=0;lab=match-curve level=1 try=2 right=0;lab=match-curve level=1 try=3 right=1;lab=steepest level=1 try=1 right=1;" ] || { cat "$DATA/labs/attempts.log"; echo "wrong answers logged"; exit 1; }
 grep -q "^lab steepest 1 1 0 1" "$DATA/labs/mastery.txt" || { cat "$DATA/labs/mastery.txt"; echo "mastery not saved"; exit 1; }
 grep -q "^item full-demo/labs/tap " "$DATA/labs/progress.txt" || { cat "$DATA/labs/progress.txt"; echo "lab result not saved"; exit 1; }
 # cells typed with the keypad: one wrong, corrected; the values are kept
-"$BIN" --root "$ROOT" --data "$DATA/cells" --today 20000 --sim tests/sim/cells.txt --shots "$SHOTS" --record "$DATA/cells-rec" 2> "$DATA/cells.log" || { cat "$DATA/cells.log"; exit 1; }
+"$BIN" --root "$ROOT" --data "$DATA/cells" --today 20000 --sim tests/sim/cells.txt --shots "$SHOTS" 2> "$DATA/cells.log" || { cat "$DATA/cells.log"; exit 1; }
 [ "$(cut -d' ' -f2,3,5,6 "$DATA/cells/attempts.log" | tr '\n' ';')" = "lab=graph-backward level=1 try=1 right=0;lab=graph-backward level=1 try=2 right=1;" ] || { cat "$DATA/cells/attempts.log"; echo "wrong cells logged"; exit 1; }
 grep -q "graph-backward 1 [0-9]* 0 -6 -6 -6 -18 " "$DATA"/cells/runs/full-demo/cells.txt || { cat "$DATA"/cells/runs/full-demo/*.txt; echo "cells not saved"; exit 1; }
-./tests/replay.sh "$BIN" "$DATA/cells-rec" "$DATA/cells-shots" > "$DATA/replay.txt" || { cat "$DATA/replay.txt"; echo "typing in cells does not replay identically"; exit 1; }
-./tests/replay.sh "$BIN" "$DATA/check-rec" "$DATA/check-shots" > "$DATA/replay.txt" || { cat "$DATA/replay.txt"; echo "a debug session does not replay identically"; exit 1; }
-./tests/replay.sh "$BIN" "$DATA/labs-rec" "$DATA/labs-shots" > "$DATA/replay.txt" || { cat "$DATA/replay.txt"; echo "interactive session does not replay identically"; exit 1; }
-echo "simulator tour OK: $COUNT screenshots in $SHOTS; recorded and replayed $REFRESHES refreshes"
+echo "simulator tour OK: $COUNT screenshots in $SHOTS"
 rm -r "$DATA"

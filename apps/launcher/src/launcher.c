@@ -18,8 +18,7 @@
  *
  * The switch at the bottom turns the debug version (docs/debug.md) on and off:
  * it is on while DATA/debug exists. The launcher then prints "restart", and
- * inkapp.sh starts it again that way. On, the apps of ROOT/debug-apps.txt are
- * in the list too.
+ * inkapp.sh starts it again that way.
  *
  * English or French: the language chosen in Math Lab, which the button at the
  * top changes for both (.adds/mathlab/data/settings.txt).
@@ -31,7 +30,7 @@
  */
 #include "gfx/font.h"
 #include "platform/screen.h"
-#include "platform/session.h"
+#include "platform/io.h"
 #include "ui/ui.h"
 #include "util/utf8.h"
 #include "util/util.h"
@@ -68,8 +67,6 @@ static const struct {
 	{ "Ideas to play with, and full courses", "Des idées à manipuler et des cours complets" },
 	{ "Two players, or against a bot with six levels", "À deux, ou contre un robot à six niveaux" },
 	{ "The old maths app, as it was", "L'ancienne app de maths, telle quelle" },
-	{ "Records the session, to replay it on a computer", "Enregistre la séance, à rejouer sur un ordinateur" },
-	{ "Both handwriting engines; runs in the background", "Les deux moteurs d'écriture ; tourne en arrière-plan" },
 	{ "Debug mode", "Mode debug" },
 	{ "Test tools and a technical log", "Outils de test et journal technique" },
 	{ "Not installed", "Pas installée" },
@@ -276,14 +273,13 @@ static void render(Screen *s, UI *ui)
 
 int main(int argc, char **argv)
 {
-	const char *root = NULL, *apps = NULL, *data = NULL, *record = NULL;
+	const char *root = NULL, *apps = NULL, *data = NULL;
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];
 		else if (!strcmp(argv[i], "--apps") && i + 1 < argc) apps = argv[++i];
 		else if (!strcmp(argv[i], "--data") && i + 1 < argc) data = argv[++i];
-		else if (!strcmp(argv[i], "--record") && i + 1 < argc) record = argv[++i];
 		else if (!strcmp(argv[i], "--help")) {
-			puts("usage: launcher [--root DIR] [--apps FILE] [--data DIR] [--record DIR]");
+			puts("usage: launcher [--root DIR] [--apps FILE] [--data DIR]");
 			return 0;
 		}
 	}
@@ -308,15 +304,9 @@ int main(int argc, char **argv)
 	char *list = apps ? xstrdup(apps) : path_join(rootdir, "apps.txt");
 	load_apps(list, rootdir);
 	free(list);
-	if (debug_on()) {
-		char *more = path_join(rootdir, "debug-apps.txt");
-		load_apps(more, rootdir);
-		free(more);
-	}
 
 	PlatformInfo info;
 	if (!platform_init(argc, argv, &info)) return 2;
-	if (record) session_record_start(record, datadir, &info, today_days());
 	Screen s;
 	UI     ui = { 0 };
 	screen_init(&s, &info);
@@ -329,7 +319,7 @@ int main(int argc, char **argv)
 	const char *cmd    = NULL;
 	for (bool quit = false; !quit;) {
 		Event ev;
-		if (!session_wait_event(&ev, -1)) continue;
+		if (!io_wait_event(&ev, -1)) continue;
 		switch (ev.type) {
 		case EV_TOUCH_DOWN:
 		case EV_PEN_DOWN: {
@@ -361,7 +351,6 @@ int main(int argc, char **argv)
 		default: break;
 		}
 	}
-	session_record_stop();
 	/* inside inkapp: starting an app leaves the list on screen for it to draw
 	 * over; closing the list puts Nickel's screen back */
 	platform_keep_screen(cmd != NULL);

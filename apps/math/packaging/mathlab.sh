@@ -2,9 +2,7 @@
 # Launch Math Lab on a Kobo, on top of the stock interface (Nickel).
 # Call this script from your launcher or from a NickelMenu entry:
 #   menu_item :main :Math Lab :cmd_spawn :quiet :exec /mnt/onboard/.adds/mathlab/mathlab.sh
-# --debug starts the debug version (inkapp/debug.sh). --record does too, and
-# records the session (input, screen refreshes) for replay in the simulator:
-# recordings go to data/sessions/<date-time>/ and hold your handwriting.
+# --debug starts the debug version (inkapp/debug.sh).
 #
 # Nickel keeps running: pausing it would let its freeze watchdog reboot the
 # Kobo. Instead the app repaints whatever Nickel draws over it.
@@ -37,7 +35,4 @@ if [ -e "$OLD/progress.txt" ] && { [ ! -e "$MARK" ] || [ "$OLD/progress.txt" -nt
 	echo "$(date '+%Y-%m-%d %H:%M:%S') Math Workbook taken over (complete: $OK)" >> "$DIR/data/launch.log"
 fi
 [ -f "$ADDS/inkapp/debug.sh" ] && . "$ADDS/inkapp/debug.sh"
-if [ "$1" = "--record" ]; then
-	exec "$DIR/mathlab-bin" --root "$DIR" --record "$DIR/data/sessions/$(date +%Y%m%d-%H%M%S)" >> "$DIR/data/launch.log" 2>&1
-fi
 exec "$DIR/mathlab-bin" --root "$DIR" >> "$DIR/data/launch.log" 2>&1

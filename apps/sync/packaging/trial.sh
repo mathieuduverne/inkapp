@@ -3,7 +3,7 @@
 #
 # - An installation cut short is finished first.
 # - Until an app has drawn its screen once since the update, INKAPP_TRIAL names
-#   a file that the app deletes when it does (core/src/platform/session.c). If
+#   a file that the app deletes when it does (core/src/platform/io.c). If
 #   it is still there after two starts, the app does not work: the version
 #   before comes back, and the script starts again.
 UPD="$ADDS/.inkapp-update"

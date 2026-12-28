@@ -207,29 +207,16 @@ bool str_ends_with(const char *s, const char *suffix)
 }
 
 static uint32_t g_time_skew;
-static bool     g_time_pinned;
-static uint32_t g_time_pin;
 static int      g_today_pin = -1;
 
 uint32_t time_ms(void)
 {
-	if (g_time_pinned) return g_time_pin;
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return (uint32_t) (ts.tv_sec * 1000u + ts.tv_nsec / 1000000u) + g_time_skew;
 }
 
-void time_skip(uint32_t ms)
-{
-	if (g_time_pinned) g_time_pin += ms;
-	else g_time_skew += ms;
-}
-
-void time_set(uint32_t ms)
-{
-	g_time_pinned = true;
-	g_time_pin    = ms;
-}
+void time_skip(uint32_t ms) { g_time_skew += ms; }
 
 void today_set(int days) { g_today_pin = days; }
 
@@ -251,13 +238,11 @@ int today_days(void)
 }
 
 static FILE *g_log_file;
-static int g_debug = -1;
 bool debug_on(void)
 {
 	const char *env = getenv("INKAPP_DEBUG");
-	return g_debug >= 0 ? g_debug : env && *env;
+	return env && *env;
 }
-void debug_set(bool on) { g_debug = on; }
 
 static const char *g_log_name = "inkapp";
 static void (*g_log_hook)(const char *level, const char *msg);

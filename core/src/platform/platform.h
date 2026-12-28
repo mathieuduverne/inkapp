@@ -4,7 +4,7 @@
  * Two implementations exist:
  *   - platform/kobo: FBInk for the e-ink screen, evdev for touch, stylus
  *     and buttons. Used on the device.
- *   - platform/sim: a headless simulator that replays a script of input
+ *   - platform/sim: a headless simulator that plays a script of input
  *     events and writes screenshots. Used for development and tests.
  *
  * The app draws into a full-screen Canvas and calls platform_present()
@@ -76,15 +76,13 @@ void platform_stay_awake(void);
 /* Background job (job.c, shared by every platform): run fn(arg) in a child
  * process, so the screen keeps answering while it works (a chess bot, a
  * recogniser). Its int result arrives as an EV_JOB event. One job at a time:
- * starting a job cancels the previous one. In a session replay the job is
- * not run; the recorded result is delivered instead, so replays stay exact.
- * fn must not touch the screen or input devices. */
+ * starting a job cancels the previous one. fn must not touch the screen or
+ * input devices. */
 bool platform_job_start(int (*fn)(void *arg), void *arg);
 void platform_job_cancel(void);
 bool platform_job_running(void);
 /* For platform implementations. */
 int  job_fd(void);              /* readable when the result is ready, -1 if no job */
 bool job_collect(Event *ev);    /* reads the result into an EV_JOB event, ends the job */
-void job_set_replay(bool on);   /* jobs are not run (session replay) */
 
 #endif

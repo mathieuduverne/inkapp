@@ -32,7 +32,7 @@ If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that
 
 - `inkapp.sh` and `launcher-bin`: the **inkapp** screen (the app list);
 - `apps.txt`: the list it shows;
-- `debug.sh`, `debug-apps.txt`, `inkapp-traced`: the debug version, turned on by a switch in the list ([debug.md](debug.md));
+- `debug.sh`, `inkapp-traced`: the debug version, turned on by a switch in the list ([debug.md](debug.md));
 - `fonts/`: shared by the apps;
 - `chess/`: Chess;
 - `sync/`: Sync, under the list; its own menu entry can also turn Wi-Fi on, and sending notes needs a key ([sync.md](sync.md));
@@ -49,7 +49,7 @@ If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that
 
    The **inkapp** list shows Math Lab (from its own folder, `.adds/mathlab/`) and Chess. Tap one to open it; when it quits, the list comes back. The close button returns to Nickel. Programs hand the screen straight to each other: Nickel's screen is saved once (`/tmp/inkapp-nickel-screen`, `INKAPP_CHAIN` in `inkapp.sh`) and comes back only when the list closes.
 
-To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. An app that is not installed is greyed out; start its line with `?` to hide it instead. Chess can also have its own entry (`.../inkapp/chess/chess.sh`, with `--record` to record a session). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
+To add an app, add a line `name|icon|description|command` to `apps.txt`. The command runs from `.adds/inkapp/`, and the icon is one character. An app that is not installed is greyed out; start its line with `?` to hide it instead. Chess can also have its own entry (`.../inkapp/chess/chess.sh`). It saves the game in `.adds/inkapp/chess/data/chess.txt` after every move.
 
 ## Using it
 
