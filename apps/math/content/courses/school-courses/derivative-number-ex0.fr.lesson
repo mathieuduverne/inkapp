@@ -88,7 +88,7 @@ answer: <2*a>
 hint: Divise chaque morceau par $h$ : $\frac{<2*a>h}{h}$ et $\frac{h^2}{h}$.
 solution:
 - $\frac{<2*a>h}{h} = <2*a>$, $\frac{h^2}{h} = h$.
-- Avec $h = 0.1$, on retrouve $<2*a+0.1>$. Quand $h$ tend vers $0$, il reste $<2*a>$.
+- Avec $h = 0.1$, on retrouve $<2*a+0.1>$. Plus le pas est court, plus on est près de $<2*a>$. Ce nombre s'appelle $f'(<a>)$.
 
 == ladder tangent
 title: Lire la pente sur une courbe

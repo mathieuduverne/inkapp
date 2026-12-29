@@ -23,7 +23,8 @@ q: $f(x) = x^2$. Simplify $\frac{f(2 + h) - f(2)}{h}$ and deduce $f'(2)$.
 solution:
 - $f(2 + h) = 4 + 4h + h^2$.
 - $\frac{4 + 4h + h^2 - 4}{h} = \frac{4h + h^2}{h} = 4 + h$.
-- When $h$ tends to $0$: $f'(2) = 4$.
+- This is the average rate over a step $h$. The shorter the step, the closer to $4$.
+- That number is called $f'(2)$: $f'(2) = 4$.
 
 == number e4
 q: $f(x) = 5x - 2$. What is $f'(a)$, for any $a$?

@@ -2,7 +2,8 @@
  * derivatives.c - labs on the slope of a curve y = f(x). f is a polynomial.
  *
  * secant: 1: the rate over a step of 1, of 0.1, then the slope, three cells;
- *   2: the rate as a formula in h. Exploring: drag B towards A.
+ *   2: the rate as a formula in h. Exploring: drag B towards A, the rate is
+ *   worked out with its numbers.
  * tangent: turn the line until it touches the curve at A.
  *   1: a parabola; 2: a cubic, quarter slopes.
  * slope-curve: tap the curve of the slopes, among four.
@@ -95,8 +96,8 @@ static void se_make(Lab *l, uint32_t *rng)
 	double *t = l->t;
 	memset(t, 0, sizeof l->t);
 	if (l->play) {
-		t[2] = 0.5, t[0] = -1.5, t[SE_A] = 1;
-		l->p[0] = 2;
+		t[2] = 1, t[SE_A] = 3; /* the cyclist of the course: x^2 metres after x seconds */
+		l->p[0] = 1;
 		return;
 	}
 	bool cubic = l->level == 2 && lab_rand(rng, 0, 1);
@@ -125,7 +126,7 @@ static void se_draw(const Lab *l, LabView *v)
 	char          tex[200], f[80];
 	if (l->play) {
 		double h = l->p[0], b = a + h, m = h ? (poly(t, b) - poly(t, a)) / h : slope_at(t, a), chord[DEG] = { poly(t, a) - m * a, m };
-		lab_plot_square(v, 84);
+		lab_plot(v, -1.6, 5.6, -4, 27);
 		plot_axes(ui, &v->plot, "x", "y");
 		plot_curve(ui, &v->plot, poly, t, dp(ui, 6), 0, GRAY_BLACK);
 		plot_curve(ui, &v->plot, poly, chord, dp(ui, h ? 4 : 8), 0, GRAY_MID);
@@ -137,8 +138,8 @@ static void se_draw(const Lab *l, LabView *v)
 		lab_text(v, a, poly(t, a), 10, 50, FONT_SERIF_ITALIC, "A");
 		lab_handle(v, 0, b, poly(t, b));
 		lab_text(v, b, poly(t, b), -40, -40, FONT_SERIF_ITALIC, "B");
-		if (h) snprintf(tex, sizeof tex, "$\\frac{f(1 + h) - f(1)}{h} = %.4g$", m);
-		else snprintf(tex, sizeof tex, "$f'(1) = %.4g$", m);
+		if (h) snprintf(tex, sizeof tex, "$\\frac{f(%g) - f(%g)}{%g - %g} = \\frac{%g - %g}{%g} = %.4g$", b, a, b, a, poly(t, b), poly(t, a), h, m);
+		else snprintf(tex, sizeof tex, "$f'(%g) = %.4g$", a, m);
 		lab_math(v, tex);
 		return;
 	}

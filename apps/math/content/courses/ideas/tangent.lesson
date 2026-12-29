@@ -13,7 +13,7 @@ lab: secant
 title: From a rate to a slope
 Between $A$ and $B$, the curve climbs at the average rate
 $$\frac{f(a + h) - f(a)}{h}$$
-$h$ is the step from $A$ to $B$. When $h$ goes to $0$, this rate settles on one number: the **derivative** $f'(a)$.
+$h$ is the step from $A$ to $B$. Take $h$ smaller and smaller, never zero: this rate gets closer and closer to one number. We give that number a name, the **derivative** $f'(a)$.
 
 It is the slope of the **tangent**, the line that the curve follows at $A$.
 
@@ -33,10 +33,12 @@ why: This is also how a program checks a gradient: a tiny step, a subtraction, a
 
 == steps algebra
 title: With the letter $h$: $f(x) = x^2$ at $3$
+- We want the slope exactly at $3$, but one point alone gives $\frac{0}{0}$. So we measure a little too far, up to $3 + h$.
 - $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
 - $f(3 + h) - f(3) = 6h + h^2$
 - Divide by $h$: $6 + h$.
-- When $h$ goes to $0$, only $6$ is left: $f'(3) = 6$.
+- This is the average rate over a step $h$. For $h = 0.1$, $0.01$, $0.001$ it is $6.1$, $6.01$, $6.001$.
+- The $6$ does not move. $h$ is the error, because we measured too far: it melts away with the step, and $6$ is left. We call this number $f'(3)$, so $f'(3) = 6$.
 
 == lab letters
 q: Fill in the rate as a formula in $h$, then the slope.
@@ -66,5 +68,5 @@ why: $5 + (-3) \times 0.1 = 4.7$. The slope says how much a small push changes t
 == read keep
 title: What to keep
 - $f'(a)$ is the slope of the curve at $a$.
-- It is what $\frac{f(a + h) - f(a)}{h}$ becomes when $h$ goes to $0$.
+- It is the number that $\frac{f(a + h) - f(a)}{h}$ approaches when the step $h$ gets shorter and shorter.
 - For a small step: $f(a + h) \approx f(a) + h\,f'(a)$.

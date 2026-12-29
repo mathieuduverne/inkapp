@@ -13,7 +13,7 @@ lab: secant
 title: D'un taux à une pente
 Entre $A$ et $B$, la courbe monte au taux moyen
 $$\frac{f(a + h) - f(a)}{h}$$
-$h$ est le pas de $A$ à $B$. Quand $h$ tend vers $0$, ce taux se stabilise sur un nombre : le **nombre dérivé** $f'(a)$.
+$h$ est le pas de $A$ à $B$. Prends $h$ de plus en plus petit, jamais nul : ce taux s'approche de plus en plus d'un nombre. On donne un nom à ce nombre, le **nombre dérivé** $f'(a)$.
 
 C'est la pente de la **tangente**, la droite que la courbe suit en $A$.
 
@@ -33,10 +33,12 @@ why: C'est aussi comme cela qu'un programme vérifie un gradient : un tout petit
 
 == steps algebra
 title: Avec la lettre $h$ : $f(x) = x^2$ en $3$
+- On veut la pente pile en $3$, mais un seul point donne $\frac{0}{0}$. Alors on mesure un peu trop loin, jusqu'à $3 + h$.
 - $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
 - $f(3 + h) - f(3) = 6h + h^2$
 - On divise par $h$ : $6 + h$.
-- Quand $h$ tend vers $0$, il ne reste que $6$ : $f'(3) = 6$.
+- C'est le taux moyen sur un pas $h$. Pour $h = 0.1$, $0.01$, $0.001$, il vaut $6.1$, $6.01$, $6.001$.
+- Le $6$ ne bouge pas. $h$ est l'erreur, parce qu'on a mesuré trop loin : elle fond avec le pas, et il reste $6$. On appelle ce nombre $f'(3)$, donc $f'(3) = 6$.
 
 == lab letters
 q: Écris le taux comme une formule en $h$, puis la pente.
@@ -66,5 +68,5 @@ why: $5 + (-3) \times 0.1 = 4.7$. La pente dit de combien une petite poussée ch
 == read keep
 title: À retenir
 - $f'(a)$ est la pente de la courbe en $a$.
-- C'est ce que devient $\frac{f(a + h) - f(a)}{h}$ quand $h$ tend vers $0$.
+- C'est le nombre dont $\frac{f(a + h) - f(a)}{h}$ s'approche quand le pas $h$ est de plus en plus court.
 - Pour un petit pas : $f(a + h) \approx f(a) + h\,f'(a)$.

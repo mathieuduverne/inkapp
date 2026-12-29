@@ -28,7 +28,7 @@ figure:
 title: Pourquoi la pente de $a^2$ est $2a$
 Prends un carré de côté $a$, et allonge le côté d'un tout petit $h$. L'aire grandit de deux bandes et d'un coin, en gris :
 $$(a + h)^2 - a^2 = 2ah + h^2$$
-La pente, c'est ce changement divisé par $h$ : $\frac{2ah + h^2}{h} = 2a + h$. Fais maintenant rétrécir $h$ jusqu'à presque rien : il reste $2a$.
+La pente, c'est ce changement divisé par $h$ : $\frac{2ah + h^2}{h} = 2a + h$. C'est la pente moyenne sur le pas $h$. Plus le pas est court, plus on est près de $2a$ : c'est la pente pile en $a$.
 
 Exemple : en $a = 5$ avec $h = 0.01$, l'aire passe de $25$ à $25.1001$. Le changement divisé par $h$ vaut $10.01$, proche de $2 \times 5$.
 figure:
