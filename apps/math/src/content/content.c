@@ -183,6 +183,21 @@ static void figure_line(Figure *f, char *line, const char *file, int lineno, Con
 		check_text(l, "figure label", file, lineno, errs);
 		if (*l) c.label = xstrdup(l);
 		figure_add(f, c);
+	} else if (!strcmp(cmd, "stack")) {
+		/* stack A B [label...]: one under the other, to the same scale */
+		char *end1, *end2;
+		c.a = strtod(args, &end1);
+		c.b = strtod(end1, &end2);
+		if (end1 == args || end2 == end1 || !(c.a > 0) || !(c.b >= 0)) {
+			content_errors_add(errs, file, lineno, "figure: 'stack LENGTH EXTRA [label]' expected");
+			return;
+		}
+		f->type = FIGURE_BARS;
+		c.kind  = FIG_STACK;
+		char *l = str_trim(end2);
+		check_text(l, "figure label", file, lineno, errs);
+		if (*l) c.label = xstrdup(l);
+		figure_add(f, c);
 	} else if (!strcmp(cmd, "xlabel")) {
 		free(f->xlabel);
 		f->xlabel = xstrdup(args);
@@ -447,12 +462,12 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 	for (int i = 0; i < it->nhints; i++) check_text(it->hints[i], "hint", file, ln, errs);
 	const Figure *f = it->figure;
 	if (f && f->type != FIGURE_BOXES && f->type != FIGURE_BARS && f->xmin >= f->xmax)
-		content_errors_add(errs, file, ln, "figure needs 'axes xmin xmax ymin ymax', 'boxes', 'bar' or 'numberline'");
+		content_errors_add(errs, file, ln, "figure needs 'axes xmin xmax ymin ymax', 'boxes', 'bar', 'stack' or 'numberline'");
 	if (f && f->type == FIGURE_BOXES && (f->ncells != f->nsize[0] * f->nsize[1] || (f->nside[0] && f->nside[0] != f->nsize[0]) || (f->nside[1] && f->nside[1] != f->nsize[1])))
 		content_errors_add(errs, file, ln, "figure: 'cells' needs one text per box, 'top' one per column and 'left' one per row");
 	for (int i = 0; f && i < f->ncmds; i++)
-		if ((f->cmds[i].kind == FIG_HOP) != (f->type == FIGURE_NUMBERS) || (f->cmds[i].kind == FIG_BAR) != (f->type == FIGURE_BARS) || f->type == FIGURE_BOXES)
-			content_errors_add(errs, file, ln, "figure: 'hop' goes with 'numberline', 'bar' only with other bars, and curves, points and lines with 'axes'");
+		if ((f->cmds[i].kind == FIG_HOP) != (f->type == FIGURE_NUMBERS) || (f->cmds[i].kind == FIG_BAR || f->cmds[i].kind == FIG_STACK) != (f->type == FIGURE_BARS) || (f->type == FIGURE_BARS && f->cmds[i].kind != f->cmds[0].kind) || f->type == FIGURE_BOXES)
+			content_errors_add(errs, file, ln, "figure: 'hop' goes with 'numberline', 'bar' only with other bars, 'stack' with other stacks, and curves, points and lines with 'axes'");
 }
 
 bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *errs)

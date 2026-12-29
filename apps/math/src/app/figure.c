@@ -112,6 +112,33 @@ static void draw_bars(UI *ui, const Figure *f, Rect r)
 	}
 }
 
+/* Lengths to the same scale, one under the other: a part that is the same or
+ * not (shaded), then what comes on top of it (black), its number after it. */
+static void draw_stacks(UI *ui, const Figure *f, Rect r)
+{
+	int    s = dp(ui, 4), ml = 0, step = r.h / MB_MAX(1, f->ncmds), h = MB_MIN(step - dp(ui, 24), dp(ui, 80));
+	double longest = 0;
+	char   buf[24], text[32];
+	for (int i = 0; i < f->ncmds; i++) {
+		if (f->cmds[i].label) ml = dp(ui, 220);
+		longest = MB_MAX(longest, f->cmds[i].a + f->cmds[i].b);
+	}
+	double unit = (r.w - ml - dp(ui, 150)) / longest;
+	for (int i = 0; i < f->ncmds; i++) {
+		const FigCmd *b  = &f->cmds[i];
+		int           x0 = r.x + ml, y = r.y + i * step + (step - h) / 2, a = (int) (unit * b->a), extra = (int) (unit * b->b);
+		if (b->label) label_rich(ui, b->label, r.x + ml / 2 - dp(ui, 10), y + h / 2, ml - dp(ui, 20), false);
+		canvas_round_rect(ui->c, rect_make(x0, y, a, h), 0, GRAY_LIGHT, s, GRAY_BLACK);
+		plot_number(buf, sizeof buf, b->a);
+		label_rich(ui, buf, x0 + a / 2, y + h / 2, a, false);
+		if (!(b->b > 0)) continue;
+		canvas_fill_rect(ui->c, rect_make(x0 + a, y, MB_MAX(extra, dp(ui, 3)), h), GRAY_BLACK);
+		plot_number(buf, sizeof buf, b->b);
+		snprintf(text, sizeof text, "+ %s", buf);
+		label_rich(ui, text, x0 + a + extra + dp(ui, 75), y + h / 2, dp(ui, 140), false);
+	}
+}
+
 int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 {
 	Canvas *c   = ui->c;
@@ -120,6 +147,7 @@ int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 		int  bw = MB_MIN(w, dp(ui, 1000));
 		Rect r  = rect_make(x + (w - bw) / 2, y, bw, h);
 		if (f->type == FIGURE_BOXES) draw_boxes(ui, f, r);
+		else if (f->type == FIGURE_BARS && f->ncmds && f->cmds[0].kind == FIG_STACK) draw_stacks(ui, f, r);
 		else if (f->type == FIGURE_BARS) draw_bars(ui, f, r);
 		else draw_numbers(ui, f, r);
 		return h;
@@ -186,7 +214,7 @@ int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 			last_points = cmd;
 			for (int k = 0; k < cmd->npts; k++) canvas_disc(c, plot_x(&m, cmd->xy[2 * k]), plot_y(&m, cmd->xy[2 * k + 1]), (float) dp(ui, 9), GRAY_BLACK);
 			break;
-		case FIG_HOP: case FIG_BAR: break; /* not on a plot */
+		case FIG_HOP: case FIG_BAR: case FIG_STACK: break; /* not on a plot */
 		case FIG_POINT: {
 			float X = plot_x(&m, cmd->a), Y = plot_y(&m, cmd->b);
 			canvas_disc(c, X, Y, (float) dp(ui, 12), GRAY_BLACK);
