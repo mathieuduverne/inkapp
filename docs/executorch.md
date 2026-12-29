@@ -147,7 +147,7 @@ The package `handwriting` holds `math.pte` and `text.pte` beside the `.seq` file
 
 ## The reader of text: what it costs
 
-@COST@
+The file is 12 MB. The network has the size of the first of the two that read before it, which took 0.2 to 0.3 s for a word and 0.6 to 0.8 s for a line of 500 pixels on the Libra Colour (`recognition: reader 0` in its logs); the second took nearly as long again, and is gone. **Not measured on the Kobo yet** with the new weights.
 
 The app shows "Reading…" meanwhile, and writes the time in the log (`recognition: reader, 22 strokes, 528 pixels wide, … ms`).
 

@@ -15,7 +15,7 @@ A build with ExecuTorch adds `reader.pte`, the reader of text, which
 
 | File | What | Made from | Licence |
 |---|---|---|---|
-| `reader.pt` | Reader of a line of French or English, as a picture | [PP-OCRv6](https://huggingface.co/PaddlePaddle/PP-OCRv6_SIZE_rec_safetensors) (PaddlePaddle, Apache 2.0), its output cut down to our letters, trained further by `tools/reader` on the sets below | CC BY-NC-SA 4.0 (non-commercial use) |
+| `reader.pt` | Reader of a line of French or English, as a picture | [PP-OCRv6](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors) (PaddlePaddle, Apache 2.0), its output cut down to our letters, trained further by `tools/reader` on the sets below | CC BY-NC-SA 4.0 (non-commercial use) |
 
 What `reader.pt` learnt from. None of it is in the repository:
 

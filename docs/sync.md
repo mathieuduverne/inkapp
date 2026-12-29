@@ -97,7 +97,7 @@ The replaced files stay in `old/` for **Go back**. Any published version can als
 
 Kobo's own system is never touched. If nothing starts any more, copy the package `inkapp` over USB.
 
-An update needs about five times the size of the package in free space. `handwriting` is the large one (about 60 MB), as it holds the reader of text ([executorch.md](executorch.md)).
+An update needs about five times the size of the package in free space. `handwriting` is the large one (about 20 MB), as it holds the reader of text ([executorch.md](executorch.md)).
 
 ## Publishing a version
 

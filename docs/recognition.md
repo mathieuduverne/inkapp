@@ -46,7 +46,7 @@ The joined letters are drawn by a script, not by people, so true cursive writing
 
 ## The reader of text
 
-The text line model learnt from lines that a script put together from single letters. On lines people really wrote it falls to 7% exactly right. `reader.pte` reads the *picture* of a line instead, French or English alike. It is PP-OCRv6 @SIZE@ (PaddlePaddle, Apache 2.0), which knew print best, trained further on 625,000 lines that look like the ink of the Kobo: [tools/reader](../tools/reader/README.md) lists where they come from and how to do it again.
+The text line model learnt from lines that a script put together from single letters. On lines people really wrote it falls to 7% exactly right. `reader.pte` reads the *picture* of a line instead, French or English alike. It is PP-OCRv6 small (PaddlePaddle, Apache 2.0), which knew print best, trained further on 625,000 lines that look like the ink of the Kobo: [tools/reader](../tools/reader/README.md) lists where they come from and how to do it again.
 
 For each line of writing (`lines.c`):
 
@@ -60,7 +60,14 @@ Formulas stay with `math.seq`. Without the file, or without ExecuTorch, text goe
 
 Lines by people who are in no training set, drawn by the app's own code, read with the word lists. Before: the two ready-made networks of the versions up to handwriting v0.1.0, which voted.
 
-@TABLE@
+| 200 lines of each | Before: lines exact | characters | Now: lines exact | characters |
+|---|---|---|---|---|
+| Short French sentences | 43% | 90% | **69%** | **96%** |
+| Short English sentences | 55% | 93% | **69%** | **96%** |
+| BRUSH, English | 21% | 84% | **38%** | **91%** |
+| IAM-OnDB, English | 39% | 94% | **41%** | 94% |
+
+These are the figures of a first, short training (87,000 lines seen).
 
 The short sentences are made of pieces that those people wrote, because no French with pen strokes exists: real quick notes can be harder. A word that is in neither list (a name) is the usual mistake.
 
