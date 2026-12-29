@@ -1,0 +1,104 @@
+# Écrit pour cette application.
+id: sequences-ex0
+title: Pas à pas : suites
+see: school-courses/sequences
+summary: D'un terme au suivant
+minutes: 12
+
+== ladder next
+title: Quel est le suivant ?
+
+rung: Trouve le suivant
+with: a = 1..9, r = 2..7
+q: $<a>, <a+r>, <a+2*r>, <a+3*r>, ?$
+answer: <a+4*r>
+hint: Combien ajoute-t-on à chaque fois ?
+solution:
+- $<a+r> - <a> = <r>$.
+- $<a+3*r> + <r> = <a+4*r>$.
+
+rung: Écrit comme une règle
+with: a = 1..9, r = 2..7
+q: $u_0 = <a>$ et $u_{n+1} = u_n + <r>$. Combien vaut $u_2$ ?
+answer: <a+2*r>
+hint: Pars de $<a>$ et fais deux pas de $<r>$.
+solution:
+- $u_1 = <a> + <r> = <a+r>$.
+- $u_2 = <a+r> + <r> = <a+2*r>$.
+
+rung: Sauter loin devant
+with: a = 1..9, r = 2..7, n = 10 | 20 | 100
+q: $u_0 = <a>$, et chaque pas ajoute $<r>$. Combien vaut $u_{<n>}$ ?
+answer: <a+n*r>
+hint: $<n>$ pas de $<r>$ : inutile de tous les écrire.
+solution:
+- $u_{<n>} = <a> + <n> \times <r>$.
+- $= <a> + <n*r> = <a+n*r>$.
+
+rung: Une règle à deux calculs
+with: a = 1..4, q = 2..3, b = 1..4
+q: $u_0 = <a>$ et $u_{n+1} = <q>u_n - <b>$. Combien vaut $u_2$ ?
+answer: <q*(q*a-b)-b>
+hint: D'abord $u_1 = <q> \times <a> - <b>$.
+solution:
+- $u_1 = <q> \times <a> - <b> = <q*a-b>$.
+- $u_2 = <q> \times <~q*a-b> - <b> = <q*(q*a-b)-b>$.
+
+== ladder times
+title: Toujours multiplier
+
+rung: Trouve le suivant
+with: a = 1..5, q = 2..3
+q: $<a>, <a*q>, <a*q*q>, <a*q^3>, ?$
+answer: <a*q^4>
+hint: Par combien chaque terme est-il multiplié ?
+solution:
+- $<a*q> \div <a> = <q>$.
+- $<a*q^3> \times <q> = <a*q^4>$.
+
+rung: Avec les puissances
+with: a = 2..6, q = 2 | 3 | 10, n = 2 | 3
+q: $u_0 = <a>$ et chaque pas multiplie par $<q>$. Combien vaut $u_<n>$ ?
+answer: <a*q^n>
+hint: $<n>$ pas : multiplie par $<q>^<n>$.
+solution:
+- $<q>^<n> = <q^n>$.
+- $<a> \times <q^n> = <a*q^n>$.
+
+rung: Un pourcentage chaque année
+with: p = 10 | 20 | 50, a = 100 | 200 | 400
+q: $<a>$ euros augmentent de $<p>\,\%$ chaque année. Combien après **deux** ans ?
+answer: <a*(1+p/100)^2>
+hint: Chaque année multiplie par $<1+p/100>$.
+hint: Après un an : $<a*(1+p/100)>$.
+solution:
+- $<a> \times <1+p/100> = <a*(1+p/100)>$.
+- $<a*(1+p/100)> \times <1+p/100> = <a*(1+p/100)^2>$.
+
+== ladder limit
+title: S'approcher de plus en plus
+
+rung: Diviser par très grand
+with: c = 2..9
+q: $\frac{<c>}{n}$ pour $n = 10, 100, 1000$ donne $<c/10>$, $<c/100>$, $<c/1000>$. De quel nombre s'approche-t-on ?
+answer: 0
+hint: Le même gâteau, de plus en plus de monde.
+solution:
+- La part devient aussi petite qu'on veut : la limite est $0$.
+
+rung: Quelque chose reste
+with: a = 2..9, c = 2..9
+q: De quel nombre s'approche $<a> + \frac{<c>}{n}$ quand $n$ grandit ?
+answer: <a>
+hint: $\frac{<c>}{n}$ tend vers $0$. Que reste-t-il ?
+solution:
+- $<a> + 0 = <a>$.
+
+rung: Un petit pas h
+with: a = 2..9
+q: $h$ est un petit pas qu'on rend aussi petit qu'on veut. De quel nombre s'approche $<a> + h$ ?
+answer: <a>
+hint: Essaie $h = 0.1$, puis $h = 0.01$.
+solution:
+- $<a+0.1>$, $<a+0.01>$, $<a+0.001>$...
+- On s'approche de $<a>$. C'est tout ce qu'il faut pour le chapitre suivant.

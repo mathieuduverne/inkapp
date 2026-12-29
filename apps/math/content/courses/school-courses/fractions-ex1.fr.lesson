@@ -25,6 +25,7 @@ why: $\frac{6}{10} = \frac{3}{5} = \frac{9}{15}$.
 title: Additionner
 q: Calcule $\frac{3}{8} + \frac{1}{4}$, sous forme de fraction.
 answer: 5/8
+hint: Coupe le quart en deux : $\frac{1}{4}$, c'est combien de huitièmes ?
 why: $\frac{1}{4} = \frac{2}{8}$, et $\frac{3}{8} + \frac{2}{8} = \frac{5}{8}$.
 
 == number e4
@@ -38,18 +39,21 @@ why: $\frac{3}{18} - \frac{10}{18} = -\frac{7}{18}$.
 title: Avec un nombre entier
 q: Calcule $2 - \frac{3}{5}$, sous forme de fraction.
 answer: 7/5
+hint: Écris $2$ en cinquièmes : $2 = \frac{10}{5}$.
 why: $\frac{10}{5} - \frac{3}{5} = \frac{7}{5}$.
 
 == number e6
 title: Multiplier
 q: Calcule $\frac{4}{9} \times \frac{3}{8}$, simplifié.
 answer: 1/6
+hint: Haut fois haut, bas fois bas. Tu peux simplifier avant : $4$ va dans $8$, $3$ va dans $9$.
 why: $\frac{4 \times 3}{9 \times 8} = \frac{12}{72} = \frac{1}{6}$.
 
 == number e7
 title: « De »
 q: Combien font les $\frac{3}{5}$ de $40$ ?
 answer: 24
+hint: D'abord un cinquième de $40$. Puis prends-en trois.
 why: $\frac{3}{5} \times 40 = \frac{120}{5} = 24$.
 
 == number e8
@@ -72,12 +76,14 @@ why: $\frac{2}{3} = \frac{16}{24}$ et $\frac{5}{8} = \frac{15}{24}$, toutes deux
 title: Pourcentage d'un nombre
 q: Calcule $15\,\%$ de $80$.
 answer: 12
+hint: $10\,\%$ de $80$ font $8$. Et $5\,\%$, c'est la moitié.
 why: $0.15 \times 80 = 12$.
 
 == number e11
 title: Diminuer
 q: Par quel nombre multiplie-t-on un prix qui baisse de $35\,\%$ ?
 answer: 0.65
+hint: On part de $100\,\%$ et on enlève $35\,\%$. Combien reste-t-il ?
 why: $1 - 0.35 = 0.65$ : il reste $65\,\%$ du prix.
 
 == number e12

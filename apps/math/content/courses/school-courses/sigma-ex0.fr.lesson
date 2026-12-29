@@ -1,0 +1,106 @@
+# Écrit pour cette application.
+id: sigma-ex0
+title: Pas à pas : le symbole somme
+see: school-courses/sigma
+summary: Une colonne à la fois
+minutes: 14
+
+== ladder read
+title: Dérouler une somme
+
+rung: Additionne la liste
+with: a = 1..9, b = 1..9, c = 1..9
+q: $x_1 = <a>$, $x_2 = <b>$, $x_3 = <c>$. $\sum_{i=1}^{3} x_i = ?$
+figure:
+  boxes 3 3 3 | 1 1
+  left $i$ | $x_i$
+  cells 1 | 2 | 3 | *<a> | *<b> | *<c>
+  height 180
+answer: <a+b+c>
+hint: $\Sigma$ dit seulement : additionne tout, du premier au troisième.
+solution:
+- $x_1 + x_2 + x_3 = <a> + <b> + <c> = <a+b+c>$.
+
+rung: Un seul terme
+with: k = 2..9, n = 2..6
+q: Dans $\sum <k>i$, qu'écris-tu dans la colonne $i = <n>$ ?
+answer: <k*n>
+hint: $<k>i$ veut dire $<k> \times i$.
+solution:
+- $<k> \times <n> = <k*n>$.
+
+rung: Toute la somme
+with: k = 2..5
+q: $\sum_{i=1}^{3} <k>i = ?$
+figure:
+  boxes 3 3 3 | 1 1
+  left $i$ | $<k>i$
+  cells 1 | 2 | 3 | *<k> | *? | *?
+  height 180
+answer: <6*k>
+hint: Trois colonnes : $<k> \times 1$, $<k> \times 2$, $<k> \times 3$.
+solution:
+- $<k> + <2*k> + <3*k> = <6*k>$.
+
+rung: Deux calculs par colonne
+with: k = 2..4, b = 1..5
+q: $\sum_{i=1}^{3} (<k>i + <b>) = ?$
+answer: <6*k+3*b>
+hint: Colonne $1$ : $<k> \times 1 + <b> = <k+b>$. Fais pareil pour $2$ et $3$.
+solution:
+- Les colonnes : $<k+b>$, $<2*k+b>$, $<3*k+b>$.
+- $<k+b> + <2*k+b> + <3*k+b> = <6*k+3*b>$.
+
+rung: Des carrés, et un autre départ
+with: s = 2..3, n = s+2
+q: $\sum_{i=<s>}^{<n>} i^2 = ?$
+answer: <s*s+(s+1)^2+n*n>
+hint: Commence à $i = <s>$ : la première colonne est $<s>^2 = <s*s>$.
+solution:
+- $<s>^2 + <s+1>^2 + <n>^2 = <s*s> + <(s+1)^2> + <n*n>$.
+- $= <s*s+(s+1)^2+n*n>$.
+
+== ladder rules
+title: Ce qui ne change pas
+
+rung: Partout le même nombre
+with: c = 2..9, n = 4..5
+q: Chaque colonne contient $<c>$, et il y a $<n>$ colonnes : $\sum_{i=1}^{<n>} <c> = ?$
+figure:
+  boxes 2 2 2 2 | 1 1
+  left $i$ | 
+  cells 1 | 2 | 3 | ... | *<c> | *<c> | *<c> | *...
+  height 180
+answer: <c*n>
+hint: Ajoute $<c>$, $<n>$ fois.
+solution:
+- Il n'y a pas de $i$ à remplacer : chaque colonne vaut $<c>$.
+- $<n> \times <c> = <c*n>$.
+
+rung: Fixe, ou qui change ?
+with: n = 3..8
+q: Quelle somme peut s'écrire « $<n>$ fois un seul nombre » ?
+- [x] $\sum_{i=1}^{<n>} c$
+- [ ] $\sum_{i=1}^{<n>} x_i$
+hint: Cherche la somme où rien ne porte de $i$.
+why: $c$ n'a pas de $i$ : il est le même dans chaque colonne, donc la somme vaut $<n>c$. $x_i$ change d'une colonne à l'autre : il faut les additionner un par un.
+
+rung: Sortir le nombre devant
+with: k = 2..9, s = 5..20
+q: Tu sais que $\sum x_i = <s>$. Combien vaut $\sum <k>x_i$ ?
+answer: <k*s>
+hint: Chaque terme est $<k>$ fois plus grand. Et le total ?
+solution:
+- $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- $<k> \times <s> = <k*s>$.
+
+rung: Les deux à la fois
+with: n = 3..6, s = 10..25, c = 1..5, k = 2..4
+q: Il y a $<n>$ valeurs et $\sum x_i = <s>$. Combien vaut $\sum (<k>x_i - <c>)$ ?
+answer: <k*s-n*c>
+hint: Sépare : $<k>\sum x_i - \sum <c>$.
+hint: $<c>$ est ajouté $<n>$ fois : $\sum <c> = <n*c>$.
+solution:
+- $<k> \times <s> = <k*s>$.
+- $<n> \times <c> = <n*c>$.
+- $<k*s> - <n*c> = <k*s-n*c>$.

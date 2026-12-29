@@ -63,6 +63,7 @@ $$\hat{b}_1 = \frac{S_{xy}}{S_{xx}} \qquad \hat{b}_0 = \bar{y} - \hat{b}_1 \bar{
 == number 6
 q: Un jeu de données a $S_{xy} = 13$ et $S_{xx} = 10$. Quelle est la pente $\hat{b}_1$ ?
 answer: 1.3
+hint: La pente est $S_{xy}$ divisé par $S_{xx}$.
 why: $\hat{b}_1 = 13 / 10 = 1.3$.
 
 == number 7
@@ -81,6 +82,7 @@ q: Si les grands $x$ vont plutôt avec de petits $y$, la pente $\hat{b}_1$ est..
 - [ ] positive
 - [x] négative
 - [ ] nulle
+hint: Quand $x$ monte, $y$ descend. De quel côté penche une telle droite ?
 why: Alors $(x_i - \bar{x})$ et $(y_i - \bar{y})$ ont plutôt des signes opposés, donc $S_{xy} < 0$.
 
 == write 10

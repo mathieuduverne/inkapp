@@ -13,6 +13,7 @@ $$\hat{y} = \hat{b}_0 + \hat{b}_1 x$$
 == number 2
 q: Avec $\hat{y} = 2.1 + 1.3x$, prédis les ventes pour $x = 6$.
 answer: 9.9
+hint: Mets $6$ à la place de $x$. La multiplication d'abord.
 why: $2.1 + 1.3 \times 6 = 2.1 + 7.8 = 9.9$.
 
 == read 3
@@ -26,6 +27,7 @@ q: Avec des données pour $x$ de $1$ à $5$, quelle prédiction est la plus fiab
 - [x] $x = 3.5$
 - [ ] $x = 6$
 - [ ] $x = 50$
+hint: Autour duquel de ces $x$ a-t-on déjà vu des boutiques ?
 why: $3.5$ est dans la plage observée. $50$ est dix fois au-delà de tout ce qu'on a vu : rien ne dit que la droite tient encore là.
 
 == read 5
@@ -46,6 +48,7 @@ Pourquoi $n - 2$ et pas $n$ ? Avec **deux** points, la droite passe par les deux
 q: Données de la boutique : $SSE = 1.1$ et $n = 5$. Calcule $\hat{\sigma}^2 = \frac{SSE}{n - 2}$ (deux décimales).
 answer: 1.1/3
 tolerance: 0.01
+hint: $n - 2 = 3$ : divise $1.1$ par $3$.
 why: $1.1 / 3 \approx 0.37$.
 
 == steps 7
@@ -66,6 +69,7 @@ q: $T \approx 6.8$ et le seuil est $3.182$. Que conclut-on ?
 - [x] Il est très peu probable que la pente soit due au hasard : le lien entre publicité et ventes est significatif
 - [ ] La pente est due au hasard
 - [ ] On ne peut rien dire avec 5 points
+hint: Compare les deux nombres. Au-delà du seuil, le hasard seul n'y arrive presque jamais.
 why: $6.8 > 3.182$, donc on rejette l'hypothèse « la pente est nulle ». C'est un test de significativité. Il dit que le lien n'est pas dû à la chance, pas que la publicité en est la cause.
 
 == read 9

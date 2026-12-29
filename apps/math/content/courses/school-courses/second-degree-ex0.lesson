@@ -1,0 +1,108 @@
+# Written for this app.
+id: second-degree-ex0
+title: Step by step: squares and parabolas
+see: school-courses/second-degree
+summary: From a square to the discriminant
+minutes: 14
+
+== ladder square
+title: Undoing a square
+
+rung: Two answers
+with: a = 2..10
+q: $x^2 = <a*a>$ has two solutions. Give the **negative** one.
+answer: <-a>
+hint: $<a> \times <a> = <a*a>$, and $(-<a>) \times (-<a>)$ too.
+solution:
+- $x = <a>$ or $x = -<a>$: a number and its opposite have the same square.
+
+rung: A bracket squared
+with: a = 2..6, b = 1..5
+q: $(x - <b>)^2 = <a*a>$. Give the **largest** solution.
+answer: <a+b>
+hint: The bracket is worth $<a>$ or $-<a>$.
+solution:
+- $x - <b> = <a>$ gives $x = <a+b>$.
+- $x - <b> = -<a>$ gives $x = <b-a>$, which is smaller.
+
+rung: Free the square first
+with: k = 2..5, a = 2..6, c = 1..9
+q: $<k>x^2 + <c> = <k*a*a+c>$. Give the positive solution.
+answer: <a>
+hint: Undo $+<c>$, then $\times <k>$: you get $x^2$ alone.
+solution:
+- $<k>x^2 = <k*a*a>$.
+- $x^2 = <a*a>$.
+- $x = <a>$.
+
+== ladder vertex
+title: The top or bottom of a parabola
+
+rung: Read it
+with: h = 1..4, k = 1..3
+q: Below, a parabola. For which $x$ is it lowest?
+figure:
+  axes -1 6 0 8
+  xlabel x
+  ylabel y
+  curve (x-<h>)^2 + <k>
+  height 320
+answer: <h>
+hint: Find the bottom of the bowl, then go down to the horizontal axis.
+solution:
+- The bottom is at $x = <h>$, at height $<k>$.
+
+rung: Read the formula
+with: h = 1..9, k = 1..9, h != k
+q: $f(x) = (x - <h>)^2 + <k>$. For which $x$ is it lowest?
+answer: <h>
+hint: A square is never negative. When is it $0$?
+solution:
+- $(x - <h>)^2 = 0$ when $x = <h>$. Everywhere else you add something.
+
+rung: With the formula
+with: a = 1 | 2 | 3, h = 1..6, b = -2*a*h, c = 1..9
+q: $f(x) = <*a>x^2 - <-b>x + <c>$. The vertex is at $x = -\frac{b}{2a}$. Compute it.
+answer: <h>
+hint: $a = <a>$ and $b = <b>$, with its sign.
+solution:
+- $-\frac{<b>}{2 \times <a>} = \frac{<-b>}{<2*a>} = <h>$.
+
+== ladder roots
+title: Solving with the discriminant
+
+rung: Compute the discriminant
+with: r = 1..4, s = 5..8, b = -(r+s), c = r*s
+q: $x^2 - <-b>x + <c> = 0$. Compute $\Delta = b^2 - 4ac$.
+answer: <b*b-4*c>
+hint: $a = 1$, $b = <b>$, $c = <c>$.
+solution:
+- $(<b>)^2 = <b*b>$, $4 \times 1 \times <c> = <4*c>$.
+- $\Delta = <b*b> - <4*c> = <b*b-4*c>$.
+
+rung: How many solutions?
+with: s = 0..2, k = 2..5, d = (s-1)*k*k
+q: You found $\Delta = <d>$. How many solutions does the equation have?
+answer: <s>
+hint: Positive: two. Zero: one. Negative: none.
+solution:
+- $\sqrt{\Delta}$ only exists if $\Delta$ is not negative. Number of solutions here: $<s>$.
+
+rung: The last step
+with: r = 1..4, s = 5..8, b = -(r+s), d = (s-r)^2
+q: $a = 1$, $b = <b>$ and $\Delta = <d>$. Compute the largest solution, $\frac{-b + \sqrt{\Delta}}{2a}$.
+answer: <s>
+hint: $\sqrt{<d>} = <s-r>$ and $-b = <-b>$.
+solution:
+- $\frac{<-b> + <s-r>}{2} = \frac{<2*s>}{2} = <s>$.
+
+rung: From start to finish
+with: r = -4..3, s = 4..7, r != 0, b = -(r+s), c = r*s, b != 0, abs(b) != 1
+q: $x^2 <+b>x <+c> = 0$. Give the largest solution.
+answer: <s>
+hint: First $\Delta = b^2 - 4ac$ with $b = <b>$ and $c = <c>$.
+hint: $\Delta = <(s-r)^2>$, $\sqrt{\Delta} = <s-r>$.
+solution:
+- $\Delta = (<b>)^2 - 4 \times <~c> = <(s-r)^2>$.
+- $\sqrt{\Delta} = <s-r>$.
+- $x = \frac{<-b> + <s-r>}{2} = <s>$.

@@ -14,6 +14,7 @@ The little 2 is called an *exponent*. It says how many copies of the number you 
 == number 2
 q: Compute $7^2$.
 answer: 49
+hint: A square of side $7$: how many little squares are in it?
 why: $7^2 = 7 \times 7 = 49$.
 
 == read 3
@@ -72,7 +73,7 @@ Squaring *punishes big errors heavily*. Keep this in mind: it explains why a sin
 q: An error of $3$ and an error of $-4$: what is the sum of their squares?
 answer: 25
 hint: Square each one first: $3^2$ and $(-4)^2$.
-why: $3^2 + (-4)^2 = 9 + 16 = 25$.
+why: $3^2 + (-4)^2 = 9 + 16 = 25$. The error is the number $-4$, minus sign included: it is the whole $-4$ that we square, so it goes in brackets. Without them, $-4^2 = -16$.
 
 == read error-picture
 title: Errors on a picture
@@ -123,10 +124,11 @@ hint: Each square has area $9$, so the sum of squares is $36$ and $n = 4$.
 why: $\sqrt{36 / 4} = \sqrt{9} = 3$. Every point is $3$ away, and the RMSE gives back exactly that distance, in the same units as $y$.
 
 == write 11
-q: Another line has errors $1, -2, 3, -2$ on four points. Compute their sum, then the sum of their squares, then the typical error. Which number says that the line is not perfect?
-hint: Draw the four squares if it helps: their areas are $1$, $4$, $9$ and $4$.
+q: Another line has errors $1, -1, 7, -7$ on four points. Compute their sum, then the sum of their squares, then the typical error. Which number says that the line is not perfect?
+hint: Draw the four squares if it helps: their areas are $1$, $1$, $49$ and $49$.
+hint: Typical error: divide the total area by $4$, then take the square root.
 solution:
-- Sum: $1 - 2 + 3 - 2 = 0$. The errors cancel out!
-- Sum of squares: $1 + 4 + 9 + 4 = 18$, the total area of the squares.
-- Typical error: $\sqrt{18 / 4} = \sqrt{4.5} \approx 2.12$.
+- Sum: $1 - 1 + 7 - 7 = 0$. The errors cancel out!
+- Sum of squares: $1 + 1 + 49 + 49 = 100$, the total area of the squares.
+- Typical error: $\sqrt{100 / 4} = \sqrt{25} = 5$.
 - Only the squares (and their root) show that the line makes mistakes. That is why we square.

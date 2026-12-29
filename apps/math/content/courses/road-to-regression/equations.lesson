@@ -29,32 +29,106 @@ answer: 3
 hint: Add $x$ to both sides, then subtract $2$.
 why: $5 = 2 + x$, so $x = 3$.
 
+== ladder practice
+title: Find x
+
+rung: What was added?
+with: x1 = 2..12, a = 2..9
+q: $x + <a> = <x1+a>$. What is $x$?
+figure:
+  bar 1 0 $x + <a>$
+  bar 1 1 $<x1+a>$
+  height 200
+answer: <x1>
+hint: Take $<a>$ away from both sides.
+solution:
+- $x = <x1+a> - <a> = <x1>$.
+- Check: $<x1> + <a> = <x1+a>$.
+
+rung: What was multiplied?
+with: x1 = 2..12, a = 2..9
+q: $<a>x = <a*x1>$. What is $x$?
+figure:
+  bar <a> 1 $<a*x1>$
+  height 150
+answer: <x1>
+hint: $<a>x$ is $<a>$ equal parts. How much is one?
+solution:
+- $x = <a*x1> \div <a> = <x1>$.
+
+rung: Two steps
+with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
+q: $<a>x + <b> = <c>$. What is $x$?
+answer: <x1>
+hint: First get rid of $+<b>$: take $<b>$ away from both sides.
+hint: $<a>x = <a*x1>$. Now divide.
+solution:
+- $<a>x = <c> - <b> = <a*x1>$.
+- $x = <a*x1> \div <a> = <x1>$.
+- Check: $<a> \times <x1> + <b> = <c>$.
+
+rung: A minus in front of x
+with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
+q: $<b> - <*a>x = <c>$. What is $x$?
+answer: <x1>
+hint: Add $<*a>x$ to both sides: the minus sign disappears.
+hint: $<b> = <c> + <*a>x$.
+solution:
+- $<b> = <c> + <*a>x$.
+- $<*a>x = <b> - <c> = <a*x1>$.
+- $x = <x1>$.
+
+rung: x on both sides
+with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
+q: $<a>x + <b> = <c>x + <d>$. What is $x$?
+answer: <x1>
+hint: Take $<c>x$ away from both sides, so that $x$ is on one side only.
+hint: $<a-c>x + <b> = <d>$.
+solution:
+- $<a-c>x + <b> = <d>$.
+- $<a-c>x = <d-b>$.
+- $x = <x1>$.
+
 == read 5
 title: When a product is zero
-If a product equals zero, one of its factors must be zero:
-$$k \times u = 0 \text{ with } k \ne 0 \implies u = 0$$
-This saves a lot of work. For example $-4(7 - 2a) = 0$ means $7 - 2a = 0$.
+You have $4$ identical bags of marbles, and **no marble** in all. How many in each bag? None, of course. $4$ times something can only be $0$ if that something is $0$.
+
+It is the same here:
+$$-4 \times (7 - 2a) = 0$$
+$-4$ is not zero. So the bracket is: $7 - 2a = 0$. No need to expand anything.
+
+It works **only with zero**. If $4$ bags hold $12$ marbles, a bag holds $3$, not $12$.
+figure:
+  boxes 1 1 1 1 | 1
+  left $4 \times$
+  cells *? | *? | *? | *?
+  height 170
 
 == number 6
 q: Solve $-4(7 - 2a) = 0$.
 answer: 3.5
+hint: Four empty bags: $-4$ is not zero. Then which part is?
 hint: The factor $-4$ is not zero, so the bracket must be: $7 - 2a = 0$.
 why: $7 - 2a = 0$ gives $2a = 7$, so $a = 3.5$. You can type decimals with a point, or as a fraction like 7/2.
 
 == read 7
-title: Letters that stand for numbers
-In statistics the "numbers" are often letters, like $n$ or $\bar{y}$. The rules do not change: treat them as fixed numbers.
+title: Why letters instead of numbers?
+Suppose you share $30$ euros between $5$ people: $5 \times a = 30$, so $a = 30 \div 5 = 6$. Tomorrow it is $42$ euros and $7$ people, and you start again.
 
-For example, to solve $\sum y_i = n \cdot a$ for $a$, divide both sides by $n$:
-$$a = \frac{\sum y_i}{n}$$
+With letters, you do it **once for all**. Call the total $T$ and the number of people $n$:
+$$n \times a = T \quad\text{so}\quad a = \frac{T}{n}$$
+The move is the same: divide both sides by the number in front of $a$. There is nothing to learn by heart. A letter here is a number that you do not know yet.
+
+In statistics the total is written $\sum y_i$. So $\sum y_i = n \cdot a$ gives $a = \frac{\sum y_i}{n}$: it is the mean.
 
 == choice 8
-q: Solve $b_0 + b_1 \bar{x} = \bar{y}$ for $b_0$.
+q: Now with the letters of a line. Solve $b_0 + b_1 \bar{x} = \bar{y}$ for $b_0$.
 - [x] $b_0 = \bar{y} - b_1 \bar{x}$
 - [ ] $b_0 = \bar{y} + b_1 \bar{x}$
 - [ ] $b_0 = \frac{\bar{y}}{b_1 \bar{x}}$
+hint: With numbers: $b_0 + 6 = 10$. What do you do to both sides?
 hint: Subtract $b_1 \bar{x}$ from both sides.
-why: This is the formula for the intercept of the regression line. You just derived it!
+why: Like $b_0 + 6 = 10$, which gives $b_0 = 10 - 6$. What is it for? Once you know the slope $b_1$ and the two means, this line gives you the start $b_0$ in one subtraction, for any data. You will use it to draw the best line.
 
 == write 9
 q: Solve $-2(10 - 3b) = 4$ and check your answer.

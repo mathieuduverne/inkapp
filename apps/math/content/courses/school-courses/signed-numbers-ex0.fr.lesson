@@ -1,0 +1,143 @@
+# Écrit pour cette application.
+id: signed-numbers-ex0
+title: Pas à pas : signes et priorités
+see: school-courses/signed-numbers
+summary: Très facile d'abord, puis un peu plus dur à chaque palier
+minutes: 12
+
+== ladder add
+title: Additionner avec des signes
+
+rung: Suis la flèche
+with: a = 1..5, b = 2..9, b > a
+q: Tu pars de $-<a>$ et tu montes de $<b>$. Où arrives-tu ?
+figure:
+  numberline -6 9
+  hop <-a> <b-a> $+<b>$
+  height 260
+answer: <b-a>
+hint: Compte les pas sur la droite en dessous, en partant de $-<a>$.
+solution:
+- Il faut $<a>$ pas pour arriver à $0$.
+- Il reste $<b> - <a> = <b-a>$ pas : tu arrives à $<b-a>$.
+
+rung: On descend
+with: a = 1..6, b = 2..9, b > a
+q: $<a> - <b> = ?$
+figure:
+  numberline -9 7
+  hop <a> <a-b> $-<b>$
+  height 260
+answer: <a-b>
+hint: Pars de $<a>$ et descends de $<b>$ pas : tu passes sous $0$.
+solution:
+- $<a>$ pas vers le bas mènent à $0$.
+- Il reste $<b> - <a> = <b-a>$ pas à descendre : $<a-b>$.
+
+rung: Deux pertes
+with: a = 2..9, b = 2..9
+q: $-<a> - <b> = ?$
+answer: <-a-b>
+hint: Tu dois $<a>$ euros, puis encore $<b>$. Combien dois-tu en tout ?
+solution:
+- Les deux descendent, donc les tailles s'ajoutent : $<a> + <b> = <a+b>$.
+- C'est toujours une dette : $<-a-b>$.
+
+rung: Enlever une dette
+with: a = 2..9, b = 2..9
+q: $<a> - (-<b>) = ?$
+answer: <a+b>
+hint: On t'enlève une dette de $<b>$ euros. Es-tu plus riche ou plus pauvre ?
+solution:
+- Enlever $-<b>$, c'est ajouter $<b>$.
+- $<a> + <b> = <a+b>$.
+
+rung: Tout ensemble
+with: a = 2..9, b = 2..9, c = 2..9, s = b-a-c, s != 0
+q: $-<a> - (-<b>) - <c> = ?$
+answer: <s>
+hint: Enlève d'abord le double signe : $-(-<b>)$ donne $+<b>$.
+hint: $-<a> + <b> = <b-a>$. Il reste un pas.
+solution:
+- $-(-<b>) = +<b>$, donc la ligne devient $-<a> + <b> - <c>$.
+- $-<a> + <b> = <b-a>$.
+- $<b-a> - <c> = <s>$.
+
+== ladder times
+title: Multiplier avec des signes
+
+rung: Plusieurs dettes
+with: a = 2..5, b = 2..9
+q: $<a> \times (-<b>) = ?$
+answer: <-a*b>
+hint: C'est $<a>$ dettes de $<b>$ euros.
+solution:
+- $<a> \times <b> = <a*b>$.
+- Des dettes restent des dettes : $<-a*b>$.
+
+rung: Deux signes moins
+with: a = 2..9, b = 2..9
+q: $(-<a>) \times (-<b>) = ?$
+answer: <a*b>
+hint: Deux signes moins s'annulent.
+solution:
+- Le signe : moins fois moins donne plus.
+- La taille : $<a> \times <b> = <a*b>$.
+
+rung: Compte les signes moins
+with: a = 2..4, b = 2..4, c = 2..4, k = 1 | -1
+q: $(-<a>) \times (-<b>) \times <~k*c> = ?$
+answer: <a*b*k*c>
+hint: Fais seulement les deux premiers : $(-<a>) \times (-<b>) = <a*b>$.
+solution:
+- $(-<a>) \times (-<b>) = <a*b>$.
+- $<a*b> \times <~k*c> = <a*b*k*c>$.
+
+rung: Diviser
+with: b = 2..9, q = 2..9, k = 1 | -1
+q: $<-b*q> \div <~k*b> = ?$
+answer: <-q*k>
+hint: Même règle des signes que pour $\times$. D'abord la taille : $<b*q> \div <b>$.
+solution:
+- La taille : $<b*q> \div <b> = <q>$.
+- Le signe : deux signes pareils donnent plus, deux signes différents donnent moins. La réponse est $<-q*k>$.
+
+== ladder order
+title: Quel calcul en premier ?
+
+rung: Choisis
+with: a = 2..9, b = 2..9, c = 2..9, a != b
+q: Dans $<a> + <b> \times <c>$, que calcules-tu en premier ?
+- [x] $<b> \times <c>$
+- [ ] $<a> + <b>$
+hint: Trois paquets de six bonbons plus deux bonbons : tu comptes d'abord les paquets.
+why: $\times$ passe avant $+$ : $<b> \times <c> = <b*c>$, puis $<a> + <b*c> = <a+b*c>$.
+
+rung: Fois avant plus
+with: a = 2..9, b = 2..5, c = 2..5
+q: $<a> + <b> \times <c> = ?$
+answer: <a+b*c>
+hint: D'abord $<b> \times <c>$.
+solution:
+- $<b> \times <c> = <b*c>$.
+- $<a> + <b*c> = <a+b*c>$.
+
+rung: Les parenthèses gagnent
+with: a = 2..6, b = 2..9, c = 1..8, c < b
+q: $<a> \times (<b> - <c>) = ?$
+answer: <a*(b-c)>
+hint: Calcule d'abord la parenthèse : $<b> - <c>$.
+solution:
+- $<b> - <c> = <b-c>$.
+- $<a> \times <b-c> = <a*(b-c)>$.
+
+rung: Avec un moins devant
+with: a = 2..9, b = 2..5, c = 1..4, d = 5..9
+q: $<a> - <b> \times (<c> - <d>) = ?$
+answer: <a-b*(c-d)>
+hint: D'abord la parenthèse : $<c> - <d> = <c-d>$.
+hint: Puis $<b> \times (<c-d>) = <b*(c-d)>$.
+solution:
+- La parenthèse : $<c> - <d> = <c-d>$.
+- Le produit : $<b> \times (<c-d>) = <b*(c-d)>$.
+- $<a> - (<b*(c-d)>) = <a> + <b*(d-c)> = <a-b*(c-d)>$.

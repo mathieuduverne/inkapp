@@ -10,30 +10,35 @@ minutes: 10
 title: Simple mean
 q: Compute the mean of $12$, $7$, $10$, $13.5$, $10.5$, $8.5$, $13$ and $4.5$.
 answer: 9.875
+hint: Add the eight values, then divide by $8$.
 why: Sum: $79$, divided by $8$: $9.875$.
 
 == number e2
 title: Deviations from the mean
 q: With a mean of $10$, a teacher writes the deviation "$+7$" for a mark of $17$. What do they write for a mark of $4.5$?
 answer: -5.5
+hint: Deviation: the mark minus the mean.
 why: $4.5 - 10 = -5.5$.
 
 == number e3
 title: Table of counts
 q: Values $2, 3, 4, 5, 6, 7, 8$ with counts $5, 6, 0, 12, 10, 4, 3$. What is the total count?
 answer: 40
+hint: Add the counts, not the values.
 why: $5 + 6 + 0 + 12 + 10 + 4 + 3 = 40$.
 
 == number e4
 title: Table of counts
 q: Same series: compute the mean.
 answer: 5
+hint: $2$ comes back $5$ times: count $2 \times 5$. Do it for each value, add, then divide by $40$.
 why: $\frac{2 \times 5 + 3 \times 6 + 5 \times 12 + 6 \times 10 + 7 \times 4 + 8 \times 3}{40} = \frac{200}{40} = 5$.
 
 == number e5
 title: Frequency
 q: In a series of $25$ pupils, $3$ read $2$ books. What is the frequency of the value $2$ (as a decimal)?
 answer: 0.12
+hint: $3$ out of $25$, as a decimal number.
 why: $\frac{3}{25} = 0.12$.
 
 == choice e6
@@ -42,18 +47,21 @@ q: The frequencies of a series are $0.2$, $0.35$, $a$ and $0.15$. What is $a$?
 - [ ] $0.2$
 - [x] $0.3$
 - [ ] $0.7$
+hint: All the frequencies together make $1$.
 why: The frequencies add up to $1$: $a = 1 - 0.7 = 0.3$.
 
 == number e7
 title: With frequencies
 q: A series takes the values $10$, $20$ and $30$ with frequencies $0.5$, $0.3$ and $0.2$. Compute its mean.
 answer: 17
+hint: Each value times its frequency, then add.
 why: $0.5 \times 10 + 0.3 \times 20 + 0.2 \times 30 = 5 + 6 + 6 = 17$.
 
 == number e8
 title: Centre of a class
 q: What is the centre of the class $[150 ; 160[$?
 answer: 155
+hint: The middle: halfway between $150$ and $160$.
 why: $\frac{150 + 160}{2} = 155$.
 
 == number e9
@@ -67,4 +75,5 @@ why: $0.15 \times 20 + 0.25 \times 40 + 0.1 \times 60 + 0.2 \times 80 + 0.1 \tim
 title: Finding a value
 q: A pupil's marks are $12$, $15$ and $x$. The mean is $13$. What is $x$?
 answer: 12
+hint: Work backwards: for a mean of $13$ over three marks, how much must the total be?
 why: The sum must be $3 \times 13 = 39$, so $x = 39 - 27 = 12$.

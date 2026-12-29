@@ -85,4 +85,5 @@ why: $r = \frac{-3}{2 \times 3} = -0.5$ : un lien négatif modéré.
 q: $X$ prend les valeurs $-1, 0, 1$ aussi souvent l'une que l'autre, et $Y = X^2$. La covariance vaut $0$. $X$ et $Y$ sont-elles indépendantes ?
 - [ ] Oui, car $\Cov = 0$
 - [x] Non, $Y$ est entièrement déterminée par $X$
+hint: Si tu connais $X$, peux-tu dire combien vaut $Y$ ?
 why: Piège numéro 3 : une covariance nulle veut seulement dire « pas de lien **linéaire** ». Ici le lien est parfait, mais courbe.

@@ -22,6 +22,7 @@ $$\sum_{i=1}^{n} x_i = x_1 + x_2 + \dots + x_n$$
 == number 3
 q: Les valeurs sont $x_1 = 2$, $x_2 = 5$, $x_3 = 1$. Calcule $\sum_{i=1}^{3} x_i$.
 answer: 8
+hint: Déroule : $x_1 + x_2 + x_3$.
 why: $2 + 5 + 1 = 8$.
 
 == read 4
@@ -62,12 +63,59 @@ lab: sum
 
 == read 7
 title: Trois règles, déroulées
+Dérouler une somme de $100$ termes prend une page. Ces trois raccourcis l'évitent : tu t'en serviras dans toutes les démonstrations du cours.
+
 Écris trois termes, et chaque règle devient quelque chose que tu connais déjà.
 - **Les constantes sortent**, car on factorise : $3x_1 + 3x_2 + 3x_3 = 3(x_1 + x_2 + x_3)$, donc $\sum 3x_i = 3 \sum x_i$.
 - **Les sommes se séparent**, car l'ordre d'une addition ne compte pas : $\sum (x_i + y_i) = \sum x_i + \sum y_i$.
 - **Une constante seule se compte** : $\sum_{i=1}^{n} c = c + c + \dots + c = n \times c$.
 
 Pourquoi $n \times c$, et pas $n \times x_i$ ? Parce que $x_i$ est un nombre différent dans chaque colonne : avec $2, 5, 1$, lequel multiplierais-tu par $3$ ? Seule une lettre **sans** $i$ peut être comptée $n$ fois. Et $\sum x_i = n \times (\text{un nombre})$ existe bien, si ce nombre est la *moyenne* : c'est la leçon suivante.
+
+== ladder practice
+title: Ce qui ne change pas
+
+rung: Partout le même nombre
+with: c = 2..9, n = 4..5
+q: Chaque colonne contient $<c>$, et il y a $<n>$ colonnes : $\sum_{i=1}^{<n>} <c> = ?$
+figure:
+  boxes 2 2 2 2 | 1 1
+  left $i$ | 
+  cells 1 | 2 | 3 | ... | *<c> | *<c> | *<c> | *...
+  height 180
+answer: <c*n>
+hint: Ajoute $<c>$, $<n>$ fois.
+solution:
+- Il n'y a pas de $i$ à remplacer : chaque colonne vaut $<c>$.
+- $<n> \times <c> = <c*n>$.
+
+rung: Fixe, ou qui change ?
+with: n = 3..8
+q: Quelle somme peut s'écrire « $<n>$ fois un seul nombre » ?
+- [x] $\sum_{i=1}^{<n>} c$
+- [ ] $\sum_{i=1}^{<n>} x_i$
+hint: Cherche la somme où rien ne porte de $i$.
+why: $c$ n'a pas de $i$ : il est le même dans chaque colonne, donc la somme vaut $<n>c$. $x_i$ change d'une colonne à l'autre : il faut les additionner un par un.
+
+rung: Sortir le nombre devant
+with: k = 2..9, s = 5..20
+q: Tu sais que $\sum x_i = <s>$. Combien vaut $\sum <k>x_i$ ?
+answer: <k*s>
+hint: Chaque terme est $<k>$ fois plus grand. Et le total ?
+solution:
+- $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- $<k> \times <s> = <k*s>$.
+
+rung: Les deux à la fois
+with: n = 3..6, s = 10..25, c = 1..5, k = 2..4
+q: Il y a $<n>$ valeurs et $\sum x_i = <s>$. Combien vaut $\sum (<k>x_i - <c>)$ ?
+answer: <k*s-n*c>
+hint: Sépare : $<k>\sum x_i - \sum <c>$.
+hint: $<c>$ est ajouté $<n>$ fois : $\sum <c> = <n*c>$.
+solution:
+- $<k> \times <s> = <k*s>$.
+- $<n> \times <c> = <n*c>$.
+- $<k*s> - <n*c> = <k*s-n*c>$.
 
 == number 8
 q: Si $\sum x_i = 8$ avec $n = 3$ valeurs, combien vaut $\sum (2x_i + 1)$ ?

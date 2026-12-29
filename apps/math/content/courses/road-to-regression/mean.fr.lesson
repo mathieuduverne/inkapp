@@ -28,6 +28,7 @@ Les formules de la régression sont pleines de $(x_i - \bar{x})$ : ça vaut la p
 == number 4
 q: Les valeurs sont $1, 2, 3, 4, 5$ et leur moyenne est $\bar{x} = 3$. Quel est l'écart de $x_1 = 1$ ?
 answer: -2
+hint: La valeur moins la moyenne. Garde le signe.
 why: $x_1 - \bar{x} = 1 - 3 = -2$.
 
 == read 5
@@ -54,10 +55,12 @@ q: Pourquoi ne peut-on pas mesurer la dispersion des données en faisant la moye
 - [x] Parce que leur somme vaut toujours zéro
 - [ ] Parce que les écarts peuvent être grands
 - [ ] Parce que la moyenne est inconnue
+hint: Tu viens d'additionner tous les écarts. Qu'as-tu trouvé ?
 why: Les écarts positifs et négatifs s'annulent exactement. C'est pour cela qu'on va les **mettre au carré** pour mesurer la dispersion (la variance).
 
 == number 8
 q: Pour $y = 3, 5, 6, 8, 8$ (moyenne $6$), calcule $\sum (y_i - \bar{y})^2$.
+hint: Une colonne à la fois : la valeur, l'écart, son carré. Puis additionne les carrés.
 hint: Les écarts sont $-3, -1, 0, 2, 2$.
 answer: 18
 why: $9 + 1 + 0 + 4 + 4 = 18$. Cette quantité a un nom que tu reverras : $S_{yy}$.

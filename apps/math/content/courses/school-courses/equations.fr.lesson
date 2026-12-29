@@ -6,7 +6,7 @@ title: Cours : équations
 summary: Résoudre une équation du premier degré, une équation-produit, une inéquation
 minutes: 12
 
-== read
+== read 1
 title: Définitions
 Une **équation** est une égalité entre deux expressions qui contiennent des lettres, appelées **inconnues**. Une même lettre écrite à plusieurs endroits représente le même nombre.
 
@@ -14,13 +14,13 @@ $2x^2 - 5 = x + 10$ est une équation d'inconnue $x$. Elle a deux membres : $2x^
 
 **Résoudre** une équation, c'est trouver **toutes** les valeurs de $x$ qui rendent l'égalité vraie : ce sont ses **solutions**.
 
-== read
+== read 2
 title: Les règles
 Une égalité reste vraie :
 - si on **ajoute** ou **soustrait** un même nombre à ses deux membres ;
 - si on **multiplie** ou **divise** ses deux membres par un même nombre **non nul**.
 
-== steps
+== steps 3
 title: Méthode : $7x + 2 = 4x + 9$
 - On soustrait $4x$ aux deux membres : $3x + 2 = 9$.
 - On soustrait $2$ : $3x = 7$.
@@ -30,21 +30,26 @@ title: Méthode : $7x + 2 = 4x + 9$
 == number solve
 q: Résous $3x + 8 = 9$.
 answer: 1/3
+hint: Enlève $8$ des deux côtés, puis partage en $3$.
 why: $3x = 9 - 8 = 1$, donc $x = \frac{1}{3}$.
 
 == number div
 q: Résous $\frac{x}{5} = 7$.
 answer: 35
+hint: $x$ a été divisé par $5$. Qu'est-ce qui défait une division ?
 why: On multiplie les deux membres par $5$ : $x = 35$.
 
-== read
-title: L'équation-produit
-**Propriété.** Un produit est nul si et seulement si l'un au moins de ses facteurs est nul.
+== read 6
+title: Quand un produit est nul
+Cherche deux nombres dont le produit fait $0$. Essaie : $3 \times 5$, non. $-2 \times 7$, non. Il faut toujours un **zéro** à l'une des deux places.
 
-Pour résoudre $(x + 3)(x - 7) = 0$ :
-$$x + 3 = 0 \quad\text{ou}\quad x - 7 = 0$$
-$$x = -3 \quad\text{ou}\quad x = 7$$
-Les solutions sont $-3$ et $7$.
+Donc si $(x + 3)(x - 7) = 0$, l'une des deux parenthèses vaut $0$. On les regarde l'une après l'autre :
+- la première est nulle : $x + 3 = 0$, donc $x = -3$ ;
+- **ou** la seconde est nulle : $x - 7 = 0$, donc $x = 7$.
+
+Vérifie avec $7$ : $(7 + 3)(7 - 7) = 10 \times 0 = 0$. Les solutions sont $-3$ et $7$.
+
+Un nombre seul devant n'est jamais nul : dans $-4(7 - 2x) = 0$, seule la parenthèse peut l'être.
 
 == choice prod
 q: Quelles sont les solutions de $(5x - 3)(6 + x) = 0$ ?
@@ -52,9 +57,10 @@ q: Quelles sont les solutions de $(5x - 3)(6 + x) = 0$ ?
 - [ ] $\frac{5}{3}$ et $-6$
 - [x] $\frac{3}{5}$ et $-6$
 - [ ] $-\frac{3}{5}$ et $6$
+hint: Une parenthèse à la fois : quand $5x - 3$ vaut-il zéro ?
 why: $5x - 3 = 0$ donne $x = \frac{3}{5}$ ; $6 + x = 0$ donne $x = -6$.
 
-== read
+== read 8
 title: Les inéquations
 On ne change pas le sens d'une inégalité :
 - si on ajoute ou soustrait un même nombre aux deux membres ;
@@ -62,16 +68,16 @@ On ne change pas le sens d'une inégalité :
 
 On **change** le sens d'une inégalité si on multiplie ou divise par un nombre **négatif**.
 
-== steps
+== steps 9
 title: Méthode : $-3x - 8 \ge x - 1$
 - On soustrait $x$ : $-4x - 8 \ge -1$.
 - On ajoute $8$ : $-4x \ge 7$.
 - On divise par $-4$, nombre négatif : le sens change. $x \le -\frac{7}{4}$.
 
-== read
+== read 10
 title: Mettre un problème en équation
 Mettre en équation un problème, c'est traduire son énoncé par une égalité avec une inconnue. On choisit l'inconnue, on écrit l'équation, on la résout, puis on **vérifie** et on répond par une phrase.
 
-== read
+== read 11
 title: Source
 Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitre A8, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.

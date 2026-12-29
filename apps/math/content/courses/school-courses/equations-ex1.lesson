@@ -10,60 +10,70 @@ minutes: 10
 title: Type $x + a = b$
 q: Solve $y + 11 = 10$.
 answer: -1
+hint: Take $11$ away from both sides.
 why: $y = 10 - 11 = -1$.
 
 == number e2
 title: Type $x + a = b$
 q: Solve $x - 5.3 = -3.2$.
 answer: 2.1
+hint: Add $5.3$ to both sides.
 why: $x = -3.2 + 5.3 = 2.1$.
 
 == number e3
 title: Type $ax = b$
 q: Solve $4z = -7$.
 answer: -7/4
+hint: $4$ times $z$: divide both sides by $4$.
 why: $z = \frac{-7}{4} = -1.75$.
 
 == number e4
 title: Type $ax = b$
 q: Solve $-y = -7.2$.
 answer: 7.2
+hint: Change the sign of both sides.
 why: Multiply by $-1$: $y = 7.2$.
 
 == number e5
 title: Type $ax + b = c$
 q: Solve $3z - 10 = 11$.
 answer: 7
+hint: First undo the $-10$, then the $\times 3$.
 why: $3z = 21$, so $z = 7$.
 
 == number e6
 title: Type $ax + b = c$
 q: Solve $7 - 3x = -22$.
 answer: 29/3
+hint: Take $7$ away: $-3x = -29$. Then divide by $-3$.
 why: $-3x = -29$, so $x = \frac{29}{3}$.
 
 == number e7
 title: Type $ax + b = 0$
 q: Solve $2 - 3x = 0$.
 answer: 2/3
+hint: Take $2$ away: $-3x = -2$. Then divide by $-3$.
 why: $-3x = -2$, so $x = \frac{2}{3}$.
 
 == number e8
 title: Type $ax + b = cx + d$
 q: Solve $11x + 3 = 8x + 7$.
 answer: 4/3
+hint: Bring the $x$ together: take $8x$ away from both sides. Then take $3$ away.
 why: $3x = 4$, so $x = \frac{4}{3}$.
 
 == number e9
 title: Type $ax + b = cx + d$
 q: Solve $5 + 6x = -x - 9$.
 answer: -2
+hint: Bring the $x$ together: add $x$ to both sides. Then take $5$ away.
 why: $7x = -14$, so $x = -2$.
 
 == number e10
 title: Mix
 q: Solve $7 - x = 28$.
 answer: -21
+hint: Take $7$ away: $-x = 21$. Then what is $x$?
 why: $-x = 21$, so $x = -21$.
 
 == choice e11
@@ -72,6 +82,7 @@ q: How many solutions does $6x = 6x + 1$ have?
 - [x] None
 - [ ] Exactly one
 - [ ] Infinitely many
+hint: Take $6x$ away from both sides. What is left, and is it true?
 why: Subtracting $6x$ gives $0 = 1$, which is always false.
 
 == choice e12
@@ -80,4 +91,5 @@ q: How many solutions does $0y = 0$ have?
 - [ ] None
 - [ ] Exactly one
 - [x] Infinitely many
+hint: Try a few numbers for $y$: $1$, $5$, $-3$. Which ones work?
 why: For every number $y$, $0 \times y = 0$: every number is a solution.

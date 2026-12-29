@@ -6,12 +6,23 @@ minutes: 8
 see: school-courses/derivative-functions
 
 == read 1
-title: Règle 1 : constantes et puissances
-- La dérivée d'une **constante** vaut $0$ : une droite plate n'a pas de pente. $(7)' = 0$.
-- $(a)' = 1$ : la droite $y = a$ a une pente de $1$.
-- $(a^2)' = 2a$.
+title: Règle 1 : trois pentes à connaître
+De combien chacune monte-t-elle quand $a$ fait un pas à droite ?
+- $f(a) = 7$ est une droite plate. Elle ne monte jamais : $(7)' = 0$. Pareil pour toute **constante**.
+- $f(a) = a$ monte de $1$ à chaque pas : $(a)' = 1$.
+- $f(a) = a^2$ monte de plus en plus vite : $(a^2)' = 2a$. En $a = 1$ sa pente est $2$, en $a = 3$ elle est $6$.
 
-Plus généralement $(a^k)' = k \cdot a^{k-1}$, mais $a$ et $a^2$ suffisent ici.
+Les deux premières se voient sur le dessin. Pour la troisième, la carte suivante montre d'où vient $2a$.
+figure:
+  axes 0 4 0 9
+  line 7 0
+  line 0 1
+  curve x^2
+  point 3 7 7
+  point 3 3 a
+  point 2 4 a²
+  xlabel a
+  height 420
 
 == read why-2a
 title: Pourquoi la pente de $a^2$ est $2a$
@@ -33,19 +44,24 @@ q: Quelle est la dérivée de $f(a) = 12$ ?
 - [ ] $12$
 - [ ] $1$
 - [ ] $12a$
+hint: Une droite plate à la hauteur $12$. De combien monte-t-elle ?
 why: Une constante ne change jamais, donc sa pente vaut $0$.
 
 == read 3
 title: Règle 2 : les sommes
-La dérivée d'une somme est la somme des dérivées. On dérive **terme à terme** :
+Deux robinets remplissent une baignoire. L'un donne $3$ litres par minute, l'autre $2$. Ensemble, l'eau monte de $5$ litres par minute : **les vitesses s'ajoutent**.
+
+Les pentes font pareil :
 $$(u + v)' = u' + v'$$
-Ça marche aussi avec $\Sigma$ : on dérive chaque terme de la somme.
+On prend donc une longue expression **terme par terme**, et on ajoute les pentes à la fin. Ça marche aussi avec $\Sigma$, qui n'est qu'une longue somme.
 
 == read 4
-title: Règle 3 : les facteurs constants sortent
-Un nombre qui multiplie la fonction reste simplement devant :
+title: Règle 3 : le nombre devant reste devant
+Cinq robinets identiques remplissent la baignoire cinq fois plus vite qu'un seul. Donc si une fonction est multipliée par $5$, sa pente l'est aussi :
 $$(k \cdot u)' = k \cdot u'$$
-Par exemple $(5a^2)' = 5 \cdot 2a = 10a$.
+Ici $k$ est un simple nombre, et $u$ une fonction.
+
+Exemple : $5a^2$, c'est cinq fois $a^2$. La pente de $a^2$ est $2a$, donc celle de $5a^2$ est $5 \times 2a = 10a$.
 
 == steps 5
 title: Exemple : $f(a) = 4a^2 - 28a + 49$
@@ -55,6 +71,46 @@ title: Exemple : $f(a) = 4a^2 - 28a + 49$
 - $(49)' = 0$.
 - Donc $f'(a) = 8a - 28$.
 
+== ladder practice
+title: Plusieurs termes
+
+rung: Deux termes
+with: a = 2..6, b = 2..9
+q: $f(x) = <a>x^2 + <b>x$, donc $f'(x) = <2*a>x + ?$
+answer: <b>
+hint: $<a>x^2$ a donné $<2*a>x$. Reste $<b>x$ : une droite. Quelle est sa pente ?
+solution:
+- $(<b>x)' = <b>$.
+- $f'(x) = <2*a>x + <b>$.
+
+rung: Une constante disparaît
+with: a = 2..6, b = 2..9, c = 2..9, n = 1..4
+q: $f(x) = <a>x^2 - <b>x + <c>$. Sa pente est $f'(x) = <2*a>x - <b>$. Calcule $f'(<n>)$.
+answer: <2*a*n-b>
+hint: Mets $<n>$ dans $<2*a>x - <b>$.
+solution:
+- $<2*a> \times <n> - <b> = <2*a*n-b>$.
+- Le $+<c>$ n'a rien donné : une constante a une pente de $0$.
+
+rung: Les deux étapes
+with: a = 1..5, b = 1..9, c = 1..9, n = 1..4
+q: $f(x) = <*a>x^2 + <b>x - <c>$. Calcule $f'(<n>)$.
+answer: <2*a*n+b>
+hint: Écris d'abord $f'(x)$, terme à terme.
+hint: $f'(x) = <2*a>x + <b>$.
+solution:
+- $f'(x) = <2*a>x + <b>$.
+- $f'(<n>) = <2*a> \times <n> + <b> = <2*a*n+b>$.
+
+rung: Avec un cube
+with: a = 1..3, b = 1..5, c = 1..9, n = 1..3
+q: $f(x) = <*a>x^3 - <*b>x^2 + <c>$. Calcule $f'(<n>)$.
+answer: <3*a*n*n-2*b*n>
+hint: $f'(x) = <3*a>x^2 - <2*b>x$.
+solution:
+- $f'(x) = <3*a>x^2 - <2*b>x$.
+- $f'(<n>) = <3*a> \times <n*n> - <2*b> \times <n> = <3*a*n*n-2*b*n>$.
+
 == number 6
 q: Si $f(a) = 3a^2 + 6a + 1$, combien vaut $f'(2)$ ?
 hint: Trouve d'abord $f'(a)$ avec les règles, puis remplace $a$ par $2$.
@@ -63,16 +119,18 @@ answer: 18
 why: $f'(a) = 6a + 6$, donc $f'(2) = 12 + 6 = 18$.
 
 == number 7
-q: Où est le minimum de $f(a) = 4a^2 - 28a + 49$ ?
-hint: Résous $f'(a) = 0$ avec $f'(a) = 8a - 28$.
+q: Le bol $f(a) = 4a^2 - 28a + 49$ a pour pente $f'(a) = 8a - 28$. Où est son point le plus bas ?
+hint: Au fond, le sol est plat : la pente vaut $0$.
+hint: Résous $8a - 28 = 0$, c'est-à-dire $8a = 28$.
 answer: 3.5
-why: $8a - 28 = 0$ donne $a = 3.5$.
+why: $8a = 28$ donne $a = 28 \div 8 = 3.5$.
 
 == choice 8
 q: Dans une formule comme $(y_i - a)^2$, quelle lettre est l'inconnue quand on dérive par rapport à $a$ ?
 - [ ] $y_i$
 - [x] $a$
 - [ ] les deux
+hint: Laquelle peux-tu tourner comme un bouton, et laquelle a été mesurée une fois pour toutes ?
 why: Les données $y_i$ sont des nombres fixés que tu as mesurés. Seul $a$ peut varier, donc $y_i$ se comporte comme une constante.
 
 == write 9

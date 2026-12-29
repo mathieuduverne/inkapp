@@ -1,0 +1,226 @@
+# Written for this app.
+id: fractions-ex0
+title: Step by step: fractions and percentages
+see: school-courses/fractions
+summary: From a picture to the calculation, one gesture at a time
+minutes: 20
+
+== ladder add
+title: Adding fractions
+
+rung: Same parts
+with: d = 5 | 7 | 9, a = 1..3, b = 1..3, a+b < d
+q: Below, the first bar shows $\frac{<a>}{<d>}$ and the second $\frac{<b>}{<d>}$. How much is $\frac{<a>}{<d>} + \frac{<b>}{<d>}$?
+figure:
+  bar <d> <a>
+  bar <d> <b>
+  height 220
+answer: <a+b>/<d>
+hint: Count the shaded parts. They all have the same size: $\frac{1}{<d>}$.
+solution:
+- Shaded parts: $<a> + <b> = <a+b>$.
+- The size of a part does not change: $\frac{<a+b>}{<d>}$. We never add the bottoms.
+
+rung: Cut the parts again
+with: b = 2 | 3 | 4 | 5, k = 2 | 3, d = b*k
+q: The two bars below have the same shaded length. $\frac{1}{<b>} = \frac{?}{<d>}$
+figure:
+  bar <b> 1
+  bar <d> <k>
+  height 220
+answer: <k>
+hint: Each big part has been cut in $<k>$.
+solution:
+- $<b> \times <k> = <d>$: the bottom was multiplied by $<k>$.
+- So the top is too: $1 \times <k> = <k>$.
+
+rung: One bottom fits in the other
+with: b = 2 | 3 | 4 | 5, k = 2 | 3, d = b*k, a = 1..4, a+k < d, gcd(a,d) == 1
+q: $\frac{<a>}{<d>} + \frac{1}{<b>} = ?$
+figure:
+  bar <d> <a>
+  bar <b> 1
+  height 150
+answer: <a+k:d>
+hint: Write $\frac{1}{<b>}$ with $<d>$ at the bottom, as at the level before.
+solution:
+- $\frac{1}{<b>} = \frac{1 \times <k>}{<b> \times <k>} = \frac{<k>}{<d>}$.
+- Same parts now: $\frac{<a>}{<d>} + \frac{<k>}{<d>} = \frac{<a+k>}{<d>}$. That is $<a+k:d>$ in its simplest form.
+
+rung: Two different bottoms
+with: b = 2 | 3 | 4, d = 3 | 5 | 7, a = 1..3, c = 1..3, a < b, c < d, gcd(b,d) == 1, gcd(a,b) == 1
+q: $\frac{<a>}{<b>} + \frac{<c>}{<d>} = ?$
+answer: <a*d+c*b:b*d>
+hint: Use $<b> \times <d> = <b*d>$ at the bottom of both.
+hint: $\frac{<a>}{<b>} = \frac{<a*d>}{<b*d>}$. Now the other one.
+solution:
+- $\frac{<a>}{<b>} = \frac{<a> \times <d>}{<b> \times <d>} = \frac{<a*d>}{<b*d>}$.
+- $\frac{<c>}{<d>} = \frac{<c> \times <b>}{<d> \times <b>} = \frac{<c*b>}{<b*d>}$.
+- $\frac{<a*d>}{<b*d>} + \frac{<c*b>}{<b*d>} = \frac{<a*d+c*b>}{<b*d>}$.
+
+rung: Subtracting
+with: b = 3 | 4 | 5, d = 2 | 3 | 7, a = 1..4, c = 1..5, a < b, c < d, gcd(b,d) == 1, gcd(a,b) == 1, a*d != c*b
+q: $\frac{<a>}{<b>} - \frac{<c>}{<d>} = ?$ (the answer can be negative)
+answer: <a*d-c*b:b*d>
+hint: Exactly as before: $<b*d>$ at the bottom of both, then subtract the tops.
+solution:
+- $\frac{<a>}{<b>} = \frac{<a*d>}{<b*d>}$, $\frac{<c>}{<d>} = \frac{<c*b>}{<b*d>}$.
+- $\frac{<a*d>}{<b*d>} - \frac{<c*b>}{<b*d>} = \frac{<a*d-c*b>}{<b*d>}$.
+
+== ladder times
+title: A fraction of something
+
+rung: One part
+with: d = 2 | 3 | 4 | 5 | 10, k = 2..9, n = d*k
+q: The whole bar is worth $<n>$. How much is $\frac{1}{<d>}$ of $<n>$?
+figure:
+  bar <d> 1
+  height 150
+answer: <k>
+hint: Share $<n>$ into $<d>$ equal parts.
+solution:
+- $<n> \div <d> = <k>$.
+
+rung: Several parts
+with: d = 3 | 4 | 5, a = 2..4, a < d, k = 2..9, n = d*k
+q: How much is $\frac{<a>}{<d>}$ of $<n>$?
+figure:
+  bar <d> <a>
+  height 150
+answer: <a*k>
+hint: First one part: $<n> \div <d>$. Then take $<a>$ of them.
+solution:
+- One part: $<n> \div <d> = <k>$.
+- $<a>$ parts: $<a> \times <k> = <a*k>$.
+
+rung: Top times top
+with: a = 1 | 2 | 3 | 5, b = 2..7, c = 1 | 2 | 3 | 5, d = 2..7, a < b, c < d, gcd(a*c,b*d) == 1
+q: $\frac{<a>}{<b>} \times \frac{<c>}{<d>} = ?$
+answer: <a*c>/<b*d>
+hint: No common bottom needed: top times top, bottom times bottom.
+solution:
+- $\frac{<a> \times <c>}{<b> \times <d>} = \frac{<a*c>}{<b*d>}$.
+
+rung: Dividing by a fraction
+with: n = 2..6, d = 2..6
+q: How many times does $\frac{1}{<d>}$ fit into $<n>$? That is $<n> \div \frac{1}{<d>}$.
+answer: <n*d>
+hint: It fits $<d>$ times into $1$.
+solution:
+- $<d>$ parts in each unit, and $<n>$ units.
+- $<n> \times <d> = <n*d>$: dividing by $\frac{1}{<d>}$ is multiplying by $<d>$.
+
+rung: Turn the second one over
+with: a = 1..5, b = 2..7, c = 2..5, d = 2..7, gcd(a,b) == 1, gcd(c,d) == 1, a < b, c != d
+q: $\frac{<a>}{<b>} \div \frac{<c>}{<d>} = ?$
+answer: <a*d:b*c>
+hint: Keep the first, turn the second over: $\frac{<a>}{<b>} \times \frac{<d>}{<c>}$.
+solution:
+- $\frac{<a>}{<b>} \times \frac{<d>}{<c>} = \frac{<a*d>}{<b*c>}$.
+- Simplest form: $<a*d:b*c>$.
+
+== ladder percent
+title: Percentages in your head
+
+rung: Ten percent
+with: k = 2..12, n = 10*k
+q: The bar is worth $<n>$. How much is $10\,\%$ of $<n>$?
+figure:
+  bar 10 1
+  height 150
+answer: <k>
+hint: $10\,\%$ is one part out of ten: divide by $10$.
+solution:
+- $<n> \div 10 = <k>$.
+
+rung: Double it, or triple it
+with: p = 2 | 3 | 4, k = 2..12, n = 10*k
+q: How much is $<10*p>\,\%$ of $<n>$?
+figure:
+  bar 10 <p>
+  height 150
+answer: <p*k>
+hint: Start from $10\,\%$, then take it $<p>$ times.
+solution:
+- $10\,\% : \; <k>$.
+- $<10*p>\,\% : \; <p> \times <k> = <p*k>$.
+
+rung: Half of ten
+with: p = 1 | 2 | 3, k = 2..10, n = 20*k
+q: How much is $<10*p+5>\,\%$ of $<n>$?
+figure:
+  bar 10 <p+0.5>
+  height 150
+answer: <2*k*p+k>
+hint: $10\,\%$ is $<2*k>$, so $5\,\%$ is half of it.
+solution:
+- $10\,\% : \; <2*k>$. $\quad 5\,\% : \; <k>$.
+- $<10*p+5>\,\%$ is $<p>$ times $10\,\%$ plus $5\,\%$: $<2*k*p> + <k> = <2*k*p+k>$.
+
+rung: A new price
+with: p = 1 | 2 | 3, k = 3..12, n = 10*k, s = 1 | -1
+q: A price of $<n>$ euros changes by $<+10*s*p>\,\%$. What is the new price?
+answer: <n+s*p*k>
+hint: First find $<10*p>\,\%$ of $<n>$. Then add it if the price goes up, take it away if it goes down.
+solution:
+- $<10*p>\,\%$ of $<n>$ is $<p*k>$.
+- $<n> <+s*p*k> = <n+s*p*k>$.
+
+rung: In one multiplication
+with: p = 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40, s = 1 | -1
+q: By which number do you multiply a price that changes by $<+s*p>\,\%$?
+answer: <1+s*p/100>
+hint: The whole price is $100\,\%$. You end up with $<100+s*p>\,\%$ of it.
+solution:
+- $100\,\% <+s*p>\,\% = <100+s*p>\,\%$.
+- $<100+s*p>\,\% = \frac{<100+s*p>}{100} = <1+s*p/100>$.
+
+== ladder proportion
+title: Find the price of one
+
+rung: From one to many
+with: u = 2..9, n = 3..8
+q: One notebook costs $<u>$ euros. How much for $<n>$?
+answer: <u*n>
+hint: Add $<u>$ euros, $<n>$ times.
+solution:
+- $<n> \times <u> = <u*n>$.
+
+rung: From many to one
+with: u = 2..9, n = 3..8
+q: $<n>$ notebooks cost $<u*n>$ euros: that is the whole bar. How much for one?
+figure:
+  bar <n> 1
+  height 150
+answer: <u>
+hint: Share $<u*n>$ into $<n>$ equal parts.
+solution:
+- $<u*n> \div <n> = <u>$.
+
+rung: Through one
+with: u = 2..9, n = 2..6, m = 3..9, m != n
+q: $<n>$ notebooks cost $<u*n>$ euros. How much for $<m>$?
+answer: <u*m>
+hint: First find the price of one.
+hint: One costs $<u*n> \div <n> = <u>$ euros.
+solution:
+- One: $<u*n> \div <n> = <u>$.
+- $<m>$ of them: $<m> \times <u> = <u*m>$.
+
+rung: The price of one has decimals
+with: h = 3 | 5 | 7 | 9 | 11, n = 2 | 4 | 6, m = 3 | 5 | 8, u = h/2
+q: $<n>$ litres of juice cost $<u*n>$ euros. How much for $<m>$ litres?
+answer: <u*m>
+hint: Same path: the price of one litre, then of $<m>$.
+solution:
+- $<u*n> \div <n> = <u>$.
+- $<m> \times <u> = <u*m>$.
+
+rung: Written with fractions
+with: a = 2..9, b = 2..6, k = 2..6, a != b
+q: $\frac{x}{<b*k>} = \frac{<a>}{<b>}$. What is $x$?
+answer: <a*k>
+hint: By how much was $<b>$ multiplied to get $<b*k>$?
+solution:
+- $<b> \times <k> = <b*k>$.
+- The top is multiplied by $<k>$ too: $x = <a> \times <k> = <a*k>$.

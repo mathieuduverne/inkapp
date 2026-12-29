@@ -10,70 +10,82 @@ minutes: 10
 title: Missing exponent
 q: Fill in: $(-5) \times (-5) \times (-5) \times (-5) \times (-5) = (-5)^{\dots}$
 answer: 5
+hint: Count how many times $-5$ is written.
 why: There are five factors equal to $-5$.
 
 == number e2
 title: By hand
 q: Give the decimal value of $(-6)^3$.
 answer: -216
+hint: $(-6) \times (-6) = 36$. Then once more by $-6$.
 why: $(-6) \times (-6) \times (-6) = 36 \times (-6) = -216$. Odd exponent: negative.
 
 == number e3
 title: By hand
 q: Give the decimal value of $1.2^2$.
 answer: 1.44
+hint: $1.2 \times 1.2$. Think of $12 \times 12$.
 why: $1.2 \times 1.2 = 1.44$.
 
 == number e4
 title: Power of $-1$
 q: Compute $(-1)^9$.
 answer: -1
+hint: The minus signs cancel two by two. With $9$ of them, how many are left?
 why: Odd exponent: $(-1)^9 = -1$.
 
 == number e5
 title: Exponent 0
 q: Compute $-7^0$.
 answer: -1
+hint: The power only touches the $7$: first $7^0$, then the minus sign.
 why: $7^0 = 1$, and the $-$ sign is in front: $-7^0 = -1$.
 
 == number e6
 title: Negative exponent
 q: Give the decimal value of $2^{-5}$.
 answer: 0.03125
+hint: $2^{-5} = \frac{1}{2^5}$, and $2^5 = 32$.
 why: $2^{-5} = \frac{1}{2^5} = \frac{1}{32} = 0.03125$.
 
 == number e7
 title: Negative exponent
 q: Give the decimal value of $5^{-1}$.
 answer: 0.2
+hint: $5^{-1} = \frac{1}{5}$.
 why: $5^{-1} = \frac{1}{5} = 0.2$.
 
 == number e8
 title: Powers of 10
 q: Write $1\,000\,000$ as $10^n$. What is $n$?
 answer: 6
+hint: Count the zeros.
 why: $1$ followed by $6$ zeros: $10^6$.
 
 == number e9
 title: Powers of 10
 q: Write $0.000\,001$ as $10^n$. What is $n$?
 answer: -6
+hint: How many places does the $1$ sit after the point? The number is small: negative exponent.
 why: $0.000\,001 = \frac{1}{10^6} = 10^{-6}$.
 
 == number e10
 title: Product of powers
 q: Write $3^4 \times 3^2$ as $3^n$. What is $n$?
 answer: 6
+hint: Four factors, then two more.
 why: $4 + 2 = 6$ factors equal to $3$.
 
 == number e11
 title: Square root
 q: Compute $\sqrt{144}$.
 answer: 12
+hint: Which positive number, times itself, makes $144$?
 why: $12^2 = 144$ and $12$ is positive.
 
 == number e12
 title: Square root
 q: Compute $(\sqrt{3.6})^2$.
 answer: 3.6
+hint: The square undoes the root.
 why: For $a \ge 0$, $(\sqrt{a})^2 = a$.

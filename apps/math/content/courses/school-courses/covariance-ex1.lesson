@@ -10,11 +10,13 @@ minutes: 12
 title: Data
 q: Data: $x = 1, 2, 3, 4, 5$ and $y = 2, 4, 5, 4, 10$. Compute $\bar{x}$.
 answer: 3
+hint: Add the five values of $x$, then share by $5$.
 why: $\frac{15}{5} = 3$.
 
 == number e2
 q: Same data. Compute $\bar{y}$.
 answer: 5
+hint: Same thing with $y$: the total, then divide by $5$.
 why: $\frac{25}{5} = 5$.
 
 == number e3
@@ -26,11 +28,13 @@ why: Products $6, 1, 0, -1, 10$: the sum is $16$.
 == number e4
 q: Same data. Compute $\Cov(x, y)$.
 answer: 3.2
+hint: You have just found the sum of the products, $16$. Now take its mean over the $5$ points.
 why: $\frac{16}{5} = 3.2$.
 
 == number e5
 q: Same data. Compute $\sum x_i y_i$, then check: $\frac{1}{5}\sum x_i y_i - \bar{x}\bar{y}$ should be $3.2$. Give $\sum x_i y_i$.
 answer: 91
+hint: Multiply in each pair first: $1 \times 2$, $2 \times 4$, $3 \times 5$... Then add.
 why: $2 + 8 + 15 + 16 + 50 = 91$, and $\frac{91}{5} - 15 = 18.2 - 15 = 3.2$.
 
 == choice e6
@@ -39,16 +43,19 @@ q: $\Cov(x, y) = 3.2 > 0$ means that...
 - [ ] $y$ is always larger than $x$
 - [ ] $x$ causes $y$
 - [ ] the points are on a line
+hint: Positive: do they move the same way or in opposite ways? And is it "always" or "on average"?
 why: Positive covariance: the two move in the same direction, on average.
 
 == number e7
 q: Four pairs with $\sum x_i y_i = 40$, $\bar{x} = 2$ and $\bar{y} = 4$. Compute $\Cov(x, y)$.
 answer: 2
+hint: The mean of the products, $40 \div 4$, minus the product of the means.
 why: $\frac{40}{4} - 2 \times 4 = 10 - 8 = 2$.
 
 == number e8
 q: $\Cov(x, y) = 6$, $\sigma_x = 2$ and $\sigma_y = 4$. Compute $r$.
 answer: 0.75
+hint: Divide the covariance by $\sigma_x \times \sigma_y$.
 why: $\frac{6}{2 \times 4} = 0.75$.
 
 == choice e9
@@ -57,13 +64,14 @@ q: $r = 0.98$. The points...
 - [ ] are almost on a decreasing line
 - [ ] show no trend
 - [ ] are $98$ percent of the time on the line
+hint: $r$ lies between $-1$ and $1$. Which end is it close to, and what does its sign say?
 why: Close to $1$: a strong increasing straight-line trend.
 
 == choice e10
 title: Reading a scatter plot
 q: What is the sign of $r$ for this scatter plot?
 figure:
-  height 340
+  height 220
   axes 0 6 0 10
   xlabel x
   ylabel y
@@ -71,4 +79,5 @@ figure:
 - [ ] Positive
 - [x] Negative
 - [ ] Zero
+hint: Walk from left to right along the points. Do you climb or go down?
 why: The points go down from left to right: $x$ and $y$ move in opposite directions.

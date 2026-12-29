@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 C=apps/math/content/courses
 bad=0
 
-lessons=() # course/lesson, in reading order; a chapter is a lesson and its exercises (-ex1, -ex2)
+lessons=() # course/lesson, in reading order; a chapter is a lesson and its exercises (-ex0, -ex1, -ex2)
 for course in school-courses to-neural-networks; do
 	while read -r f; do lessons+=("$course/${f%.lesson}"); done < <(sed -n 's/^lesson: *//p' "$C/$course/course.txt")
 done

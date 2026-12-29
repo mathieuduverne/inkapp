@@ -1,0 +1,135 @@
+# Written for this app.
+id: equations-ex0
+title: Step by step: equations
+see: school-courses/equations
+summary: Undo one thing at a time
+minutes: 14
+
+== ladder solve
+title: Find x
+
+rung: What was added?
+with: x1 = 2..12, a = 2..9
+q: $x + <a> = <x1+a>$. What is $x$?
+figure:
+  bar 1 0 $x + <a>$
+  bar 1 1 $<x1+a>$
+  height 200
+answer: <x1>
+hint: Take $<a>$ away from both sides.
+solution:
+- $x = <x1+a> - <a> = <x1>$.
+- Check: $<x1> + <a> = <x1+a>$.
+
+rung: What was multiplied?
+with: x1 = 2..12, a = 2..9
+q: $<a>x = <a*x1>$. What is $x$?
+figure:
+  bar <a> 1 $<a*x1>$
+  height 150
+answer: <x1>
+hint: $<a>x$ is $<a>$ equal parts. How much is one?
+solution:
+- $x = <a*x1> \div <a> = <x1>$.
+
+rung: Two steps
+with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
+q: $<a>x + <b> = <c>$. What is $x$?
+answer: <x1>
+hint: First get rid of $+<b>$: take $<b>$ away from both sides.
+hint: $<a>x = <a*x1>$. Now divide.
+solution:
+- $<a>x = <c> - <b> = <a*x1>$.
+- $x = <a*x1> \div <a> = <x1>$.
+- Check: $<a> \times <x1> + <b> = <c>$.
+
+rung: A minus in front of x
+with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
+q: $<b> - <*a>x = <c>$. What is $x$?
+answer: <x1>
+hint: Add $<*a>x$ to both sides: the minus sign disappears.
+hint: $<b> = <c> + <*a>x$.
+solution:
+- $<b> = <c> + <*a>x$.
+- $<*a>x = <b> - <c> = <a*x1>$.
+- $x = <x1>$.
+
+rung: x on both sides
+with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
+q: $<a>x + <b> = <c>x + <d>$. What is $x$?
+answer: <x1>
+hint: Take $<c>x$ away from both sides, so that $x$ is on one side only.
+hint: $<a-c>x + <b> = <d>$.
+solution:
+- $<a-c>x + <b> = <d>$.
+- $<a-c>x = <d-b>$.
+- $x = <x1>$.
+
+== ladder zero
+title: When a product is zero
+
+rung: How can it be zero?
+with: k = 2..9
+q: You know that $<k> \times \text{something} = 0$. What is the something worth?
+answer: 0
+hint: $<k>$ bags weigh nothing in all. What does one bag weigh?
+solution:
+- $<k>$ is not zero. The only way to get $0$ is to multiply by $0$.
+
+rung: The bracket is that something
+with: k = 2..9, a = 1..9
+q: $<k>(x - <a>) = 0$. What is $x$?
+answer: <a>
+hint: $<k>$ is not zero, so the bracket must be: $x - <a> = 0$.
+solution:
+- $x - <a> = 0$.
+- $x = <a>$. Check: $<k> \times (<a> - <a>) = <k> \times 0 = 0$.
+
+rung: A minus in front changes nothing
+with: k = 2..9, b = 2..5, x1 = 2..6, a = b*x1
+q: $-<k>(<a> - <b>x) = 0$. What is $x$?
+answer: <x1>
+hint: $-<k>$ is not zero. So which part is?
+hint: $<a> - <b>x = 0$.
+solution:
+- The bracket is zero: $<a> - <b>x = 0$. We do not expand.
+- $<b>x = <a>$.
+- $x = <a> \div <b> = <x1>$.
+
+rung: Two brackets, two answers
+with: a = 1..9, b = 1..9
+q: $(x - <a>)(x + <b>) = 0$ has two solutions. Give the negative one.
+answer: <-b>
+hint: Either the first bracket is zero, or the second one is.
+solution:
+- $x - <a> = 0$ gives $x = <a>$.
+- $x + <b> = 0$ gives $x = -<b>$.
+
+== ladder letters
+title: Letters like numbers
+
+rung: With numbers
+with: n = 2..9, m = 2..9
+q: $<n*m> = <n> \times a$. What is $a$?
+answer: <m>
+hint: Divide both sides by $<n>$.
+solution:
+- $a = \frac{<n*m>}{<n>} = <m>$.
+
+rung: One letter instead
+with: k = 2..9
+q: $S = <k> \times a$. What is $a$?
+- [x] $a = \frac{S}{<k>}$
+- [ ] $a = S - <k>$
+- [ ] $a = <k>S$
+hint: Do exactly what you would do with a number: divide by $<k>$.
+why: Dividing both sides by $<k>$ leaves $a$ alone: $a = \frac{S}{<k>}$. $S$ is just a number we have not chosen yet.
+
+rung: Take away a block
+with: k = 2..9
+q: $b + <k>c = d$. What is $b$?
+- [x] $b = d - <k>c$
+- [ ] $b = d + <k>c$
+- [ ] $b = \frac{d}{<k>c}$
+hint: To remove $<k>c$ from the left, take it away from both sides.
+why: Like $b + 6 = 10$, where $b = 10 - 6$. Here the $6$ is called $<k>c$: $b = d - <k>c$.

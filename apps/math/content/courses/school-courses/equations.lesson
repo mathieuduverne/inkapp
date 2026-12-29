@@ -6,7 +6,7 @@ title: Lesson: equations
 summary: Solve a linear equation, a product equation, an inequality
 minutes: 12
 
-== read
+== read 1
 title: Definitions
 An **equation** is an equality between two expressions containing letters called **unknowns**. The same letter written in several places stands for the same number.
 
@@ -14,13 +14,13 @@ $2x^2 - 5 = x + 10$ is an equation in the unknown $x$. It has two sides: $2x^2 -
 
 **Solving** an equation means finding **all** the values of $x$ that make the equality true: they are its **solutions**.
 
-== read
+== read 2
 title: The rules
 An equality stays true:
 - if you **add** or **subtract** the same number on both sides;
 - if you **multiply** or **divide** both sides by the same **non-zero** number.
 
-== steps
+== steps 3
 title: Method: $7x + 2 = 4x + 9$
 - Subtract $4x$ on both sides: $3x + 2 = 9$.
 - Subtract $2$: $3x = 7$.
@@ -30,21 +30,26 @@ title: Method: $7x + 2 = 4x + 9$
 == number solve
 q: Solve $3x + 8 = 9$.
 answer: 1/3
+hint: Take $8$ away from both sides, then share by $3$.
 why: $3x = 9 - 8 = 1$, so $x = \frac{1}{3}$.
 
 == number div
 q: Solve $\frac{x}{5} = 7$.
 answer: 35
+hint: $x$ was divided by $5$. What undoes a division?
 why: Multiply both sides by $5$: $x = 35$.
 
-== read
-title: Product equations
-**Property.** A product is zero if and only if at least one of its factors is zero.
+== read 6
+title: When a product is zero
+Think of two numbers whose product is $0$. Try: $3 \times 5$, no. $-2 \times 7$, no. You always need a **zero** in one of the two places.
 
-To solve $(x + 3)(x - 7) = 0$:
-$$x + 3 = 0 \quad\text{or}\quad x - 7 = 0$$
-$$x = -3 \quad\text{or}\quad x = 7$$
-The solutions are $-3$ and $7$.
+So if $(x + 3)(x - 7) = 0$, one of the two brackets is $0$. We look at each in turn:
+- the first is zero: $x + 3 = 0$, so $x = -3$;
+- **or** the second is zero: $x - 7 = 0$, so $x = 7$.
+
+Check with $7$: $(7 + 3)(7 - 7) = 10 \times 0 = 0$. The solutions are $-3$ and $7$.
+
+A number alone in front is never zero: in $-4(7 - 2x) = 0$, only the bracket can be.
 
 == choice prod
 q: What are the solutions of $(5x - 3)(6 + x) = 0$?
@@ -52,9 +57,10 @@ q: What are the solutions of $(5x - 3)(6 + x) = 0$?
 - [ ] $\frac{5}{3}$ and $-6$
 - [x] $\frac{3}{5}$ and $-6$
 - [ ] $-\frac{3}{5}$ and $6$
+hint: One bracket at a time: when is $5x - 3$ zero?
 why: $5x - 3 = 0$ gives $x = \frac{3}{5}$; $6 + x = 0$ gives $x = -6$.
 
-== read
+== read 8
 title: Inequalities
 The direction of an inequality does not change:
 - if you add or subtract the same number on both sides;
@@ -62,16 +68,16 @@ The direction of an inequality does not change:
 
 The direction **changes** if you multiply or divide by a **negative** number.
 
-== steps
+== steps 9
 title: Method: $-3x - 8 \ge x - 1$
 - Subtract $x$: $-4x - 8 \ge -1$.
 - Add $8$: $-4x \ge 7$.
 - Divide by $-4$, a negative number: the direction changes. $x \le -\frac{7}{4}$.
 
-== read
+== read 10
 title: Turning a problem into an equation
 Turning a problem into an equation means writing its statement as an equality with an unknown. Choose the unknown, write the equation, solve it, then **check** and answer with a sentence.
 
-== read
+== read 11
 title: Source
 This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapter A8, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

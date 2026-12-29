@@ -19,16 +19,18 @@ title: Reading the crossing point
 q: Two lines are drawn. What is the $x$ of the solution?
 figure:
   axes -1 6 -2 6
-  height 460
+  height 380
   line 5 -1
   line -1 0.5
 answer: 4
+hint: The solution is where the lines cross. From there, go straight down to the $x$ axis.
 why: They cross at $(4; 1)$: $y = 5 - x$ and $y = \frac{x}{2} - 1$ both give $1$.
 
 == number e3
 title: Substitution
 q: $x = 3y$ and $x + y = 20$. What is $y$?
 answer: 5
+hint: Replace $x$ by $3y$ in the second line: $3y + y = 20$.
 why: $3y + y = 20$, so $y = 5$ (and $x = 15$).
 
 == number e4
@@ -49,6 +51,7 @@ why: $2x = 14$, so $x = 7$ and $y = 3 - 7 = -4$.
 title: Combining
 q: $2x + 3y = 1$ and $-2x + y = 11$. What is $y$?
 answer: 3
+hint: Add the two lines: $2x$ and $-2x$ disappear.
 why: The $x$ cancel: $4y = 12$. Then $2x = 1 - 9$ and $x = -4$.
 
 == number e7

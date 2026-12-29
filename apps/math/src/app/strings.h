@@ -25,6 +25,8 @@ typedef struct {
 	const char *try_again;
 	const char *another;       /* one more problem of the same kind */
 	const char *skip;
+	const char *rung;          /* "Level %d of %d", on a ladder */
+	const char *rung_up, *rung_down; /* the next problem: harder, or easier */
 	const char *the_answer_is;
 	const char *hint;
 	const char *why;

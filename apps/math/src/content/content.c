@@ -1,5 +1,6 @@
 /* content.c - parser for course.txt and .lesson files. See docs/content-format.md. */
 #include "content.h"
+#include "ladder.h"
 #include "gfx/richtext.h"
 
 #include <dirent.h>
@@ -8,6 +9,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+int content_samples = 1;
 
 const char *const LANG_CODES[LANG_COUNT] = { "en", "fr" };
 
@@ -64,13 +67,13 @@ static void field_append(char **field, const char *text, bool new_para)
 
 const char *item_kind_name(ItemKind k)
 {
-	static const char *names[] = { "read", "steps", "choice", "number", "write", "play", "lab", "ask" };
+	static const char *names[] = { "read", "steps", "choice", "number", "write", "play", "lab", "ask", "ladder" };
 	return names[k];
 }
 
 bool item_is_exercise(const Item *it)
 {
-	return it->kind == ITEM_CHOICE || it->kind == ITEM_NUMBER || it->kind == ITEM_WRITE || it->kind == ITEM_LAB;
+	return it->kind == ITEM_CHOICE || it->kind == ITEM_NUMBER || it->kind == ITEM_WRITE || it->kind == ITEM_LAB || it->kind == ITEM_LADDER;
 }
 
 /* ---- figures ------------------------------------------------------------------ */
@@ -165,6 +168,21 @@ static void figure_line(Figure *f, char *line, const char *file, int lineno, Con
 		check_text(l, "figure label", file, lineno, errs);
 		if (*l) c.label = xstrdup(l);
 		figure_add(f, c);
+	} else if (!strcmp(cmd, "bar")) {
+		/* bar PARTS SHADED [label...]: one under the other */
+		char *end1, *end2;
+		c.a = strtod(args, &end1);
+		c.b = strtod(end1, &end2);
+		if (end1 == args || end2 == end1 || c.a < 1 || c.a > 40 || c.a != floor(c.a) || c.b < 0 || c.b > c.a) {
+			content_errors_add(errs, file, lineno, "figure: 'bar PARTS SHADED [label]' expected, 40 parts at most");
+			return;
+		}
+		f->type = FIGURE_BARS;
+		c.kind  = FIG_BAR;
+		char *l = str_trim(end2);
+		check_text(l, "figure label", file, lineno, errs);
+		if (*l) c.label = xstrdup(l);
+		figure_add(f, c);
 	} else if (!strcmp(cmd, "xlabel")) {
 		free(f->xlabel);
 		f->xlabel = xstrdup(args);
@@ -247,6 +265,16 @@ static void figure_line(Figure *f, char *line, const char *file, int lineno, Con
 	}
 }
 
+Figure *figure_parse(const char *lines, ContentErrors *errs)
+{
+	Figure *f = xcalloc(1, sizeof *f);
+	f->height = 420;
+	char *buf = xstrdup(lines), *save = NULL;
+	for (char *line = strtok_r(buf, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) figure_line(f, line, "", 0, errs);
+	free(buf);
+	return f;
+}
+
 static void figure_free(Figure *f)
 {
 	if (!f) return;
@@ -268,7 +296,7 @@ static void figure_free(Figure *f)
 
 /* ---- lessons ------------------------------------------------------------------- */
 
-static void item_free(Item *it)
+void item_clear(Item *it)
 {
 	free(it->id);
 	free(it->title);
@@ -276,18 +304,25 @@ static void item_free(Item *it)
 	figure_free(it->figure);
 	for (int i = 0; i < it->nsteps; i++) free(it->steps[i]);
 	free(it->steps);
-	for (int i = 0; i < it->nchoices; i++) free(it->choices[i].text);
+	for (int i = 0; i < it->nchoices; i++) free(it->choices[i].text), free(it->choices[i].when);
 	free(it->choices);
 	free(it->answer);
 	for (int i = 0; i < it->nhints; i++) free(it->hints[i]);
 	free(it->hints);
 	free(it->why);
 	free(it->see);
+	for (int i = 0; i < it->nrungs; i++) item_clear(&it->rungs[i]);
+	free(it->rungs);
+	for (int i = 0; i < it->nwith; i++) free(it->with[i]);
+	free(it->with);
+	for (int i = 0; i < it->nfigure_src; i++) free(it->figure_src[i]);
+	free(it->figure_src);
+	memset(it, 0, sizeof *it);
 }
 
 void lesson_free(Lesson *l)
 {
-	for (int i = 0; i < l->nitems; i++) item_free(&l->items[i]);
+	for (int i = 0; i < l->nitems; i++) item_clear(&l->items[i]);
 	free(l->items);
 	free(l->id);
 	free(l->title);
@@ -304,7 +339,7 @@ void lesson_free(Lesson *l)
 
 static bool parse_kind(const char *s, ItemKind *k)
 {
-	for (int i = ITEM_READ; i <= ITEM_ASK; i++)
+	for (int i = ITEM_READ; i <= ITEM_LADDER; i++)
 		if (!strcmp(s, item_kind_name((ItemKind) i))) {
 			*k = (ItemKind) i;
 			return true;
@@ -320,6 +355,28 @@ static void check_text(const char *text, const char *what, const char *file, int
 	if (!rich_validate(text, &err)) {
 		content_errors_add(errs, file, line, "%s: %s", what, err);
 		free(err);
+	}
+}
+
+static void validate_item(Item *it, int index, const char *file, ContentErrors *errs);
+
+/* The letters are gone only in a problem: write some and check those. */
+static void validate_rung(Item *it, const char *file, ContentErrors *errs)
+{
+	if (it->nhints == 0) content_errors_add(errs, file, it->line, "a rung needs at least one 'hint:'");
+	if (!it->why && it->nsteps == 0) content_errors_add(errs, file, it->line, "a rung needs a 'why:' or a 'solution:'");
+	for (int i = 0; i < content_samples; i++) {
+		Item  made;
+		char *err;
+		if (!item_make(it, (uint32_t) i + 1, &made, &err)) {
+			content_errors_add(errs, file, it->line, "rung: %s", err);
+			free(err);
+			return;
+		}
+		int before = errs ? errs->n : 0;
+		validate_item(&made, 0, file, errs);
+		item_clear(&made);
+		if (errs && errs->n > before) return; /* one bad problem is enough */
 	}
 }
 
@@ -369,6 +426,10 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 		if (correct) content_errors_add(errs, file, ln, "ask has no correct answer '- [x]'");
 		break;
 	}
+	case ITEM_LADDER:
+		if (it->nrungs < 2 || it->nrungs > 6) content_errors_add(errs, file, ln, "ladder needs 2 to 6 'rung:'");
+		for (int i = 0; i < it->nrungs; i++) validate_rung(&it->rungs[i], file, errs);
+		break;
 	case ITEM_PLAY:
 	case ITEM_LAB:
 		if (!it->text) content_errors_add(errs, file, ln, "%s needs a sentence saying what to do (q:)", item_kind_name(it->kind));
@@ -385,13 +446,13 @@ static void validate_item(Item *it, int index, const char *file, ContentErrors *
 	for (int i = 0; i < it->nchoices; i++) check_text(it->choices[i].text, "choice", file, ln, errs);
 	for (int i = 0; i < it->nhints; i++) check_text(it->hints[i], "hint", file, ln, errs);
 	const Figure *f = it->figure;
-	if (f && f->type != FIGURE_BOXES && f->xmin >= f->xmax)
-		content_errors_add(errs, file, ln, "figure needs 'axes xmin xmax ymin ymax', 'boxes' or 'numberline'");
+	if (f && f->type != FIGURE_BOXES && f->type != FIGURE_BARS && f->xmin >= f->xmax)
+		content_errors_add(errs, file, ln, "figure needs 'axes xmin xmax ymin ymax', 'boxes', 'bar' or 'numberline'");
 	if (f && f->type == FIGURE_BOXES && (f->ncells != f->nsize[0] * f->nsize[1] || (f->nside[0] && f->nside[0] != f->nsize[0]) || (f->nside[1] && f->nside[1] != f->nsize[1])))
 		content_errors_add(errs, file, ln, "figure: 'cells' needs one text per box, 'top' one per column and 'left' one per row");
 	for (int i = 0; f && i < f->ncmds; i++)
-		if ((f->cmds[i].kind == FIG_HOP) != (f->type == FIGURE_NUMBERS) || f->type == FIGURE_BOXES)
-			content_errors_add(errs, file, ln, "figure: 'hop' goes with 'numberline', and curves, points and lines with 'axes'");
+		if ((f->cmds[i].kind == FIG_HOP) != (f->type == FIGURE_NUMBERS) || (f->cmds[i].kind == FIG_BAR) != (f->type == FIGURE_BARS) || f->type == FIGURE_BOXES)
+			content_errors_add(errs, file, ln, "figure: 'hop' goes with 'numberline', 'bar' only with other bars, and curves, points and lines with 'axes'");
 }
 
 bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *errs)
@@ -406,6 +467,7 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 	bool   blank       = false;
 	bool   in_solution = false;
 	bool   in_figure   = false;
+	bool   in_rung     = false; /* `it` is a rung of the last item */
 
 	/* strtok_r would skip empty lines, so split by hand */
 	for (char *line = buf; line; line = save) {
@@ -420,7 +482,8 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 
 		if (in_figure) {
 			if (indented && *t) {
-				figure_line(it->figure, t, file, lineno, errs);
+				if (in_rung) str_list_add(&it->figure_src, &it->nfigure_src, t);
+				else figure_line(it->figure, t, file, lineno, errs);
 				continue;
 			}
 			in_figure = false;
@@ -442,7 +505,7 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 			}
 			ItemKind k;
 			if (!parse_kind(rest, &k)) {
-				content_errors_add(errs, file, lineno, "unknown item kind '%s' (read, steps, choice, number, write, play, lab)", rest);
+				content_errors_add(errs, file, lineno, "unknown item kind '%s' (read, steps, choice, number, write, play, lab, ask, ladder)", rest);
 				it = NULL;
 				continue;
 			}
@@ -456,6 +519,18 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 			cur         = NULL;
 			blank       = false;
 			in_solution = false;
+			in_rung     = false;
+			continue;
+		}
+
+		/* a rung of a ladder: from here to the next one, `it` is that rung */
+		if (it && !indented && str_starts_with(t, "rung:") && L->items[L->nitems - 1].kind == ITEM_LADDER) {
+			Item *up  = &L->items[L->nitems - 1];
+			up->rungs = xrealloc(up->rungs, (size_t) (up->nrungs + 1) * sizeof(Item));
+			it        = &up->rungs[up->nrungs++];
+			*it       = (Item) { .kind = ITEM_NUMBER, .line = lineno, .level = 1, .title = xstrdup(str_trim(t + 5)) };
+			it->id    = xasprintf("%s-%d", up->id, up->nrungs);
+			cur = NULL, blank = in_solution = false, in_rung = true;
 			continue;
 		}
 
@@ -496,6 +571,9 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 				free(it->answer);
 				it->answer = xstrdup(value);
 				cur        = NULL;
+			} else if (!strcmp(key, "with") && in_rung) {
+				str_list_add(&it->with, &it->nwith, value);
+				cur = NULL;
 			} else if (!strcmp(key, "lab")) {
 				it->lab = lab_find(value);
 				if (!it->lab) content_errors_add(errs, file, lineno, "unknown lab '%s'", value);
@@ -515,7 +593,9 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 				if (*value) str_list_add(&it->steps, &it->nsteps, value);
 				cur = it->nsteps ? &it->steps[it->nsteps - 1] : NULL;
 			} else if (!strcmp(key, "figure")) {
-				if (it->figure) content_errors_add(errs, file, lineno, "only one figure per item");
+				if (in_rung) {
+					/* written with the numbers (ladder.c) */
+				} else if (it->figure) content_errors_add(errs, file, lineno, "only one figure per item");
 				else {
 					it->figure         = xcalloc(1, sizeof(Figure));
 					it->figure->height = 420;
@@ -540,11 +620,15 @@ bool lesson_parse(Lesson *L, const char *text, const char *file, ContentErrors *
 		/* list entries */
 		if (t[0] == '-' && t[1] == ' ' && !indented) {
 			char *v = str_trim(t + 2);
-			if ((it->kind == ITEM_CHOICE || it->kind == ITEM_ASK) && (str_starts_with(v, "[x]") || str_starts_with(v, "[X]") || str_starts_with(v, "[ ]"))) {
+			char *close = in_rung && !in_solution && v[0] == '[' ? strchr(v, ']') : NULL; /* "[s > 0] It goes up" */
+			bool option = close || str_starts_with(v, "[x]") || str_starts_with(v, "[X]") || str_starts_with(v, "[ ]");
+			if (in_rung && option) it->kind = ITEM_CHOICE;
+			if ((it->kind == ITEM_CHOICE || it->kind == ITEM_ASK) && option) {
 				it->choices = xrealloc(it->choices, (size_t) (it->nchoices + 1) * sizeof(Choice));
 				Choice *c   = &it->choices[it->nchoices++];
-				c->correct  = v[1] != ' ';
-				c->text     = xstrdup(str_trim(v + 3));
+				if (!close) close = v + 2;
+				*c = (Choice) { .correct = v[1] == 'x' || v[1] == 'X', .text = xstrdup(str_trim(close + 1)) };
+				if (close > v + 2) c->when = xasprintf("%.*s", (int) (close - v - 1), v + 1);
 				cur         = &c->text;
 			} else if (it->kind == ITEM_STEPS || in_solution) {
 				str_list_add(&it->steps, &it->nsteps, v);
@@ -610,6 +694,41 @@ void course_free(Course *c)
 
 /* ---- translations ------------------------------------------------------------------ */
 
+/* An item and its translation: n is its number. */
+static void translation_check_item(const Item *a, const Item *b, int n, const char *file, ContentErrors *errs)
+{
+	int ln = b->line;
+	if (a->kind != b->kind) {
+		content_errors_add(errs, file, ln, "item %d is '%s', the English one is '%s'", n, item_kind_name(b->kind), item_kind_name(a->kind));
+		return;
+	}
+	if (strcmp(a->id, b->id)) content_errors_add(errs, file, ln, "item id '%s' differs from the English one ('%s')", b->id, a->id);
+	if (a->nchoices != b->nchoices) content_errors_add(errs, file, ln, "%d options, the English item has %d", b->nchoices, a->nchoices);
+	else
+		for (int k = 0; k < a->nchoices; k++)
+			if (a->choices[k].correct != b->choices[k].correct || strcmp(a->choices[k].when ? a->choices[k].when : "", b->choices[k].when ? b->choices[k].when : ""))
+				content_errors_add(errs, file, ln, "option %d: '[x]' must match the English item", k + 1);
+	if (a->nsteps != b->nsteps) content_errors_add(errs, file, ln, "%d steps, the English item has %d", b->nsteps, a->nsteps);
+	if (a->nhints != b->nhints) content_errors_add(errs, file, ln, "%d hints, the English item has %d", b->nhints, a->nhints);
+	if (!a->why != !b->why) content_errors_add(errs, file, ln, "'why:' must be there exactly when the English item has one");
+	if (!a->figure != !b->figure) content_errors_add(errs, file, ln, "'figure:' must be there exactly when the English item has one");
+	if (!a->see != !b->see || (a->see && strcmp(a->see, b->see)))
+		content_errors_add(errs, file, ln, "'see:' must be the same as in the English item");
+	if (a->kind == ITEM_NUMBER && (a->answer_value != b->answer_value || a->tolerance != b->tolerance))
+		content_errors_add(errs, file, ln, "answer or tolerance differs from the English item");
+	if (a->lab != b->lab || a->level != b->level) content_errors_add(errs, file, ln, "'lab:' and 'level:' must be the same as in the English item");
+	if (a->nrungs != b->nrungs) content_errors_add(errs, file, ln, "%d rungs, the English item has %d", b->nrungs, a->nrungs);
+	else
+		for (int i = 0; i < a->nrungs; i++) translation_check_item(&a->rungs[i], &b->rungs[i], i + 1, file, errs);
+	if (a->nfigure_src != b->nfigure_src) content_errors_add(errs, file, ln, "%d figure lines, the English item has %d", b->nfigure_src, a->nfigure_src);
+	if (a->nwith != b->nwith) content_errors_add(errs, file, ln, "'with:' must be the same as in the English item");
+	else
+		for (int i = 0; i < a->nwith; i++)
+			if (strcmp(a->with[i], b->with[i])) content_errors_add(errs, file, ln, "'with:' must be the same as in the English item");
+	if (!a->answer != !b->answer || (a->nwith && a->answer && b->answer && strcmp(a->answer, b->answer)))
+		content_errors_add(errs, file, ln, "answer differs from the English item");
+}
+
 /* A translation must be the same lesson in other words: same items, same
  * answers, same number of options, steps and hints, so that progress, grading
  * and the place kept for the solution do not depend on the language. */
@@ -622,29 +741,7 @@ static void translation_check(const Lesson *L, const Lesson *T, const char *file
 		content_errors_add(errs, file, 0, "%d items, the English lesson has %d", T->nitems, L->nitems);
 		return;
 	}
-	for (int i = 0; i < L->nitems; i++) {
-		const Item *a = &L->items[i], *b = &T->items[i];
-		int         ln = b->line;
-		if (a->kind != b->kind) {
-			content_errors_add(errs, file, ln, "item %d is '%s', the English one is '%s'", i + 1, item_kind_name(b->kind), item_kind_name(a->kind));
-			continue;
-		}
-		if (strcmp(a->id, b->id)) content_errors_add(errs, file, ln, "item id '%s' differs from the English one ('%s')", b->id, a->id);
-		if (a->nchoices != b->nchoices) content_errors_add(errs, file, ln, "%d options, the English item has %d", b->nchoices, a->nchoices);
-		else
-			for (int k = 0; k < a->nchoices; k++)
-				if (a->choices[k].correct != b->choices[k].correct)
-					content_errors_add(errs, file, ln, "option %d: '[x]' must match the English item", k + 1);
-		if (a->nsteps != b->nsteps) content_errors_add(errs, file, ln, "%d steps, the English item has %d", b->nsteps, a->nsteps);
-		if (a->nhints != b->nhints) content_errors_add(errs, file, ln, "%d hints, the English item has %d", b->nhints, a->nhints);
-		if (!a->why != !b->why) content_errors_add(errs, file, ln, "'why:' must be there exactly when the English item has one");
-		if (!a->figure != !b->figure) content_errors_add(errs, file, ln, "'figure:' must be there exactly when the English item has one");
-		if (!a->see != !b->see || (a->see && strcmp(a->see, b->see)))
-			content_errors_add(errs, file, ln, "'see:' must be the same as in the English item");
-		if (a->kind == ITEM_NUMBER && (a->answer_value != b->answer_value || a->tolerance != b->tolerance))
-			content_errors_add(errs, file, ln, "answer or tolerance differs from the English item");
-		if (a->lab != b->lab || a->level != b->level) content_errors_add(errs, file, ln, "'lab:' and 'level:' must be the same as in the English item");
-	}
+	for (int i = 0; i < L->nitems; i++) translation_check_item(&L->items[i], &T->items[i], i + 1, file, errs);
 }
 
 /* `dir/name.lesson` -> `dir/name.<code>.lesson` */

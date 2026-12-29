@@ -2,10 +2,11 @@
 id: full-demo
 kind: full
 title: Full demo
-subtitle: Four chapters for the tests
+subtitle: Five chapters for the tests
 
 unit: 1. Numbers
 lesson: 01-signed-numbers.lesson
 lesson: 02-powers.lesson
 lesson: 03-labs.lesson
 lesson: 04-cells.lesson
+lesson: 05-climb.lesson

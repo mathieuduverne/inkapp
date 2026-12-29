@@ -8,6 +8,7 @@ minutes: 15
 title: Image
 q: $f(x) = 5 - 3x$. Compute $f(4)$.
 answer: -7
+hint: Put $4$ in place of $x$. The multiplication comes first.
 why: $5 - 12 = -7$.
 
 == number e2
@@ -21,6 +22,7 @@ why: $-9 + 2 = -7$.
 title: Pre-image
 q: $f(x) = 6x + 1$. Which number has the image $-11$?
 answer: -2
+hint: Something went in, $-11$ came out. Solve $6x + 1 = -11$.
 why: $6x + 1 = -11$ gives $6x = -12$.
 
 == lab e4
@@ -35,7 +37,7 @@ title: Reading a graph
 q: How many pre-images does $1$ have?
 figure:
   axes -3 3 -2 4
-  height 400
+  height 210
   curve x^3 - 3*x + 1
   hline 1
 answer: 3
@@ -59,12 +61,14 @@ q: Which interval is "$x$ greater than or equal to $-2$ and less than $3$"?
 - [x] $[-2 ; 3[$
 - [ ] $]{-2} ; 3]$
 - [ ] $]{-2} ; 3[$
+hint: The bracket turns towards the number when the number is included.
 why: $-2$ is in: closed bracket. $3$ is not: open bracket.
 
 == number e8
 title: Absolute value
 q: Compute $|3 - 10| + |{-1}|$.
 answer: 8
+hint: The bars give a distance to zero, never negative. Compute inside first.
 why: $7 + 1 = 8$.
 
 == choice e9
@@ -81,11 +85,12 @@ title: Going up or down
 q: Read the curve from left to right. Where is this function decreasing?
 figure:
   axes -2 5 -3 5
-  height 400
+  height 210
   curve (x-2)^2 - 2
 - [ ] On $[2 ; +\infty[$
 - [x] On $]{-\infty} ; 2]$
 - [ ] On $[-2 ; 0]$ only
+hint: Put your finger on the left end and follow the curve. Until which $x$ do you go down?
 why: The curve goes down until its lowest point, at $x = 2$.
 
 == choice e11

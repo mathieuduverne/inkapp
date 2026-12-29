@@ -32,6 +32,7 @@ why: $\hat{y} = 7.3$, so $e = 8 - 7.3 = 0.7$. The point is a little above the li
 == number 4
 q: Same line, point $(5, 8)$. What is the residual?
 answer: -0.6
+hint: First the height of the line at $x = 5$. Then truth minus prediction.
 why: $\hat{y} = 2.1 + 6.5 = 8.6$, so $e = 8 - 8.6 = -0.6$: the point is below the line.
 
 == read 5
@@ -45,6 +46,7 @@ q: How do we stop positive and negative residuals from cancelling?
 - [ ] Ignore the negative ones
 - [x] Square them before adding
 - [ ] Divide them by $n$
+hint: What did we do to the errors so that they are never negative?
 why: Squares are never negative, so nothing cancels. This is why the method is called **least squares**.
 
 == read 7

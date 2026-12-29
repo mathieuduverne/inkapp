@@ -1,0 +1,126 @@
+# Written for this app.
+id: first-functions-ex0
+title: Step by step: functions and graphs
+see: school-courses/first-functions
+summary: A machine: a number goes in, a number comes out
+minutes: 14
+
+== ladder image
+title: What comes out?
+
+rung: A simple machine
+with: a = 2..9, n = 1..9
+q: The machine $f$ adds $<a>$: $f(x) = x + <a>$. You put in $<n>$. What comes out?
+figure:
+  boxes 2 3 2 | 1
+  top in | $f$ | out
+  cells $<n>$ | *$+ <a>$ | ?
+  height 200
+answer: <n+a>
+hint: Replace $x$ by $<n>$.
+solution:
+- $f(<n>) = <n> + <a> = <n+a>$. We say that $<n+a>$ is the **image** of $<n>$.
+
+rung: Two operations
+with: a = 2..6, b = 1..9, n = 2..6
+q: $f(x) = <a>x + <b>$. Compute $f(<n>)$.
+answer: <a*n+b>
+hint: $<a> \times <n>$ first, then $+ <b>$.
+solution:
+- $f(<n>) = <a> \times <n> + <b>$.
+- $<a*n> + <b> = <a*n+b>$.
+
+rung: A negative number goes in
+with: a = 2..6, b = 1..9, n = 1..5
+q: $f(x) = <a>x + <b>$. Compute $f(-<n>)$.
+answer: <b-a*n>
+hint: Put $-<n>$ in brackets: $<a> \times (-<n>) + <b>$.
+solution:
+- $<a> \times (-<n>) = <-a*n>$.
+- $<-a*n> + <b> = <b-a*n>$.
+
+rung: With a square
+with: a = 2..5, n = 1..5, b = 1..6
+q: $f(x) = x^2 - <a>x + <b>$. Compute $f(-<n>)$.
+answer: <n*n+a*n+b>
+hint: $(-<n>)^2 = <n*n>$.
+hint: $-<a> \times (-<n>) = +<a*n>$.
+solution:
+- $(-<n>)^2 - <a> \times (-<n>) + <b>$
+- $= <n*n> + <a*n> + <b> = <n*n+a*n+b>$.
+
+== ladder back
+title: What went in?
+
+rung: Undo the addition
+with: a = 2..9, n = 2..9
+q: The machine adds $<a>$. The number $<n+a>$ comes out. What went in?
+answer: <n>
+hint: Go backwards: take $<a>$ away.
+solution:
+- $<n+a> - <a> = <n>$.
+
+rung: Image or not?
+with: a = 2..9, n = 2..9, n != a, a != 2
+q: $f(<n>) = <n+a>$. Which sentence is right?
+- [x] $<n+a>$ is the image of $<n>$
+- [ ] $<n>$ is the image of $<n+a>$
+hint: The image is what comes **out**.
+why: $<n>$ goes in, $<n+a>$ comes out. What comes out is the image: $<n+a>$ is the image of $<n>$.
+
+rung: Undo two operations
+with: a = 2..6, b = 1..9, n = 2..9
+q: $f(x) = <a>x - <b>$. For which $x$ is $f(x) = <a*n-b>$?
+answer: <n>
+hint: Solve $<a>x - <b> = <a*n-b>$: undo $-<b>$ first.
+solution:
+- $<a>x = <a*n-b> + <b> = <a*n>$.
+- $x = <a*n> \div <a> = <n>$.
+
+== ladder graph
+title: Reading a graph
+
+rung: Where is the point?
+with: a = 1..5, b = 1..5, a != b
+q: How high is the point $A$? (its second coordinate, $y$)
+figure:
+  axes 0 6 0 6
+  xlabel x
+  ylabel y
+  point <a> <b> A
+  hline <b>
+  height 340
+answer: <b>
+hint: Follow the dashed line to the vertical axis.
+solution:
+- $A$ is at $(<a>; <b>)$: $<a>$ to the right, then $<b>$ up.
+
+rung: Go up to the curve
+with: m = 1 | 2, p = 0..2, n = 1..2
+q: The line below is the graph of $f$. Read $f(<n>)$.
+figure:
+  axes 0 5 0 7
+  xlabel x
+  ylabel y
+  line <p> <m>
+  vline <n>
+  height 340
+answer: <m*n+p>
+hint: Start at $<n>$ on the horizontal axis, go up to the line, then look left.
+solution:
+- Above $x = <n>$, the line is at height $<m*n+p>$.
+
+rung: Go across to the curve
+with: s = 2 | 3, v = 1 | 4
+q: Below, the curve of $f$. For which positive $x$ is $f(x) = <v>$?
+figure:
+  axes -3 3 0 6
+  xlabel x
+  ylabel y
+  curve x^2
+  hline <v>
+  height 340
+answer: <sqrt(v)>
+hint: Start at height $<v>$ on the vertical axis, go across to the curve, then down.
+solution:
+- At height $<v>$, the curve is above $x = <sqrt(v)>$ (and also $x = -<sqrt(v)>$).

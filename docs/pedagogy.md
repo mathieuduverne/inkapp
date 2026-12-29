@@ -8,6 +8,7 @@ The app reuses mechanics from popular maths and language apps that are backed by
 | Learning by doing | Brilliant | Each explanation is followed right away by an exercise on the same idea. |
 | Touch the idea first | Brilliant, 3Blue1Brown | A short lesson opens on a `play` card: move the thing and see what follows, before any rule is stated. |
 | Problems that never run out | Khan Academy | `lab` cards make a new problem each time. "Another one" gives one more, at the learner's level. |
+| Exercises that climb | Math Academy, Khan Academy, Duolingo | A `ladder` card takes one skill from a single easy gesture to the real thing, in 2 to 6 rungs, with new numbers each time. Right at the first try: one rung up. With a hint: once more. Missed: the solution, then an easier one. A step is small enough that most of it is already known. |
 | Levels that follow the learner | Duolingo, Math Academy | Each lab has 2 or 3 levels. Two problems in a row solved at the first try open the next one, two misses in a row go back. Later levels take the picture away and leave the numbers. |
 | Worked examples, revealed step by step | Math Academy, textbooks | `steps` cards show one step per tap, so the learner can predict the next step before seeing it. |
 | Immediate feedback with an explanation | Khan Academy, Brilliant | Right or wrong, the `why:` is shown at once. |
@@ -22,7 +23,7 @@ The app reuses mechanics from popular maths and language apps that are backed by
 ## Two sides
 
 - **One idea at a time** (`kind: short`): a lesson takes one idea and makes you use it, with figures, a worked example and applied exercises. It is quick, but one exercise can mix several skills. The plan of a short lesson: explore, the rule, a first problem to move, a worked example, a mistake to spot (Sam's), an application to a neuron or a model, then a problem without the picture.
-- **The full courses** (`kind: full`): one chapter per topic, in the format of a school textbook. Each chapter has a lesson (definitions, rules, worked methods, a few checks) and two sets of exercises: set 1 applies one rule at a time, set 2 mixes them in longer exercises and problems. A learner can also do only the lesson of a chapter.
+- **The full courses** (`kind: full`): one chapter per topic, in the format of a school textbook. Each chapter has a lesson (definitions, rules, worked methods, a few checks) and three sets of exercises: "Step by step" climbs from one easy gesture to the real thing, set 1 applies one rule at a time, set 2 mixes them in longer exercises and problems. A learner can also do only the lesson of a chapter.
 
 Every short lesson names its chapter with `see:`. When an exercise is too hard, the learner goes to the chapter, practises, and comes back to the same card. This is what keeps the short side short without leaving anyone stuck. In the full courses, a missed exercise leads back to the lesson of its chapter in the same way.
 
@@ -59,5 +60,8 @@ On a phone, maths apps limit you to taps. On a Kobo with a stylus you can do the
 
 - How Brilliant teaches maths: https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/
 - Duolingo, developing the Math course: https://blog.duolingo.com/developing-math
+- Duolingo, the right level of difficulty: https://blog.duolingo.com/right-level-of-difficulty
+- Math Academy, how it works (small steps, a worked example first, two right in a row to move on): https://mathacademy.com/how-it-works
+- Khan Academy, mastery levels (a mistake drops one level): https://support.khanacademy.org/hc/bg/articles/5548760867853
 - Notes on Math Academy (mastery, spaced repetition, worked examples): https://notes.andymatuschak.org/Math_Academy
 - Stanford, research on mastery-based practice software (2026): https://news.stanford.edu/stories/2026/01/online-mastery-math-practice-software-educational-impact-research

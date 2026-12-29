@@ -25,6 +25,7 @@ why: $\frac{6}{10} = \frac{3}{5} = \frac{9}{15}$.
 title: Adding
 q: Compute $\frac{3}{8} + \frac{1}{4}$, as a fraction.
 answer: 5/8
+hint: Cut the quarter in two: $\frac{1}{4}$ is how many eighths?
 why: $\frac{1}{4} = \frac{2}{8}$, and $\frac{3}{8} + \frac{2}{8} = \frac{5}{8}$.
 
 == number e4
@@ -38,18 +39,21 @@ why: $\frac{3}{18} - \frac{10}{18} = -\frac{7}{18}$.
 title: With a whole number
 q: Compute $2 - \frac{3}{5}$, as a fraction.
 answer: 7/5
+hint: Write $2$ in fifths: $2 = \frac{10}{5}$.
 why: $\frac{10}{5} - \frac{3}{5} = \frac{7}{5}$.
 
 == number e6
 title: Multiplying
 q: Compute $\frac{4}{9} \times \frac{3}{8}$, simplified.
 answer: 1/6
+hint: Top times top, bottom times bottom. You can simplify first: $4$ goes into $8$, $3$ goes into $9$.
 why: $\frac{4 \times 3}{9 \times 8} = \frac{12}{72} = \frac{1}{6}$.
 
 == number e7
 title: "Of"
 q: How much is $\frac{3}{5}$ of $40$?
 answer: 24
+hint: One fifth of $40$ first. Then take three of them.
 why: $\frac{3}{5} \times 40 = \frac{120}{5} = 24$.
 
 == number e8
@@ -72,12 +76,14 @@ why: $\frac{2}{3} = \frac{16}{24}$ and $\frac{5}{8} = \frac{15}{24}$, both less 
 title: Percentage of a number
 q: Compute $15\,\%$ of $80$.
 answer: 12
+hint: $10\,\%$ of $80$ is $8$. And $5\,\%$ is half of that.
 why: $0.15 \times 80 = 12$.
 
 == number e11
 title: Going down
 q: By which number do you multiply a price that goes down by $35\,\%$?
 answer: 0.65
+hint: You start from $100\,\%$ and $35\,\%$ is taken away. How much is left?
 why: $1 - 0.35 = 0.65$: $65\,\%$ of the price is left.
 
 == number e12

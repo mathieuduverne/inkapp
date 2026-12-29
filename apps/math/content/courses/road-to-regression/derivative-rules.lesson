@@ -6,12 +6,23 @@ minutes: 8
 see: school-courses/derivative-functions
 
 == read 1
-title: Rule 1: constants and powers
-- The derivative of a **constant** is $0$: a flat line has no slope. $(7)' = 0$.
-- $(a)' = 1$: the line $y = a$ has slope $1$.
-- $(a^2)' = 2a$.
+title: Rule 1: three slopes to know
+How much does each one climb when $a$ takes one step to the right?
+- $f(a) = 7$ is a flat line. It never climbs: $(7)' = 0$. The same goes for any **constant**.
+- $f(a) = a$ climbs by $1$ at each step: $(a)' = 1$.
+- $f(a) = a^2$ climbs faster and faster: $(a^2)' = 2a$. At $a = 1$ its slope is $2$, at $a = 3$ it is $6$.
 
-More generally $(a^k)' = k \cdot a^{k-1}$, but $a$ and $a^2$ are all we need.
+The first two you can see on the picture. For the third, the next card shows where $2a$ comes from.
+figure:
+  axes 0 4 0 9
+  line 7 0
+  line 0 1
+  curve x^2
+  point 3 7 7
+  point 3 3 a
+  point 2 4 a²
+  xlabel a
+  height 420
 
 == read why-2a
 title: Why the slope of $a^2$ is $2a$
@@ -33,19 +44,24 @@ q: What is the derivative of $f(a) = 12$?
 - [ ] $12$
 - [ ] $1$
 - [ ] $12a$
+hint: A flat line at height $12$. How much does it climb?
 why: A constant never changes, so its slope is $0$.
 
 == read 3
 title: Rule 2: sums
-The derivative of a sum is the sum of the derivatives. Differentiate **term by term**:
+Two taps fill a bath. One gives $3$ litres per minute, the other $2$. Together the water rises by $5$ litres per minute: **speeds add up**.
+
+Slopes do the same:
 $$(u + v)' = u' + v'$$
-This works for $\Sigma$ too: differentiate each term of the sum.
+So we take a long expression **term by term**, and add the slopes at the end. This works for $\Sigma$ too, which is only a long sum.
 
 == read 4
-title: Rule 3: constant factors come out
-A number multiplying the function just stays in front:
+title: Rule 3: a number in front stays in front
+Five identical taps fill the bath five times as fast as one. So if a function is multiplied by $5$, its slope is multiplied by $5$ too:
 $$(k \cdot u)' = k \cdot u'$$
-For example $(5a^2)' = 5 \cdot 2a = 10a$.
+Here $k$ is just a number, and $u$ is a function.
+
+Example: $5a^2$ is five times $a^2$. The slope of $a^2$ is $2a$, so the slope of $5a^2$ is $5 \times 2a = 10a$.
 
 == steps 5
 title: Worked example: $f(a) = 4a^2 - 28a + 49$
@@ -55,6 +71,46 @@ title: Worked example: $f(a) = 4a^2 - 28a + 49$
 - $(49)' = 0$.
 - So $f'(a) = 8a - 28$.
 
+== ladder practice
+title: Several terms
+
+rung: Two terms
+with: a = 2..6, b = 2..9
+q: $f(x) = <a>x^2 + <b>x$, so $f'(x) = <2*a>x + ?$
+answer: <b>
+hint: $<a>x^2$ has given $<2*a>x$. Now $<b>x$: a line. What is its slope?
+solution:
+- $(<b>x)' = <b>$.
+- $f'(x) = <2*a>x + <b>$.
+
+rung: A constant disappears
+with: a = 2..6, b = 2..9, c = 2..9, n = 1..4
+q: $f(x) = <a>x^2 - <b>x + <c>$. Its slope is $f'(x) = <2*a>x - <b>$. Compute $f'(<n>)$.
+answer: <2*a*n-b>
+hint: Put $<n>$ in $<2*a>x - <b>$.
+solution:
+- $<2*a> \times <n> - <b> = <2*a*n-b>$.
+- The $+<c>$ gave nothing: a constant has a slope of $0$.
+
+rung: Both steps
+with: a = 1..5, b = 1..9, c = 1..9, n = 1..4
+q: $f(x) = <*a>x^2 + <b>x - <c>$. Compute $f'(<n>)$.
+answer: <2*a*n+b>
+hint: First write $f'(x)$, term by term.
+hint: $f'(x) = <2*a>x + <b>$.
+solution:
+- $f'(x) = <2*a>x + <b>$.
+- $f'(<n>) = <2*a> \times <n> + <b> = <2*a*n+b>$.
+
+rung: With a cube
+with: a = 1..3, b = 1..5, c = 1..9, n = 1..3
+q: $f(x) = <*a>x^3 - <*b>x^2 + <c>$. Compute $f'(<n>)$.
+answer: <3*a*n*n-2*b*n>
+hint: $f'(x) = <3*a>x^2 - <2*b>x$.
+solution:
+- $f'(x) = <3*a>x^2 - <2*b>x$.
+- $f'(<n>) = <3*a> \times <n*n> - <2*b> \times <n> = <3*a*n*n-2*b*n>$.
+
 == number 6
 q: If $f(a) = 3a^2 + 6a + 1$, what is $f'(2)$?
 hint: First find $f'(a)$ with the rules, then put $a = 2$.
@@ -63,16 +119,18 @@ answer: 18
 why: $f'(a) = 6a + 6$, so $f'(2) = 12 + 6 = 18$.
 
 == number 7
-q: Where is the minimum of $f(a) = 4a^2 - 28a + 49$?
-hint: Solve $f'(a) = 0$ with $f'(a) = 8a - 28$.
+q: The bowl $f(a) = 4a^2 - 28a + 49$ has the slope $f'(a) = 8a - 28$. Where is its lowest point?
+hint: At the bottom, the floor is flat: the slope is $0$.
+hint: Solve $8a - 28 = 0$, that is $8a = 28$.
 answer: 3.5
-why: $8a - 28 = 0$ gives $a = 3.5$.
+why: $8a = 28$ gives $a = 28 \div 8 = 3.5$.
 
 == choice 8
 q: In a formula like $(y_i - a)^2$, which letter is the unknown when we differentiate with respect to $a$?
 - [ ] $y_i$
 - [x] $a$
 - [ ] both
+hint: Which one can you turn like a knob, and which one was measured once for all?
 why: The data $y_i$ are fixed numbers you measured. Only $a$ can change, so $y_i$ behaves like a constant.
 
 == write 9

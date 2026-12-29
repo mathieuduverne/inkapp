@@ -1,0 +1,159 @@
+# Écrit pour cette application.
+id: powers-ex0
+title: Pas à pas : puissances et racines
+see: school-courses/powers
+summary: Écris le produit en entier, puis compte
+minutes: 14
+
+== ladder power
+title: Ce que dit une puissance
+
+rung: Le lire
+with: a = 2..9, n = 3 | 4, a != n
+q: Que veut dire $<a>^<n>$ ?
+- [x] $<a>$ multiplié par lui-même : $<n>$ facteurs
+- [ ] $<a> \times <n>$
+- [ ] $<a> + <n>$
+hint: Le petit nombre dit combien de fois on écrit le grand.
+why: $<a>^<n>$ : le nombre $<a>$ écrit $<n>$ fois, avec des $\times$ entre eux. Ce n'est pas $<a> \times <n>$.
+
+rung: Au carré
+with: a = 2..12
+q: $<a>^2 = ?$
+answer: <a*a>
+hint: $<a> \times <a>$
+solution:
+- $<a>^2 = <a> \times <a> = <a*a>$ : l'aire d'un carré de côté $<a>$.
+
+rung: Un facteur à la fois
+with: a = 2..5
+q: $<a>^3 = ?$
+answer: <a^3>
+hint: $<a> \times <a> = <a*a>$. Encore une fois.
+solution:
+- $<a> \times <a> = <a*a>$.
+- $<a*a> \times <a> = <a^3>$.
+
+rung: Plus long
+with: a = 2..5, n = 4
+q: $<a>^<n> = ?$
+answer: <a^n>
+hint: Avance pas à pas : $<a>$, $<a^2>$, $<a^3>$, ...
+solution:
+- $<a>^3 = <a^3>$.
+- $<a>^4 = <a^3> \times <a> = <a^4>$.
+
+== ladder sign
+title: Puissances et signe moins
+
+rung: Avec parenthèses : le signe est dedans
+with: a = 2..9
+q: $(-<a>)^2 = (-<a>) \times (-<a>) = ?$
+answer: <a*a>
+hint: Moins fois moins donne plus.
+solution:
+- $(-<a>) \times (-<a>) = <a*a>$. Un carré n'est jamais négatif.
+
+rung: Sans parenthèses : le signe attend
+with: a = 2..9
+q: $-<a>^2 = ?$ On fait d'abord la puissance, le signe moins après.
+answer: <-a*a>
+hint: $<a>^2 = <a*a>$. Mets maintenant le signe moins.
+solution:
+- $<a>^2 = <a*a>$.
+- Le signe moins n'était pas entre parenthèses, donc il n'est pas au carré : $-<a*a>$.
+
+rung: Lequel ?
+with: a = 2..9
+q: Tu mesures une erreur de $-<a>$ et tu la mets au carré. Qu'écris-tu ?
+- [x] $(-<a>)^2$
+- [ ] $-<a>^2$
+hint: On met toute l'erreur au carré, signe compris.
+why: Pour mettre au carré un **nombre** négatif, on le met entre parenthèses : $(-<a>)^2 = <a*a>$. Sans elles, seul $<a>$ est au carré.
+
+rung: Dans un calcul
+with: a = 2..5, b = 2..5, c = 2..9
+q: $<c> + <b> \times (-<a>)^2 = ?$
+answer: <c+b*a*a>
+hint: D'abord la puissance : $(-<a>)^2 = <a*a>$.
+solution:
+- $(-<a>)^2 = <a*a>$.
+- $<b> \times <a*a> = <b*a*a>$.
+- $<c> + <b*a*a> = <c+b*a*a>$.
+
+== ladder rules
+title: Compter les facteurs
+
+rung: On les met bout à bout
+with: a = 2..9, m = 2 | 3, n = 2 | 3 | 4
+q: $<a>^<m> \times <a>^<n> = <a>^?$
+answer: <m+n>
+hint: Combien de fois $<a>$ est-il écrit en tout ?
+solution:
+- $<m>$ facteurs, puis encore $<n>$ : $<m> + <n> = <m+n>$.
+
+rung: On en enlève
+with: a = 2..9, n = 2..4, k = 1..4, m = n+k
+q: $\frac{<a>^<m>}{<a>^<n>} = <a>^?$
+answer: <k>
+hint: $<n>$ facteurs du haut s'annulent avec ceux du bas.
+solution:
+- $<m> - <n> = <k>$.
+
+rung: Sous zéro
+with: n = 1..4
+q: $10^{-<n>} = \frac{1}{10^<n>}$. Écris-le comme un nombre décimal.
+answer: <10^(-n)>
+tolerance: 0.00001
+hint: Divise $1$ par $10$, $<n>$ fois.
+solution:
+- $10^<n> = <10^n>$, donc $\frac{1}{<10^n>} = <10^(-n)>$.
+
+rung: Avec des exposants négatifs
+with: m = 2..7, n = 2..7, m != n
+q: $10^{-<m>} \times 10^<n> = 10^?$
+answer: <n-m>
+hint: Les exposants s'ajoutent toujours : $-<m> + <n>$.
+solution:
+- $-<m> + <n> = <n-m>$.
+
+== ladder root
+title: La racine carrée
+
+rung: Trouve le côté
+with: a = 2..10
+q: Un carré a une aire de $<a*a>$. Quelle est la longueur de son côté ?
+figure:
+  boxes 1 | 1
+  cells $<a*a>$
+  height 220
+answer: <a>
+hint: Quel nombre, fois lui-même, donne $<a*a>$ ?
+solution:
+- $<a> \times <a> = <a*a>$, donc le côté mesure $<a>$. On écrit $\sqrt{<a*a>} = <a>$.
+
+rung: Avec le signe
+with: a = 2..12
+q: $\sqrt{<a*a>} = ?$
+answer: <a>
+hint: Le nombre, positif, dont le carré est $<a*a>$.
+solution:
+- $<a>^2 = <a*a>$.
+
+rung: Racine et carré s'annulent
+with: a = 2..30, sqrt(a) != 2, sqrt(a) != 3, sqrt(a) != 4, sqrt(a) != 5
+q: $(\sqrt{<a>})^2 = ?$
+answer: <a>
+hint: $\sqrt{<a>}$ est le nombre dont le carré vaut $<a>$. Donc son carré vaut...
+solution:
+- Par définition, $(\sqrt{<a>})^2 = <a>$. Pas besoin de connaître $\sqrt{<a>}$.
+
+rung: Dans un calcul
+with: t = 3 | 6 | 9, u = t/3*4, w = t/3*5
+q: $\sqrt{<t>^2 + <u>^2} = ?$
+answer: <w>
+hint: D'abord ce qui est sous la racine : $<t*t> + <u*u>$.
+solution:
+- $<t*t> + <u*u> = <w*w>$.
+- $\sqrt{<w*w>} = <w>$.
+- Pas $<t> + <u>$ : on prend la racine une fois la somme faite.

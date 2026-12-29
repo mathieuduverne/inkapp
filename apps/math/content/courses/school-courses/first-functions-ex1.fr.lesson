@@ -8,6 +8,7 @@ minutes: 15
 title: Image
 q: $f(x) = 5 - 3x$. Calcule $f(4)$.
 answer: -7
+hint: Mets $4$ à la place de $x$. La multiplication d'abord.
 why: $5 - 12 = -7$.
 
 == number e2
@@ -21,6 +22,7 @@ why: $-9 + 2 = -7$.
 title: Antécédent
 q: $f(x) = 6x + 1$. Quel nombre a pour image $-11$ ?
 answer: -2
+hint: Un nombre est entré, $-11$ est sorti. Résous $6x + 1 = -11$.
 why: $6x + 1 = -11$ donne $6x = -12$.
 
 == lab e4
@@ -35,7 +37,7 @@ title: Lire une courbe
 q: Combien $1$ a-t-il d'antécédents ?
 figure:
   axes -3 3 -2 4
-  height 400
+  height 210
   curve x^3 - 3*x + 1
   hline 1
 answer: 3
@@ -59,12 +61,14 @@ q: Quel intervalle est « $x$ supérieur ou égal à $-2$ et inférieur à $3$ �
 - [x] $[-2 ; 3[$
 - [ ] $]{-2} ; 3]$
 - [ ] $]{-2} ; 3[$
+hint: Le crochet est tourné vers le nombre quand le nombre est compris.
 why: $-2$ y est : crochet fermé. $3$ n'y est pas : crochet ouvert.
 
 == number e8
 title: Valeur absolue
 q: Calcule $|3 - 10| + |{-1}|$.
 answer: 8
+hint: Les barres donnent une distance à zéro, jamais négative. Calcule d'abord dedans.
 why: $7 + 1 = 8$.
 
 == choice e9
@@ -81,11 +85,12 @@ title: Monter ou descendre
 q: Lis la courbe de gauche à droite. Où cette fonction est-elle décroissante ?
 figure:
   axes -2 5 -3 5
-  height 400
+  height 210
   curve (x-2)^2 - 2
 - [ ] Sur $[2 ; +\infty[$
 - [x] Sur $]{-\infty} ; 2]$
 - [ ] Sur $[-2 ; 0]$ seulement
+hint: Pose le doigt à gauche et suis la courbe. Jusqu'à quel $x$ descends-tu ?
 why: La courbe descend jusqu'à son point le plus bas, en $x = 2$.
 
 == choice e11

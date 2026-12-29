@@ -7,6 +7,7 @@ minutes: 18
 == number e1
 q: Un lancer de dé. Quelle est la probabilité de faire plus que $4$ ? Réponds par une fraction.
 answer: 1/3
+hint: Quelles faces font plus que $4$ ? Compte-les, sur $6$.
 why: $5$ et $6$ : $\frac{2}{6} = \frac{1}{3}$.
 
 == lab e2
@@ -18,6 +19,7 @@ why: La fréquence tend vers la probabilité.
 == number e3
 q: $P(A) = 0.35$. Quelle est la probabilité que $A$ n'ait pas lieu ?
 answer: 0.65
+hint: Soit $A$ arrive, soit non : à eux deux, ça fait $1$.
 why: $1 - 0.35 = 0.65$.
 
 == lab e4
@@ -29,11 +31,13 @@ why: Chaque case a la même chance.
 == number e5
 q: $P(A) = 0.5$, $P(B) = 0.4$ et $P(A \cap B) = 0.2$. Calcule $P(A \cup B)$.
 answer: 0.7
+hint: Additionne les deux, mais ce qui est dans les deux a été compté deux fois.
 why: $0.5 + 0.4 - 0.2 = 0.7$.
 
 == number e6
 q: Mêmes nombres. Calcule $P(A \mid B)$.
 answer: 0.5
+hint: On sait que $B$ a eu lieu : on ne garde que $B$. Quelle part est aussi dans $A$ ?
 why: $\frac{0.2}{0.4} = 0.5$.
 
 == choice e7
@@ -46,6 +50,7 @@ why: $P(A \mid B) = 0.5 = P(A)$. Ou bien : $0.5 \times 0.4 = 0.2$.
 == number e8
 q: Trois lancers de pièce indépendants. Quelle est la probabilité de trois piles ? Réponds par une fraction.
 answer: 1/8
+hint: La moitié, puis la moitié de la moitié, puis encore la moitié.
 why: $\left(\frac{1}{2}\right)^3 = \frac{1}{8}$.
 
 == lab e9
@@ -58,6 +63,7 @@ why: Lister, puis compter.
 == number e10
 q: Un classifieur donne $0.45$, $0.3$ et $0.15$ aux trois premières de quatre classes. Combien reçoit la quatrième ?
 answer: 0.1
+hint: Les quatre réunies font $1$.
 why: Le tout fait $1$.
 
 == lab e11

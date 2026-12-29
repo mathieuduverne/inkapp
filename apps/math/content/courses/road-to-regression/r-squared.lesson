@@ -33,6 +33,7 @@ title: Check it on the shop
 == number 3
 q: For the shop data, $SST = 18$ and $SSE = 1.1$. What is $SSR$?
 answer: 16.9
+hint: The whole is $18$, and $1.1$ is not explained. What is left?
 why: $SSR = SST - SSE = 18 - 1.1 = 16.9$.
 
 == read 4
@@ -46,6 +47,7 @@ It is between $0$ and $1$: the share of the variation of $y$ that the line expla
 q: Compute $R^2$ for the shop data ($SSR = 16.9$, $SST = 18$). Two decimals are enough.
 answer: 16.9/18
 tolerance: 0.01
+hint: The explained share: $SSR$ out of $SST$.
 why: $R^2 = 16.9 / 18 \approx 0.94$.
 
 == choice 6
@@ -53,6 +55,7 @@ q: What does $R^2 = 0.94$ mean here?
 - [x] 94% of the differences in sales between shops are explained by the differences in advertising
 - [ ] The line is right 94% of the time
 - [ ] Advertising causes 94% of the sales
+hint: It is a share. A share of what? And does it say anything about causes?
 why: $R^2$ is a share of *variation explained*. It says nothing about causes: a strong link is not proof that one thing causes the other.
 
 == read 7
@@ -64,6 +67,7 @@ For the shop data, $r = \frac{13}{\sqrt{10 \times 18}} \approx 0.969$, and $0.96
 == number 8
 q: A simple regression has a correlation $r = -0.8$. What is its $R^2$?
 answer: 0.64
+hint: $R^2$ is $r$ squared. What does a square do to the sign?
 why: $R^2 = (-0.8)^2 = 0.64$. The sign of $r$ disappears: $R^2$ only measures strength.
 
 == write 9

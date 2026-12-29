@@ -29,32 +29,106 @@ answer: 3
 hint: Ajoute $x$ des deux côtés, puis retire $2$.
 why: $5 = 2 + x$, donc $x = 3$.
 
+== ladder practice
+title: Trouve x
+
+rung: Qu'a-t-on ajouté ?
+with: x1 = 2..12, a = 2..9
+q: $x + <a> = <x1+a>$. Combien vaut $x$ ?
+figure:
+  bar 1 0 $x + <a>$
+  bar 1 1 $<x1+a>$
+  height 200
+answer: <x1>
+hint: Enlève $<a>$ des deux côtés.
+solution:
+- $x = <x1+a> - <a> = <x1>$.
+- Vérifie : $<x1> + <a> = <x1+a>$.
+
+rung: Qu'a-t-on multiplié ?
+with: x1 = 2..12, a = 2..9
+q: $<a>x = <a*x1>$. Combien vaut $x$ ?
+figure:
+  bar <a> 1 $<a*x1>$
+  height 150
+answer: <x1>
+hint: $<a>x$, c'est $<a>$ parts égales. Combien vaut une part ?
+solution:
+- $x = <a*x1> \div <a> = <x1>$.
+
+rung: Deux étapes
+with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
+q: $<a>x + <b> = <c>$. Combien vaut $x$ ?
+answer: <x1>
+hint: D'abord le $+<b>$ : enlève $<b>$ des deux côtés.
+hint: $<a>x = <a*x1>$. Maintenant, divise.
+solution:
+- $<a>x = <c> - <b> = <a*x1>$.
+- $x = <a*x1> \div <a> = <x1>$.
+- Vérifie : $<a> \times <x1> + <b> = <c>$.
+
+rung: Un moins devant x
+with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
+q: $<b> - <*a>x = <c>$. Combien vaut $x$ ?
+answer: <x1>
+hint: Ajoute $<*a>x$ des deux côtés : le signe moins disparaît.
+hint: $<b> = <c> + <*a>x$.
+solution:
+- $<b> = <c> + <*a>x$.
+- $<*a>x = <b> - <c> = <a*x1>$.
+- $x = <x1>$.
+
+rung: x des deux côtés
+with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
+q: $<a>x + <b> = <c>x + <d>$. Combien vaut $x$ ?
+answer: <x1>
+hint: Enlève $<c>x$ des deux côtés, pour n'avoir $x$ que d'un côté.
+hint: $<a-c>x + <b> = <d>$.
+solution:
+- $<a-c>x + <b> = <d>$.
+- $<a-c>x = <d-b>$.
+- $x = <x1>$.
+
 == read 5
 title: Quand un produit est nul
-Si un produit vaut zéro, l'un de ses facteurs est nul :
-$$k \times u = 0 \text{ avec } k \ne 0 \implies u = 0$$
-Cela évite beaucoup de calculs. Par exemple $-4(7 - 2a) = 0$ veut dire $7 - 2a = 0$.
+Tu as $4$ sacs de billes identiques, et **aucune bille** en tout. Combien dans chaque sac ? Aucune, forcément. $4$ fois quelque chose ne peut faire $0$ que si ce quelque chose vaut $0$.
+
+Ici, c'est pareil :
+$$-4 \times (7 - 2a) = 0$$
+$-4$ n'est pas nul. Donc c'est la parenthèse qui l'est : $7 - 2a = 0$. Pas besoin de développer.
+
+Ça ne marche **qu'avec zéro**. Si $4$ sacs contiennent $12$ billes, un sac en contient $3$, pas $12$.
+figure:
+  boxes 1 1 1 1 | 1
+  left $4 \times$
+  cells *? | *? | *? | *?
+  height 170
 
 == number 6
 q: Résous $-4(7 - 2a) = 0$.
 answer: 3.5
+hint: Quatre sacs vides : $-4$ n'est pas nul. Alors, quelle partie l'est ?
 hint: Le facteur $-4$ n'est pas nul, donc la parenthèse l'est : $7 - 2a = 0$.
 why: $7 - 2a = 0$ donne $2a = 7$, donc $a = 3.5$. Tu peux taper les décimaux avec un point, ou une fraction comme 7/2.
 
 == read 7
-title: Des lettres qui remplacent des nombres
-En statistique, les « nombres » sont souvent des lettres, comme $n$ ou $\bar{y}$. Les règles ne changent pas : traite-les comme des nombres fixés.
+title: Pourquoi des lettres plutôt que des nombres ?
+Tu partages $30$ euros entre $5$ personnes : $5 \times a = 30$, donc $a = 30 \div 5 = 6$. Demain c'est $42$ euros et $7$ personnes, et il faut recommencer.
 
-Par exemple, pour résoudre $\sum y_i = n \cdot a$ en $a$, on divise les deux côtés par $n$ :
-$$a = \frac{\sum y_i}{n}$$
+Avec des lettres, on le fait **une fois pour toutes**. On appelle $T$ le total et $n$ le nombre de personnes :
+$$n \times a = T \quad\text{donc}\quad a = \frac{T}{n}$$
+Le geste est le même : diviser les deux côtés par ce qui est devant $a$. Il n'y a rien à apprendre par cœur. Une lettre, ici, c'est un nombre qu'on ne connaît pas encore.
+
+En statistique, le total s'écrit $\sum y_i$. Donc $\sum y_i = n \cdot a$ donne $a = \frac{\sum y_i}{n}$ : c'est la moyenne.
 
 == choice 8
-q: Résous $b_0 + b_1 \bar{x} = \bar{y}$ en $b_0$.
+q: Maintenant avec les lettres d'une droite. Résous $b_0 + b_1 \bar{x} = \bar{y}$ en $b_0$.
 - [x] $b_0 = \bar{y} - b_1 \bar{x}$
 - [ ] $b_0 = \bar{y} + b_1 \bar{x}$
 - [ ] $b_0 = \frac{\bar{y}}{b_1 \bar{x}}$
+hint: Avec des nombres : $b_0 + 6 = 10$. Que fais-tu des deux côtés ?
 hint: Retire $b_1 \bar{x}$ des deux côtés.
-why: C'est la formule de l'ordonnée à l'origine de la droite de régression. Tu viens de la démontrer !
+why: Comme $b_0 + 6 = 10$, qui donne $b_0 = 10 - 6$. À quoi ça sert ? Avec la pente $b_1$ et les deux moyennes, tu as le départ $b_0$ en une soustraction, pour n'importe quelles données. Tu t'en serviras pour tracer la meilleure droite.
 
 == write 9
 q: Résous $-2(10 - 3b) = 4$ et vérifie ta réponse.

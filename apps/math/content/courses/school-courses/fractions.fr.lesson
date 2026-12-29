@@ -84,6 +84,20 @@ Pour comparer deux fractions, on leur donne le même dénominateur positif et on
 
 Avec le même haut positif, plus le bas est grand, plus le nombre est petit : $\frac{1}{100} < \frac{1}{10}$.
 
+== read percent-bar
+title: Les pourcentages de tête
+La barre vaut $60$. Coupe-la en dix : chaque part fait $10\,\%$, et vaut $60 \div 10 = 6$. À partir de là, tout se construit :
+- $20\,\%$, c'est deux parts : $12$.
+- $5\,\%$, c'est une demi-part : $3$.
+- $35\,\%$, c'est trois parts et demie : $18 + 3 = 21$.
+- $50\,\%$, c'est la moitié de la barre : $30$. $25\,\%$, c'est encore la moitié : $15$.
+- $1\,\%$, c'est le dixième d'une part : $0.6$.
+
+Une astuce de plus : $4\,\%$ de $25$, c'est pareil que $25\,\%$ de $4$. Ça fait $1$.
+figure:
+  bar 10 3.5 $35\,\% = 21$
+  height 170
+
 == read percent
 title: Pourcentages
 $p\,\%$ est la fraction $\frac{p}{100}$ : $\;35\,\% = \frac{35}{100} = 0.35$.
@@ -101,6 +115,19 @@ q: Un prix augmente de $20\,\%$, puis baisse de $20\,\%$. Que s'est-il passé au
 - [ ] Il a augmenté de $4\,\%$
 hint: Multiplie les deux facteurs.
 why: $1.2 \times 0.8 = 0.96$ : il ne reste que $96\,\%$ du premier prix. Les seconds $20\,\%$ sont pris sur un prix plus grand.
+
+== read proportion-table
+title: Passer par un
+$3$ kg de pommes coûtent $7.50$ euros. Combien pour $5$ kg ? Sauter de $3$ à $5$ n'est pas facile. Mais on peut passer par $1$ kg :
+- de $3$ kg à $1$ kg, on divise par $3$ : $7.50 \div 3 = 2.50$ ;
+- de $1$ kg à $5$ kg, on multiplie par $5$ : $2.50 \times 5 = 12.50$.
+
+Ce qu'on fait à la ligne du haut, on le fait à celle du bas.
+figure:
+  boxes 1 1 1 | 1 1
+  left kg | euros
+  cells 3 | *1 | 5 | 7.50 | *2.50 | 12.50
+  height 220
 
 == read proportion
 title: Grandeurs proportionnelles

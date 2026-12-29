@@ -15,20 +15,45 @@ Bonne nouvelle : il te faut seulement l'idée de dérivée et quatre règles. Pa
 title: La pente d'une courbe
 Une droite a la même pente partout. Pas une courbe : elle peut monter ici et descendre là.
 
-La **dérivée** $f'(a)$ est la pente de la courbe au point $a$. Imagine la droite qui touche juste la courbe à cet endroit (la *tangente*) : sa pente vaut $f'(a)$.
+Pose une règle contre la courbe en dessous, en $a = 4$, pour qu'elle la touche juste. Fais maintenant **un** pas à droite, de $4$ à $5$ : la règle passe de la hauteur $4$ à la hauteur $6$. Elle monte de $2$.
+
+Ce nombre est la **dérivée** en $a = 4$, et on écrit $f'(4) = 2$. La règle aussi a un nom : la *tangente*.
+figure:
+  axes 0 6 0 10
+  curve (x-3)^2 + 3
+  tangent (x-3)^2 + 3 at 4
+  point 4 4
+  point 5 6
+  xlabel a
+  ylabel f(a)
+  height 420
+
+== read height-or-slope
+title: $f(a)$ ou $f'(a)$ ?
+Deux nombres pour le même point, et ils ne disent pas la même chose. Pense à une voiture :
+- $f(a)$ dit **où elle est** : la hauteur de la courbe.
+- $f'(a)$ dit **à quelle vitesse elle avance** : ce qu'affiche le compteur.
+
+On peut être très haut et ne pas monter du tout, comme une voiture garée en haut d'une montagne. Là, $f(a)$ est grand et $f'(a) = 0$.
+figure:
+  boxes 3 3 | 1 1
+  top $f(a)$ | $f'(a)$
+  cells hauteur | pente | où suis-je ? | *je monte ?
+  height 200
+
+== choice 3
+q: Regarde le point marqué en dessous, en $a = 4.5$. La courbe y monte. Donc $f'(4.5)$ est...
 figure:
   axes 0 6 0 10
   curve (x-3)^2 + 1
   tangent (x-3)^2 + 1 at 4.5
   xlabel a
-  ylabel f(a)
-
-== choice 3
-q: Sur le dessin ci-dessus, en $a = 4.5$ la courbe monte. Donc $f'(4.5)$ est...
+  height 200
 - [x] positive
 - [ ] négative
 - [ ] nulle
-why: La tangente monte de gauche à droite, donc sa pente est positive.
+hint: Marche sur la courbe de gauche à droite. Est-ce que tu montes ?
+why: La règle monte de gauche à droite : à chaque pas on gagne de la hauteur, donc sa pente est positive.
 
 == read 4
 title: Trois cas
@@ -56,13 +81,74 @@ hint: Pense à la bille : où le sol devient-il plat ?
 why: Au fond, la courbe est plate, donc sa pente $f'(a)$ est nulle.
 
 == choice 7
-q: La courbe $f(a) = (a - 3)^2 + 1$ est dessinée plus haut. Où est son minimum ?
+q: La bille roule dans le bol en dessous. En quel $a$ s'arrête-t-elle ?
+figure:
+  axes 0 6 0 6
+  curve (x-3)^2 + 1
+  xlabel a
+  ylabel f(a)
+  height 200
 - [ ] $a = 1$
 - [x] $a = 3$
 - [ ] $a = 0$
-- [ ] $a = 4$
-hint: $(a - 3)^2$ est un carré, donc jamais négatif. Quand vaut-il zéro ?
-why: $(a - 3)^2$ est le plus petit (zéro) quand $a = 3$. Là, $f(3) = 1$ et la courbe est plate.
+hint: Trouve le fond du bol, puis descends tout droit jusqu'à l'axe horizontal.
+why: Le fond est au-dessus de $a = 3$ : là, le sol est plat, $f'(3) = 0$. Le nombre $1$ est la hauteur du fond, $f(3) = 1$.
+
+== ladder practice
+title: Lire la pente sur une courbe
+
+rung: Ça monte, ça descend ou c'est plat ?
+with: s = -1..1, x0 = 3+s
+q: Que fait la courbe au point marqué ?
+figure:
+  axes 0 6 0 6
+  xlabel x
+  ylabel y
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at <x0>
+  height 185
+- [s > 0] Elle monte : $f'(<x0>)$ est positif
+- [s < 0] Elle descend : $f'(<x0>)$ est négatif
+- [s == 0] Elle est plate : $f'(<x0>) = 0$
+hint: Marche sur la courbe, de gauche à droite.
+solution:
+- C'est la pente de la droite qui touche la courbe : montée $+$, descente $-$, fond $0$.
+
+rung: Hauteur ou pente ?
+with: a = 2..9, h = 2..9, s = 2..9, h != s
+q: En $x = <a>$, une courbe est à la hauteur $<h>$ et monte au rythme de $<s>$ pour $1$. Combien vaut $f'(<a>)$ ?
+answer: <s>
+hint: $f(<a>)$ dit où tu es. $f'(<a>)$ dit à quelle vitesse tu montes.
+solution:
+- $f(<a>) = <h>$ : la hauteur.
+- $f'(<a>) = <s>$ : la pente, comme la vitesse sur un compteur.
+
+rung: Compte les carreaux
+with: m = 1 | 2, a = 2
+q: La droite touche la courbe en $A$. En avançant de $1$ sur cette droite, de combien monte-t-on ?
+figure:
+  axes 0 5 0 7
+  xlabel x
+  ylabel y
+  curve 0.5*(x-2)^2 + <m>*(x-2) + 2
+  line <2-2*m> <m>
+  point 2 2 A
+  point 3 <2+m>
+  height 350
+answer: <m>
+hint: Pars de $A$ : hauteur $2$ en $x = 2$. Où est la droite en $x = 3$ ?
+solution:
+- En $x = 3$ la droite est à la hauteur $<2+m>$ : elle a monté de $<m>$, donc $f'(2) = <m>$.
+
+rung: Suis la tangente
+with: a = 1..5, h = 1..9, s = 2..5, d = 2..3
+q: $f(<a>) = <h>$ et $f'(<a>) = <s>$. À quelle hauteur est la tangente en $x = <a+d>$ ?
+answer: <h+s*d>
+hint: Pars de la hauteur $<h>$ et fais $<d>$ pas à droite : $<s>$ de plus à chaque fois.
+solution:
+- $<d> \times <s> = <s*d>$.
+- $<h> + <s*d> = <h+s*d>$.
+- Avec des lettres : $y = f(a) + f'(a)(x - a)$. Tu viens de t'en servir.
 
 == write 8
 q: Dessine une courbe en forme de bol sur la feuille. Marque un point où $f' < 0$, un point où $f' > 0$, et le point où $f' = 0$.

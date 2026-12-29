@@ -28,6 +28,7 @@ typedef enum {
 	ITEM_PLAY,   /* a lab to explore: move things and look, no question */
 	ITEM_LAB,    /* a lab as an exercise (lab/lab.h): a new problem each time */
 	ITEM_ASK,    /* what did you see? No right answer; with a lab to try, or something to do */
+	ITEM_LADDER, /* one skill in a few rungs, from easy to hard, new numbers each time (ladder.h) */
 } ItemKind;
 
 typedef enum {
@@ -41,6 +42,7 @@ typedef enum {
 	FIG_VLINE,     /* dashed vertical guide */
 	FIG_HLINE,     /* dashed horizontal guide */
 	FIG_HOP,       /* number line: an arrow from a to b */
+	FIG_BAR,       /* bars: a bar cut in a equal parts, b of them shaded */
 } FigCmdKind;
 
 typedef struct {
@@ -54,7 +56,7 @@ typedef struct {
 
 #define FIG_BOXES 8 /* columns, or rows, of a cut rectangle */
 
-typedef enum { FIGURE_PLOT, FIGURE_BOXES, FIGURE_NUMBERS } FigureType;
+typedef enum { FIGURE_PLOT, FIGURE_BOXES, FIGURE_NUMBERS, FIGURE_BARS } FigureType;
 
 typedef struct {
 	FigureType type;
@@ -76,9 +78,10 @@ typedef struct {
 typedef struct {
 	char *text;
 	bool  correct;
+	char *when;    /* a rung: the condition that makes it the right one (NULL: `correct` says) */
 } Choice;
 
-typedef struct {
+typedef struct Item {
 	ItemKind kind;
 	char    *id;
 	int      line;      /* source line, for error messages */
@@ -98,6 +101,12 @@ typedef struct {
 	int      nhints;
 	char    *why;       /* shown after answering */
 	char    *see;       /* "course-id/lesson-id": the full course to fall back on (NULL: the lesson's) */
+	struct Item *rungs; /* ITEM_LADDER: number or choice items, with letters for numbers */
+	int      nrungs;
+	char   **with;      /* a rung: what the letters can be */
+	int      nwith;
+	char   **figure_src; /* a rung: its figure, line by line, with the letters */
+	int      nfigure_src;
 } Item;
 
 typedef struct Lesson {
@@ -154,6 +163,8 @@ typedef struct {
 void content_errors_add(ContentErrors *e, const char *file, int line, const char *fmt, ...) __attribute__((format(printf, 4, 5)));
 void content_errors_free(ContentErrors *e);
 
+/* A figure from its lines, without the indentation. */
+Figure *figure_parse(const char *lines, ContentErrors *errs);
 /* Parse one lesson from text (used by tests) or from a file. */
 bool lesson_parse(Lesson *out, const char *text, const char *filename, ContentErrors *errs);
 bool course_load(Course *out, const char *dir, ContentErrors *errs);
@@ -175,6 +186,10 @@ const char   *course_title_in(const Course *c, Lang lang);
 const char   *course_subtitle_in(const Course *c, Lang lang);
 const char   *unit_title_in(const Unit *u, Lang lang);
 Lang          lang_from_code(const char *code); /* LANG_COUNT if unknown */
+
+/* How many problems of each rung the loaders write and check (1 if not set):
+ * the app loads quickly, --check and the tests look at many. */
+extern int content_samples;
 
 bool item_is_exercise(const Item *it);
 const char *item_kind_name(ItemKind k);

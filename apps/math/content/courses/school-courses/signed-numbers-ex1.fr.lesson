@@ -12,6 +12,7 @@ q: Compare $-125.64$ et $-125.064$.
 - [x] $-125.64 < -125.064$
 - [ ] $-125.64 > -125.064$
 - [ ] Ils sont égaux
+hint: Deux négatifs : plus on est loin de zéro, plus c'est petit. Compare $125.640$ et $125.064$.
 why: Deux négatifs : le plus petit est celui qui a la plus grande distance à zéro, $125.64 > 125.064$.
 
 == choice e2
@@ -20,24 +21,28 @@ q: Quel est le rangement dans l'ordre croissant ?
 - [ ] $-2.1 < -20.1 < -22.1 < 2.01 < 2.1 < 2.21$
 - [x] $-22.1 < -20.1 < -2.1 < 2.01 < 2.1 < 2.21$
 - [ ] $2.01 < 2.1 < 2.21 < -2.1 < -20.1 < -22.1$
+hint: Pense à un thermomètre : laquelle est la plus froide ?
 why: Les négatifs d'abord, du plus loin de zéro au plus proche, puis les positifs.
 
 == number e3
 title: Additionner
 q: Calcule $(-8) + (-14)$.
 answer: -22
+hint: On descend de $8$, puis encore de $14$.
 why: Même signe : on garde $-$ et on additionne $8 + 14 = 22$.
 
 == number e4
 title: Additionner
 q: Calcule $(+40) + (-60)$.
 answer: -20
+hint: On monte de $40$, puis on descend de $60$. Où es-tu ?
 why: Signes contraires : $60 - 40 = 20$, avec le signe de $-60$.
 
 == number e5
 title: De gauche à droite
 q: Calcule $(-9) + (-14) + (+25) + (-3)$.
 answer: -1
+hint: Un pas à la fois, ou tous les négatifs ensemble d'abord.
 why: $(-9) + (-14) = -23$, puis $-23 + 25 = 2$, puis $2 + (-3) = -1$.
 
 == number e6
@@ -51,24 +56,28 @@ why: $(-10) + (+7) = -3$.
 title: Soustraire
 q: Calcule $(+8) - (-1)$.
 answer: 9
+hint: On t'enlève une dette de $1$ : tu deviens plus riche ou plus pauvre ?
 why: $(+8) + (+1) = 9$.
 
 == number e8
 title: Le nombre manquant
 q: Complète : $(-10) + \dots = 25$.
 answer: 35
+hint: De $-10$, combien jusqu'à $0$ ? Puis jusqu'à $25$ ?
 why: $25 - (-10) = 35$, et $(-10) + 35 = 25$.
 
 == number e9
 title: Multiplier
 q: Calcule $(-1.5) \times (+20)$.
 answer: -30
+hint: D'abord la taille, $1.5 \times 20$. Puis le signe : un seul moins.
 why: $1.5 \times 20 = 30$, signes contraires : $-30$.
 
 == number e10
 title: Un produit peut en cacher un autre
 q: Sachant que $11.2 \times 2.5 = 28$, calcule $-11.2 \times (-2.5)$.
 answer: 28
+hint: La taille est donnée. Il ne reste que le signe : moins par moins.
 why: Deux facteurs négatifs : le produit est positif, $28$.
 
 == choice e11
@@ -76,16 +85,19 @@ title: Signe d'un produit
 q: Quel est le signe de $A = 5.4 \times (-3.2) \times (+4) \times (-5.1)$ ?
 - [x] Positif
 - [ ] Négatif
+hint: Pas besoin de calculer : compte les signes moins.
 why: Deux facteurs négatifs : c'est pair, donc $A$ est positif.
 
 == number e12
 title: Diviser
 q: Calcule $(-54) \div (-6)$.
 answer: 9
+hint: $54 \div 6$ d'abord. Puis le signe : moins divisé par moins.
 why: $54 \div 6 = 9$, même signe : positif.
 
 == number e13
 title: Diviser
 q: Calcule $(-100) \div (+25)$.
 answer: -4
+hint: $100 \div 25$ d'abord. Puis le signe : un seul moins.
 why: $100 \div 25 = 4$, signes contraires : $-4$.

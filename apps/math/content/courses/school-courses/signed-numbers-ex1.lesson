@@ -12,6 +12,7 @@ q: Compare $-125.64$ and $-125.064$.
 - [x] $-125.64 < -125.064$
 - [ ] $-125.64 > -125.064$
 - [ ] They are equal
+hint: Two negative numbers: the further from zero, the smaller. Compare $125.640$ and $125.064$.
 why: Two negatives: the smaller is the one further from zero, and $125.64 > 125.064$.
 
 == choice e2
@@ -20,24 +21,28 @@ q: Which is the increasing order?
 - [ ] $-2.1 < -20.1 < -22.1 < 2.01 < 2.1 < 2.21$
 - [x] $-22.1 < -20.1 < -2.1 < 2.01 < 2.1 < 2.21$
 - [ ] $2.01 < 2.1 < 2.21 < -2.1 < -20.1 < -22.1$
+hint: Think of a thermometer: which one is the coldest?
 why: Negatives first, from the furthest from zero to the closest, then the positives.
 
 == number e3
 title: Adding
 q: Compute $(-8) + (-14)$.
 answer: -22
+hint: You go down by $8$, then down again by $14$.
 why: Same sign: keep $-$ and add $8 + 14 = 22$.
 
 == number e4
 title: Adding
 q: Compute $(+40) + (-60)$.
 answer: -20
+hint: Up $40$, then down $60$. Where are you?
 why: Opposite signs: $60 - 40 = 20$, with the sign of $-60$.
 
 == number e5
 title: Left to right
 q: Compute $(-9) + (-14) + (+25) + (-3)$.
 answer: -1
+hint: One step at a time, or all the negatives together first.
 why: $(-9) + (-14) = -23$, then $-23 + 25 = 2$, then $2 + (-3) = -1$.
 
 == number e6
@@ -51,24 +56,28 @@ why: $(-10) + (+7) = -3$.
 title: Subtracting
 q: Compute $(+8) - (-1)$.
 answer: 9
+hint: Taking away a debt of $1$: do you get richer or poorer?
 why: $(+8) + (+1) = 9$.
 
 == number e8
 title: The missing number
 q: Fill in: $(-10) + \dots = 25$.
 answer: 35
+hint: From $-10$, how far is it to $0$? Then to $25$?
 why: $25 - (-10) = 35$, and $(-10) + 35 = 25$.
 
 == number e9
 title: Multiplying
 q: Compute $(-1.5) \times (+20)$.
 answer: -30
+hint: First the size, $1.5 \times 20$. Then the sign: one minus only.
 why: $1.5 \times 20 = 30$, opposite signs: $-30$.
 
 == number e10
 title: One product hides another
 q: Knowing that $11.2 \times 2.5 = 28$, compute $-11.2 \times (-2.5)$.
 answer: 28
+hint: The size is given. Only the sign is left: minus times minus.
 why: Two negative factors: the product is positive, $28$.
 
 == choice e11
@@ -76,16 +85,19 @@ title: Sign of a product
 q: What is the sign of $A = 5.4 \times (-3.2) \times (+4) \times (-5.1)$?
 - [x] Positive
 - [ ] Negative
+hint: No need to calculate: count the minus signs.
 why: Two negative factors: an even number, so $A$ is positive.
 
 == number e12
 title: Dividing
 q: Compute $(-54) \div (-6)$.
 answer: 9
+hint: $54 \div 6$ first. Then the sign: minus divided by minus.
 why: $54 \div 6 = 9$, same sign: positive.
 
 == number e13
 title: Dividing
 q: Compute $(-100) \div (+25)$.
 answer: -4
+hint: $100 \div 25$ first. Then the sign: one minus only.
 why: $100 \div 25 = 4$, opposite signs: $-4$.

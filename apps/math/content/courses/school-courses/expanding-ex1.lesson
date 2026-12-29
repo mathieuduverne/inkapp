@@ -13,6 +13,7 @@ q: Which of these expressions is factorised?
 - [ ] $3x + 6$
 - [x] $4x(x + 2)$
 - [ ] $3x - (x - 4)$
+hint: Factorised means: the last operation is a multiplication.
 why: A product of factors: $4x \times (x + 2)$. The others are sums.
 
 == choice e2
@@ -21,6 +22,7 @@ q: Factorise $B = 9t + 9$.
 - [x] $9(t + 1)$
 - [ ] $9t$
 - [ ] $9(t + 9)$
+hint: $9$ is in both: $9 \times t$ and $9 \times 1$.
 why: $9t + 9 = 9 \times t + 9 \times 1$.
 
 == choice e3
@@ -29,6 +31,7 @@ q: Factorise $C = 2 - 16x$.
 - [ ] $2(1 - 16x)$
 - [x] $2(1 - 8x)$
 - [ ] $16(2 - x)$
+hint: $2$ is in both. $16x$ is $2$ times what?
 why: $2 = 2 \times 1$ and $16x = 2 \times 8x$.
 
 == choice e4
@@ -37,36 +40,42 @@ q: Factorise $F = 8t^2 + 2t$.
 - [ ] $2(4t^2 + t)$
 - [x] $2t(4t + 1)$
 - [ ] $8t(t + 2)$
+hint: Look for a number and a letter that are in both terms.
 why: The largest common factor is $2t$: $8t^2 = 2t \times 4t$ and $2t = 2t \times 1$. The first answer is right but not complete.
 
 == number e5
 title: Expanding
 q: Expand $G = 7(3x - 8)$. What is the constant term?
 answer: -56
+hint: The constant term has no $x$: it is $7 \times (-8)$.
 why: $G = 21x - 56$.
 
 == number e6
 title: Expanding
 q: Expand $D = -8(-5 - 3y)$. What is the coefficient of $y$?
 answer: 24
+hint: The term in $y$ is $-8 \times (-3y)$. Minus times minus?
 why: $D = (-8) \times (-5) + (-8) \times (-3y) = 40 + 24y$.
 
 == number e7
 title: Expanding
 q: Expand $E = 6x(2 + 9x)$. What is the coefficient of $x^2$?
 answer: 54
+hint: $x \times x = x^2$. So look at $6x \times 9x$.
 why: $E = 12x + 54x^2$.
 
 == number e8
 title: Double distributivity
 q: Expand $(x + 1)(x - 8)$. What is the coefficient of $x$?
 answer: -7
+hint: Two products give $x$: $x \times (-8)$ and $1 \times x$. Add them.
 why: $x^2 - 8x + x - 8 = x^2 - 7x - 8$.
 
 == number e9
 title: Double distributivity
 q: Expand $(2x - 3)(x + 5)$. What is the constant term?
 answer: -15
+hint: The constant term comes from the two numbers without $x$: $-3$ and $5$.
 why: $2x^2 + 10x - 3x - 15 = 2x^2 + 7x - 15$.
 
 == choice e10
@@ -76,6 +85,7 @@ q: Expand $(x - 5)^2$.
 - [ ] $x^2 + 25$
 - [x] $x^2 - 10x + 25$
 - [ ] $x^2 - 5x + 25$
+hint: Think of the four pieces of the square: $x \times x$, twice $x \times (-5)$, and $(-5) \times (-5)$.
 why: $(a - b)^2 = a^2 - 2ab + b^2$ with $a = x$, $b = 5$: $2ab = 10x$.
 
 == choice e11
@@ -84,6 +94,7 @@ q: Factorise $t^2 + 18t + 81$.
 - [x] $(t + 9)^2$
 - [ ] $(t + 81)^2$
 - [ ] $(t + 9)(t - 9)$
+hint: $81 = 9 \times 9$. Is $18t$ twice $9 \times t$?
 why: $t^2 + 2 \times t \times 9 + 9^2 = (t + 9)^2$.
 
 == choice e12
@@ -92,4 +103,5 @@ q: Simplify $5x + 2x + 10x$.
 - [x] $17x$
 - [ ] $17x^3$
 - [ ] $100x$
+hint: $5$ apples, $2$ apples and $10$ apples: how many apples?
 why: Factorise by $x$: $(5 + 2 + 10)x = 17x$.

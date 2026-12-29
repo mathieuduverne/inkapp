@@ -119,6 +119,14 @@ figure:
   cells $uv$ | *$u'v$ | *$uv'$ | *
   height 360
 
+== read which-rule
+title: $5x^2$ ou $(2x + 1)x^2$ : quelle règle ?
+Regarde ce qui multiplie.
+- Dans $5x^2$, le $5$ **ne change jamais** quand $x$ bouge. C'est un simple nombre $k$ : il reste devant. $(ku)' = ku'$ donne $5 \times 2x = 10x$.
+- Dans $(2x + 1) \times x^2$, les **deux** côtés changent quand $x$ bouge. C'est $u \times v$ : le rectangle grandit de deux côtés, donc il y a deux bandes.
+
+Et si tu utilises la longue règle sur $5x^2$ ? Avec $u = 5$, $u' = 0$ : la première bande est nulle. Tu retrouves $10x$. La règle courte fait juste gagner du temps.
+
 == read 5
 title: Le carré d'un bloc
 Un bloc $u$ au carré, c'est $u \times u$ : les deux bandes sont égales. Donc

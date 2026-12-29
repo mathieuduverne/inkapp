@@ -14,6 +14,7 @@ Le petit 2 s'appelle un *exposant*. Il dit combien de copies du nombre on multip
 == number 2
 q: Calcule $7^2$.
 answer: 49
+hint: Un carré de côté $7$ : combien de petits carreaux dedans ?
 why: $7^2 = 7 \times 7 = 49$.
 
 == read 3
@@ -72,7 +73,7 @@ Le carré *punit fortement les grosses erreurs*. Garde-le en tête : c'est pour 
 q: Une erreur de $3$ et une erreur de $-4$ : quelle est la somme de leurs carrés ?
 answer: 25
 hint: Mets d'abord chacune au carré : $3^2$ et $(-4)^2$.
-why: $3^2 + (-4)^2 = 9 + 16 = 25$.
+why: $3^2 + (-4)^2 = 9 + 16 = 25$. L'erreur est le nombre $-4$, signe compris : c'est tout le $-4$ qu'on met au carré, donc on le met entre parenthèses. Sans elles, $-4^2 = -16$.
 
 == read error-picture
 title: Les erreurs en image
@@ -123,10 +124,11 @@ hint: Chaque carré a une aire de $9$, donc la somme des carrés vaut $36$ et $n
 why: $\sqrt{36 / 4} = \sqrt{9} = 3$. Chaque point est à $3$ de la droite, et la RMSE redonne exactement cette distance, dans la même unité que $y$.
 
 == write 11
-q: Une autre droite a pour erreurs $1, -2, 3, -2$ sur quatre points. Calcule leur somme, puis la somme de leurs carrés, puis l'erreur typique. Quel nombre montre que la droite n'est pas parfaite ?
-hint: Dessine les quatre carrés si ça t'aide : leurs aires valent $1$, $4$, $9$ et $4$.
+q: Une autre droite a pour erreurs $1, -1, 7, -7$ sur quatre points. Calcule leur somme, puis la somme de leurs carrés, puis l'erreur typique. Quel nombre montre que la droite n'est pas parfaite ?
+hint: Dessine les quatre carrés si ça t'aide : leurs aires valent $1$, $1$, $49$ et $49$.
+hint: Erreur typique : divise l'aire totale par $4$, puis prends la racine carrée.
 solution:
-- Somme : $1 - 2 + 3 - 2 = 0$. Les erreurs s'annulent !
-- Somme des carrés : $1 + 4 + 9 + 4 = 18$, l'aire totale des carrés.
-- Erreur typique : $\sqrt{18 / 4} = \sqrt{4.5} \approx 2.12$.
+- Somme : $1 - 1 + 7 - 7 = 0$. Les erreurs s'annulent !
+- Somme des carrés : $1 + 1 + 49 + 49 = 100$, l'aire totale des carrés.
+- Erreur typique : $\sqrt{100 / 4} = \sqrt{25} = 5$.
 - Seuls les carrés (et leur racine) montrent que la droite se trompe. C'est pour cela qu'on met au carré.

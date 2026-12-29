@@ -1,0 +1,61 @@
+# Écrit pour cette application.
+id: covariance-ex0
+title: Pas à pas : deux variables
+see: school-courses/covariance
+summary: Montent-elles ensemble ?
+minutes: 10
+
+== ladder together
+title: Bougent-elles ensemble ?
+
+rung: Un seul point
+with: a = 1..4, b = 1..4, s = 1 | -1, t0 = 1 | -1
+q: Pour un point, $x$ est à $<s*a>$ de sa moyenne et $y$ à $<t0*b>$ de la sienne. Multiplie les deux écarts.
+answer: <s*t0*a*b>
+hint: $<~s*a> \times <~t0*b>$
+solution:
+- $<~s*a> \times <~t0*b> = <s*t0*a*b>$.
+- Du même côté des deux moyennes : positif. De côtés opposés : négatif.
+
+rung: Ça monte ou ça descend ?
+with: s = 1 | -1, p = (1-s)*3.5+1, q = (1-s)*2.5+2, m = s*1
+q: Regarde le nuage en dessous. Sa covariance est-elle positive ou négative ?
+figure:
+  axes 0 6 0 10
+  xlabel x
+  ylabel y
+  points 1 <p+m>, 2 <p+1.6*m>, 3 <p+3.5*m>, 4 <p+3.8*m>, 5 <p+5.5*m>
+  height 320
+- [s > 0] Positive
+- [s < 0] Négative
+hint: Quand $x$ est grand, $y$ est-il grand aussi ?
+solution:
+- Montent ensemble : positive. L'une monte, l'autre descend : négative.
+
+rung: Additionne les produits
+with: a = 1..3, b = 1..4, c = -1..3
+q: Trois points. Écarts de $x$ : $-<a>$, $0$, $<a>$. Écarts de $y$ : $-<b>$, $<b-c>$, $<c>$. Additionne les trois produits.
+answer: <a*b+a*c>
+hint: Premier point : $(-<a>) \times (-<b>) = <a*b>$. Deuxième : $0$.
+solution:
+- $<a*b> + 0 + <a> \times <~c>$
+- $= <a*b+a*c>$.
+
+rung: La moyenne des produits
+with: n = 3..6, k = -4..6, k != 0
+q: Pour $<n>$ points, la somme des produits est $<n*k>$. Combien vaut la covariance ?
+answer: <k>
+hint: C'est la moyenne des produits.
+solution:
+- $<n*k> \div <n> = <k>$.
+
+rung: Sans les unités
+with: a = 2..5, b = 2..5, k = 1..4, r1 = 0.5 | -0.5 | 0.8 | -0.2
+q: $\Cov(x, y) = <r1*a*b>$, $\sigma_x = <a>$, $\sigma_y = <b>$. Calcule la corrélation $r$.
+answer: <r1>
+tolerance: 0.004
+hint: Divise la covariance par $<a> \times <b>$.
+solution:
+- $<a> \times <b> = <a*b>$.
+- $<r1*a*b> \div <a*b> = <r1>$.
+- Toujours entre $-1$ et $1$.

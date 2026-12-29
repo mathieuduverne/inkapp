@@ -11,6 +11,25 @@ Avant d'ajuster une droite, une question plus simple : si tu devais résumer tou
 $$S(a) = \sum_{i=1}^{n} (y_i - a)^2$$
 Tu as maintenant tous les outils pour y répondre.
 
+== read try
+title: Essayons avant de calculer
+Prends seulement deux valeurs, $y = 2$ et $y = 6$. Quel nombre unique $a$ les représente le mieux ? Essayons-en trois :
+- $a = 2$ : erreurs $0$ et $4$. Carrés : $0 + 16 = 16$.
+- $a = 3$ : erreurs $-1$ et $3$. Carrés : $1 + 9 = 10$.
+- $a = 4$ : erreurs $-2$ et $2$. Carrés : $4 + 4 = 8$.
+
+Si on continue, $a = 5$ redonne $10$. Les totaux dessinent un **bol**, et son fond est en $4$ : la moyenne de $2$ et $6$. La carte suivante montre que ce n'est pas un hasard.
+figure:
+  axes 0 7 0 20
+  curve (x-2)^2 + (x-6)^2
+  point 2 16
+  point 3 10
+  point 4 8 minimum
+  point 5 10
+  xlabel a
+  ylabel S(a)
+  height 400
+
 == steps 2
 title: Solution détaillée
 - Pour un seul terme, le bloc est $u = y_i - a$. Ici $y_i$ est un nombre connu et c'est $a$ qui bouge, donc $u' = -1$.
@@ -26,11 +45,69 @@ q: Alors, quel nombre unique minimise la somme des erreurs au carré ?
 - [ ] la valeur du milieu
 - [x] la moyenne $\bar{y}$
 - [ ] zéro
+hint: Regarde la dernière ligne de la solution : $a = \frac{\sum y_i}{n}$. Comment ça s'appelle ?
 why: La moyenne n'est pas seulement « la somme divisée par $n$ » : c'est la valeur qui rend les écarts au carré les plus petits possible. La régression, c'est la même idée, avec une droite au lieu d'une constante.
+
+== ladder practice
+title: Trouver le point le plus bas
+
+rung: Regarde le bol
+with: h = 1..4, k = 1..3
+q: Pose une bille dans le bol en dessous. En quel $x$ s'arrête-t-elle ?
+figure:
+  axes -1 6 0 8
+  xlabel x
+  ylabel y
+  curve (x-<h>)^2 + <k>
+  height 350
+answer: <h>
+hint: Elle s'arrête là où le sol est plat.
+solution:
+- Le fond est en $x = <h>$ : là, la pente est nulle.
+
+rung: La pente est donnée
+with: h = 1..9
+q: $f(x) = x^2 - <2*h>x$ et $f'(x) = 2x - <2*h>$. Où est le minimum ?
+answer: <h>
+hint: Résous $2x - <2*h> = 0$.
+solution:
+- $2x = <2*h>$.
+- $x = <h>$.
+
+rung: Trouve la pente toi-même
+with: a = 1..4, h = 1..6, c = 1..9
+q: Où est le minimum de $f(x) = <*a>x^2 - <2*a*h>x + <c>$ ?
+answer: <h>
+hint: D'abord $f'(x)$, terme à terme.
+hint: $f'(x) = <2*a>x - <2*a*h> = 0$.
+solution:
+- $f'(x) = <2*a>x - <2*a*h>$.
+- $<2*a>x = <2*a*h>$.
+- $x = <h>$.
+
+rung: Jusqu'où descend-elle ?
+with: h = 1..5, c = 1..9, m = c-h*h
+q: $f(x) = x^2 - <2*h>x + <c>$ est au plus bas en $x = <h>$. À quelle hauteur est-elle là ?
+answer: <m>
+hint: Mets $<h>$ dans $f$, pas dans $f'$.
+solution:
+- $<h>^2 - <2*h> \times <h> + <c>$
+- $= <h*h> - <2*h*h> + <c> = <m>$.
+
+rung: Le carré d'un bloc
+with: a = 2..5, h = 1..6, b = a*h
+q: Où est le minimum de $f(x) = (<b> - <a>x)^2$ ?
+answer: <h>
+hint: Un carré ne descend jamais sous $0$. Quand le bloc vaut-il $0$ ?
+solution:
+- $<b> - <a>x = 0$.
+- $x = <b> \div <a> = <h>$.
+- Avec la pente : $-<2*a>(<b> - <a>x) = 0$ dit la même chose.
 
 == number 4
 q: Pour $y = 3, 5, 6, 8, 8$, quel $a$ minimise $\sum (y_i - a)^2$ ?
 answer: 6
+hint: Pas besoin d'essayer tous les $a$ : tu sais quel nombre gagne. Additionne les cinq valeurs, divise par $5$.
 why: C'est la moyenne : $30 / 5 = 6$.
 
 == number 5

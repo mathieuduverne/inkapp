@@ -1,0 +1,101 @@
+# Écrit pour cette application.
+id: probability-ex0
+title: Pas à pas : probabilités
+see: school-courses/probability
+summary: Compter les bons parmi tous
+minutes: 14
+
+== ladder count
+title: Les bons parmi tous
+
+rung: Un sac
+with: n = 5..10, k = 1..4
+q: Un sac contient $<n>$ boules, dont $<k>$ noires. Tu en prends une sans regarder. Quelle est la probabilité qu'elle soit noire ? (une fraction)
+figure:
+  bar <n> <k>
+  height 150
+answer: <k>/<n>
+hint: Combien de bonnes boules, sur combien ?
+solution:
+- $\frac{<k>}{<n>}$.
+
+rung: Non
+with: k = 1..9, p = k/10
+q: Il pleut avec une probabilité de $<p>$. Quelle est la probabilité qu'il ne pleuve **pas** ?
+figure:
+  bar 10 <k>
+  height 150
+answer: <1-p>
+hint: Toutes les possibilités réunies font $1$.
+solution:
+- $1 - <p> = <1-p>$.
+
+rung: L'un ou l'autre
+with: n = 8..12, a = 1..3, b = 2..4
+q: Parmi $<n>$ boules, $<a>$ sont noires et $<b>$ sont grises. Probabilité d'une noire **ou** d'une grise ? (une fraction)
+answer: <a+b>/<n>
+hint: Les deux sortes sont bonnes : compte-les ensemble.
+solution:
+- $<a> + <b> = <a+b>$.
+- $\frac{<a+b>}{<n>}$.
+
+rung: Compté deux fois
+with: n = 20 | 25 | 30, c = 2..4, a = 6..9, b = 5..8
+q: Sur $<n>$ personnes, $<a>$ jouent aux échecs, $<b>$ jouent aux cartes, et $<c>$ d'entre elles font les deux. Combien jouent à au moins un jeu ?
+answer: <a+b-c>
+hint: $<a> + <b>$ compte deux fois les $<c>$ personnes qui font les deux.
+solution:
+- $<a> + <b> - <c> = <a+b-c>$.
+- Donc la probabilité est $\frac{<a+b-c>}{<n>}$.
+
+== ladder two
+title: Deux choses à la suite
+
+rung: La moitié de la moitié
+with: k = 2..4, n = 2^k
+q: Tu lances une pièce $<k>$ fois. Probabilité de n'avoir que des piles ? (une fraction)
+answer: 1/<n>
+hint: Chaque lancer ne garde que la moitié des cas.
+solution:
+- $\frac{1}{2}$, multiplié par lui-même : $<k>$ facteurs.
+- $\frac{1}{2^<k>} = \frac{1}{<n>}$.
+
+rung: Multiplie
+with: a = 1..9, b = 1..9, a != b
+q: Deux essais indépendants réussissent avec les probabilités $<a/10>$ et $<b/10>$. Probabilité que les deux réussissent ?
+answer: <a*b/100>
+tolerance: 0.0005
+hint: $<a/10>$ **de** $<b/10>$ : multiplie.
+solution:
+- $<a/10> \times <b/10> = <a*b/100>$.
+
+rung: Au moins un
+with: a = 1..5, q = 1-a/10
+q: Chaque essai réussit avec la probabilité $<a/10>$. Tu en fais deux. Probabilité qu'**au moins un** réussisse ?
+answer: <1-q*q>
+tolerance: 0.0005
+hint: Regarde l'autre côté : les deux échouent.
+hint: Un essai échoue avec la probabilité $<q>$, les deux avec $<q*q>$.
+solution:
+- $<q> \times <q> = <q*q>$.
+- $1 - <q*q> = <1-q*q>$.
+
+== ladder know
+title: Quand on sait quelque chose
+
+rung: Il n'en reste que certains
+with: a = 2..6, b = 1..5, b < a
+q: Parmi $<a>$ personnes à lunettes, $<b>$ sont gauchères. Tu rencontres quelqu'un à lunettes. Probabilité que cette personne soit gauchère ? (une fraction)
+answer: <b>/<a>
+hint: Oublie tous ceux qui n'ont pas de lunettes.
+solution:
+- $\frac{<b>}{<a>}$.
+
+rung: Choisis le bon groupe
+with: n = 30 | 40 | 50, a = 10..15, b = 2..8
+q: Sur $<n>$ élèves, $<a>$ font de la musique, et parmi eux $<b>$ chantent aussi. On sait que Lou fait de la musique. Probabilité que Lou chante ? (une fraction)
+answer: <b>/<a>
+hint: On sait quelque chose : il ne reste que les $<a>$ musiciens.
+solution:
+- $\frac{<b>}{<a>}$
+- $<n>$ ne compte plus.

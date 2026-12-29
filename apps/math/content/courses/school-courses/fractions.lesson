@@ -84,6 +84,20 @@ To compare two fractions, give them the same positive denominator and compare th
 
 With the same positive top, the larger the bottom, the smaller the number: $\frac{1}{100} < \frac{1}{10}$.
 
+== read percent-bar
+title: Percentages in your head
+The bar is worth $60$. Cut it in ten: each part is $10\,\%$, and it is worth $60 \div 10 = 6$. From there, everything can be built:
+- $20\,\%$ is two parts: $12$.
+- $5\,\%$ is half a part: $3$.
+- $35\,\%$ is three parts and a half: $18 + 3 = 21$.
+- $50\,\%$ is half the bar: $30$. $25\,\%$ is half of that: $15$.
+- $1\,\%$ is a tenth of a part: $0.6$.
+
+One trick more: $4\,\%$ of $25$ is the same as $25\,\%$ of $4$. That is $1$.
+figure:
+  bar 10 3.5 $35\,\% = 21$
+  height 170
+
 == read percent
 title: Percentages
 $p\,\%$ is the fraction $\frac{p}{100}$: $\;35\,\% = \frac{35}{100} = 0.35$.
@@ -101,6 +115,19 @@ q: A price goes up by $20\,\%$, then down by $20\,\%$. What happened in all?
 - [ ] It went up by $4\,\%$
 hint: Multiply the two factors.
 why: $1.2 \times 0.8 = 0.96$: only $96\,\%$ of the first price is left. The second $20\,\%$ is taken from a larger price.
+
+== read proportion-table
+title: Go through one
+$3$ kg of apples cost $7.50$ euros. How much for $5$ kg? You cannot jump from $3$ to $5$ easily. But you can go through $1$ kg:
+- from $3$ kg to $1$ kg, divide by $3$: $7.50 \div 3 = 2.50$;
+- from $1$ kg to $5$ kg, multiply by $5$: $2.50 \times 5 = 12.50$.
+
+What you do to the top line, you do to the bottom line.
+figure:
+  boxes 1 1 1 | 1 1
+  left kg | euros
+  cells 3 | *1 | 5 | 7.50 | *2.50 | 12.50
+  height 220
 
 == read proportion
 title: Proportional quantities

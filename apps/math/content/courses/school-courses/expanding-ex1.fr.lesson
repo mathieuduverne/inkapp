@@ -13,6 +13,7 @@ q: Laquelle de ces expressions est factorisée ?
 - [ ] $3x + 6$
 - [x] $4x(x + 2)$
 - [ ] $3x - (x - 4)$
+hint: Factorisée veut dire : la dernière opération est une multiplication.
 why: Un produit de facteurs : $4x \times (x + 2)$. Les autres sont des sommes.
 
 == choice e2
@@ -21,6 +22,7 @@ q: Factorise $B = 9t + 9$.
 - [x] $9(t + 1)$
 - [ ] $9t$
 - [ ] $9(t + 9)$
+hint: $9$ est dans les deux : $9 \times t$ et $9 \times 1$.
 why: $9t + 9 = 9 \times t + 9 \times 1$.
 
 == choice e3
@@ -29,6 +31,7 @@ q: Factorise $C = 2 - 16x$.
 - [ ] $2(1 - 16x)$
 - [x] $2(1 - 8x)$
 - [ ] $16(2 - x)$
+hint: $2$ est dans les deux. $16x$, c'est $2$ fois quoi ?
 why: $2 = 2 \times 1$ et $16x = 2 \times 8x$.
 
 == choice e4
@@ -37,36 +40,42 @@ q: Factorise $F = 8t^2 + 2t$.
 - [ ] $2(4t^2 + t)$
 - [x] $2t(4t + 1)$
 - [ ] $8t(t + 2)$
+hint: Cherche un nombre et une lettre qui sont dans les deux termes.
 why: Le plus grand facteur commun est $2t$ : $8t^2 = 2t \times 4t$ et $2t = 2t \times 1$. La première réponse est juste mais pas complète.
 
 == number e5
 title: Développer
 q: On développe $G = 7(3x - 8)$. Quel est le terme constant ?
 answer: -56
+hint: Le terme constant n'a pas de $x$ : c'est $7 \times (-8)$.
 why: $G = 21x - 56$.
 
 == number e6
 title: Développer
 q: On développe $D = -8(-5 - 3y)$. Quel est le coefficient de $y$ ?
 answer: 24
+hint: Le terme en $y$ est $-8 \times (-3y)$. Moins par moins ?
 why: $D = (-8) \times (-5) + (-8) \times (-3y) = 40 + 24y$.
 
 == number e7
 title: Développer
 q: On développe $E = 6x(2 + 9x)$. Quel est le coefficient de $x^2$ ?
 answer: 54
+hint: $x \times x = x^2$. Regarde donc $6x \times 9x$.
 why: $E = 12x + 54x^2$.
 
 == number e8
 title: Double distributivité
 q: On développe $(x + 1)(x - 8)$. Quel est le coefficient de $x$ ?
 answer: -7
+hint: Deux produits donnent des $x$ : $x \times (-8)$ et $1 \times x$. Additionne-les.
 why: $x^2 - 8x + x - 8 = x^2 - 7x - 8$.
 
 == number e9
 title: Double distributivité
 q: On développe $(2x - 3)(x + 5)$. Quel est le terme constant ?
 answer: -15
+hint: Le terme constant vient des deux nombres sans $x$ : $-3$ et $5$.
 why: $2x^2 + 10x - 3x - 15 = 2x^2 + 7x - 15$.
 
 == choice e10
@@ -76,6 +85,7 @@ q: Développe $(x - 5)^2$.
 - [ ] $x^2 + 25$
 - [x] $x^2 - 10x + 25$
 - [ ] $x^2 - 5x + 25$
+hint: Pense aux quatre morceaux du carré : $x \times x$, deux fois $x \times (-5)$, et $(-5) \times (-5)$.
 why: $(a - b)^2 = a^2 - 2ab + b^2$ avec $a = x$, $b = 5$ : $2ab = 10x$.
 
 == choice e11
@@ -84,6 +94,7 @@ q: Factorise $t^2 + 18t + 81$.
 - [x] $(t + 9)^2$
 - [ ] $(t + 81)^2$
 - [ ] $(t + 9)(t - 9)$
+hint: $81 = 9 \times 9$. Est-ce que $18t$ est deux fois $9 \times t$ ?
 why: $t^2 + 2 \times t \times 9 + 9^2 = (t + 9)^2$.
 
 == choice e12
@@ -92,4 +103,5 @@ q: Réduis $5x + 2x + 10x$.
 - [x] $17x$
 - [ ] $17x^3$
 - [ ] $100x$
+hint: $5$ pommes, $2$ pommes et $10$ pommes : combien de pommes ?
 why: On factorise par $x$ : $(5 + 2 + 10)x = 17x$.

@@ -9,48 +9,57 @@ minutes: 12
 == number e1
 q: Compute the variance of $1, 3$.
 answer: 1
+hint: Three steps: the mean, the deviations, the mean of their squares. The mean is $2$.
 why: Mean $2$, deviations $-1, 1$, squares $1, 1$: $V = \frac{2}{2} = 1$.
 
 == number e2
 q: Compute the variance of $5, 5, 5$.
 answer: 0
+hint: How far is each value from the mean?
 why: All values equal the mean: no spread at all.
 
 == number e3
 q: Compute the variance of $2, 4, 6, 8$.
 answer: 5
+hint: The mean is $5$, so the deviations are $-3, -1, 1, 3$. Square them, then take the mean.
 why: Mean $5$, deviations $-3, -1, 1, 3$, squares $9 + 1 + 1 + 9 = 20$, so $V = 5$.
 
 == number e4
 q: Same data. Compute the standard deviation (two decimals).
 answer: sqrt(5)
 tolerance: 0.01
+hint: The square root of the variance you have just found.
 why: $\sigma = \sqrt{5} \approx 2.24$.
 
 == number e5
 q: Compute the standard deviation of $0, 10$.
 answer: 5
+hint: The mean is $5$. How far from it is each value?
 why: Mean $5$, deviations $\pm 5$, $V = 25$, $\sigma = 5$.
 
 == number e6
 title: Frequencies
 q: The value $1$ appears twice and the value $3$ twice. Compute the variance.
 answer: 1
+hint: Write the list: $1, 1, 3, 3$. Its mean is $2$.
 why: Mean $2$, every squared deviation is $1$, so $V = 1$.
 
 == number e7
 q: $V(X) = 4$. Compute $V(X + 10)$.
 answer: 4
+hint: Everybody moves by $10$ together. Do the gaps change?
 why: Shifting does not change the spread.
 
 == number e8
 q: $V(X) = 4$. Compute $\sigma(3X)$.
 answer: 6
+hint: First $\sigma(X)$, the root of $4$. Then every gap is stretched by $3$.
 why: $\sigma(X) = 2$, and $\sigma(3X) = 3 \times 2 = 6$.
 
 == number e9
 q: $E(X) = 2$ and $E(X^2) = 7$. Compute $V(X)$.
 answer: 3
+hint: The mean of the squares minus the square of the mean.
 why: $V(X) = E(X^2) - E(X)^2 = 7 - 4 = 3$.
 
 == choice e10
@@ -59,4 +68,5 @@ q: Set A is $9, 10, 11$ and set B is $0, 10, 20$. Which statement is true?
 - [x] Same mean, but B is much more spread out
 - [ ] A has the larger variance
 - [ ] Different means
+hint: Find the two means. Then look at how far the values are from them.
 why: Both have mean $10$. $V_A = \frac{2}{3}$ and $V_B = \frac{200}{3}$.

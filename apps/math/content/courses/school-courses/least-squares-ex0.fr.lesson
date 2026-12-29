@@ -1,0 +1,83 @@
+# Écrit pour cette application.
+id: least-squares-ex0
+title: Pas à pas : la meilleure droite
+see: school-courses/least-squares
+summary: Prévoir, mesurer l'erreur, ajuster
+minutes: 12
+
+== ladder predict
+title: Prévoir, puis comparer
+
+rung: Prévois
+with: p = 1..6, m = 1..4, n = 1..5
+q: La droite est $\hat{y} = <p> + <*m>x$. Que prévoit-elle pour $x = <n>$ ?
+answer: <p+m*n>
+hint: Remplace $x$ par $<n>$.
+solution:
+- $<p> + <m> \times <n> = <p+m*n>$.
+
+rung: Compare avec la vérité
+with: q = 4..12, d = 1..3, s = 1 | -1
+q: La droite prévoit $<q>$. La vraie valeur est $<q+s*d>$. Quel est le résidu, vérité moins prévision ?
+answer: <s*d>
+hint: $<q+s*d> - <q>$
+solution:
+- $<q+s*d> - <q> = <s*d>$.
+- Positif : le point est au-dessus de la droite. Négatif : en dessous.
+
+rung: Les deux étapes
+with: p = 1..6, m = 1..3, n = 1..5, d = -3..3, d != 0
+q: La droite est $\hat{y} = <p> + <*m>x$. Quel est le résidu du point $(<n>, <p+m*n+d>)$ ?
+answer: <d>
+hint: La prévision en $x = <n>$ est $<p+m*n>$.
+solution:
+- $\hat{y} = <p> + <m*n> = <p+m*n>$.
+- $<p+m*n+d> - <p+m*n> = <d>$.
+
+rung: L'erreur totale
+with: a = 1..3, b = 1..4, c = 1..3
+q: Les résidus sont $<a>$, $-<b>$ et $<c>$. Quelle est la somme de leurs carrés ?
+answer: <a*a+b*b+c*c>
+hint: $(-<b>)^2 = <b*b>$ : un carré n'a pas de signe moins.
+solution:
+- $<a*a> + <b*b> + <c*c> = <a*a+b*b+c*c>$.
+
+== ladder fit
+title: Trouver la meilleure droite
+
+rung: La pente
+with: s = 2..10, k = 1..5, t0 = 0.5 | 1 | 1.5 | 2
+q: $S_{xy} = <s*t0>$ et $S_{xx} = <s>$. Calcule la pente $b_1 = \frac{S_{xy}}{S_{xx}}$.
+answer: <t0>
+hint: $<s*t0> \div <s>$
+solution:
+- $\frac{<s*t0>}{<s>} = <t0>$.
+
+rung: Le départ
+with: m = 1..4, u = 1..5, p = 1..6
+q: La meilleure droite a une pente de $<m>$ et passe par le point moyen $(<u>, <p+m*u>)$. Combien vaut $b_0$, sa hauteur en $x = 0$ ?
+answer: <p>
+hint: Reviens de $x = <u>$ à $x = 0$ : on descend de $<m>$ à chaque pas.
+hint: $b_0 = \bar{y} - b_1\bar{x}$.
+solution:
+- $<m> \times <u> = <m*u>$.
+- $<p+m*u> - <m*u> = <p>$.
+
+rung: Tout le chemin
+with: m = 1..3, p = 1..4, u = 2..4, n = 5..8
+q: Pente $b_1 = <m>$, point moyen $(<u>, <p+m*u>)$. Que prévoit la meilleure droite pour $x = <n>$ ?
+answer: <p+m*n>
+hint: D'abord $b_0 = <p+m*u> - <m> \times <u>$.
+solution:
+- $b_0 = <p>$.
+- $\hat{y} = <p> + <*m>x$.
+- $<p> + <m> \times <n> = <p+m*n>$.
+
+rung: Est-elle bonne ?
+with: k = 1..5, t0 = 10 | 20
+q: $SSE = <k*t0/10>$ et $SST = <t0>$. Calcule $R^2 = 1 - \frac{SSE}{SST}$.
+answer: <1-k/10>
+hint: $\frac{<k*t0/10>}{<t0>}$ est la part d'erreur qui reste.
+solution:
+- $\frac{<k*t0/10>}{<t0>} = <k/10>$.
+- $1 - <k/10> = <1-k/10>$.

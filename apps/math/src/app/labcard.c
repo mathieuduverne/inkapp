@@ -167,6 +167,17 @@ void exercise_answered(App *a, bool success)
 	fclose(f);
 }
 
+void ladder_answered(App *a, bool success)
+{
+	const Run      *r = &a->run;
+	const SeqEntry *e = &r->seq[r->pos];
+	FILE           *f = attempts_line(a);
+	if (!f) return;
+	fprintf(f, " rung=%s/%s/%s/%d seed=%u right=%d misses=%d hints=%d\n", e->course->id, e->lesson->id, e->lesson->items[e->item].id,
+	        r->ladder.rung + 1, r->ladder.seed, success, r->attempts, r->hints);
+	fclose(f);
+}
+
 static void log_attempt(App *a, double error)
 {
 	Run            *r = &a->run;

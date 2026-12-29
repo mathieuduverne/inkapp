@@ -1,0 +1,75 @@
+# Écrit pour cette application.
+id: mean-ex0
+title: Pas à pas : la moyenne
+see: school-courses/mean
+summary: Partager en parts égales, puis à l'envers
+minutes: 10
+
+== ladder mean
+title: Partager également
+
+rung: Deux personnes
+with: m = 4..12, d = 1..3
+q: Ana a $<m-d>$ bonbons et Tom en a $<m+d>$. Ils partagent à égalité. Combien chacun ?
+answer: <m>
+hint: Mets tout ensemble : $<m-d> + <m+d>$. Puis partage en $2$.
+solution:
+- $<m-d> + <m+d> = <2*m>$.
+- $<2*m> \div 2 = <m>$. C'est la **moyenne**.
+
+rung: Trois valeurs
+with: m = 4..12, a = 1..3, b = 0..3
+q: Moyenne de $<m-a>$, $<m+a+b>$ et $<m-b>$ ?
+answer: <m>
+hint: Additionne les trois valeurs, puis divise par $3$.
+solution:
+- $<m-a> + <m+a+b> + <m-b> = <3*m>$.
+- $<3*m> \div 3 = <m>$.
+
+rung: Les écarts à la moyenne
+with: m = 4..12, a = 1..3, b = 1..3
+q: La moyenne de $<m-a>$, $<m+a+b>$, $<m-b>$ est $<m>$. Combien font les trois écarts à la moyenne réunis : $<-a> + <a+b> - <b>$ ?
+answer: 0
+hint: Compare ce qui est sous la moyenne et ce qui est au-dessus.
+solution:
+- En dessous : $<a>$ et $<b>$. Au-dessus : $<a+b>$. Ils s'annulent exactement.
+- C'est toujours le cas : la moyenne est le point d'équilibre.
+
+rung: Il manque une valeur
+with: m = 5..12, a = 1..4, b = 1..4, c = m+a+b
+q: Trois notes ont une moyenne de $<m>$. Deux d'entre elles sont $<m-a>$ et $<m-b>$. Quelle est la troisième ?
+answer: <c>
+hint: Quel est le total des trois notes ?
+hint: Le total est $3 \times <m> = <3*m>$.
+solution:
+- $3 \times <m> = <3*m>$.
+- $<3*m> - <m-a> - <m-b> = <c>$.
+
+== ladder counts
+title: Quand des valeurs reviennent
+
+rung: Compte-les toutes
+with: a = 2..5, b = 2..5, u = 1..4, v = 5..9
+q: La valeur $<u>$ apparaît $<a>$ fois et $<v>$ apparaît $<b>$ fois. Combien y a-t-il de valeurs en tout ?
+answer: <a+b>
+hint: Additionne les nombres de fois, pas les valeurs.
+solution:
+- $<a> + <b> = <a+b>$.
+
+rung: Additionne-les toutes
+with: a = 2..5, b = 2..5, u = 1..4, v = 5..9
+q: $<u>$ apparaît $<a>$ fois et $<v>$ apparaît $<b>$ fois. Quelle est la somme de toutes les valeurs ?
+answer: <a*u+b*v>
+hint: $<u>$ ajouté $<a>$ fois, c'est $<a> \times <u>$.
+solution:
+- $<a> \times <u> = <a*u>$, $<b> \times <v> = <b*v>$.
+- $<a*u> + <b*v> = <a*u+b*v>$.
+
+rung: Puis la moyenne
+with: a = 1..4, b = 1..4, u = 1..4, v = 5..9, mod(a*u+b*v, a+b) == 0
+q: $<u>$ apparaît $<a>$ fois et $<v>$ apparaît $<b>$ fois. Quelle est la moyenne ?
+answer: <(a*u+b*v)/(a+b)>
+hint: La somme de toutes les valeurs, divisée par leur nombre ($<a+b>$).
+solution:
+- $<a> \times <u> + <b> \times <v> = <a*u+b*v>$.
+- $<a*u+b*v> \div <a+b> = <(a*u+b*v)/(a+b)>$.
