@@ -279,7 +279,7 @@ package: $(PACKAGES:%=package-%)
 	rm -rf build/kobo/.adds && mkdir -p build/kobo/.adds
 	for p in $(PACKAGES); do cp -R build/kobo/packages/$$p/.adds/. build/kobo/.adds/; done
 	@echo "Ready in build/kobo/.adds (see docs/installing.md)"
-# they travel with what contains ExecuTorch or the readers of text
+# they travel with what contains ExecuTorch or the reader of text
 ET_LICENSES = $(if $(filter executorch,$(ML)),$(PTE_DIR)/LICENSES-executorch.txt)
 package-inkapp: $(addprefix build/kobo/,launcher-bin sync-bin inkapp-sync inkapp-traced)
 	tools/pack.sh inkapp $(VERSION) $(LAUNCHER)/app.txt $(LAUNCHER)/packaging/* build/kobo/launcher-bin build/kobo/inkapp-traced \

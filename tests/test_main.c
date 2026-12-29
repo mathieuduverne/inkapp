@@ -908,7 +908,7 @@ static void test_line_picture(void)
 	CHECK(mid[8] > 0.8f && mid[40] == 0 && mid[110] > 0.8f && mid[w - 1] == 0.5f && p[110] == 0);
 	free(p);
 	p = recog_picture(st, 3, &f, &w); /* too long: squeezed */
-	CHECK(w <= 400 && p[24 * w + 5] > 0);
+	CHECK(w <= 400 && p[24 * w + 2] > 0);
 	free(p);
 	RPoint  dot = { 5, 5 };
 	RStroke one = { &dot, 1 };
@@ -1058,6 +1058,28 @@ static void test_text_lines(void)
 	if (n == 2) CHECK(lines[0].nstrokes == 3 && lines[1].nstrokes == 3 && lines[0].text[0] && lines[1].text[0]);
 	recog_text_free(lines, n);
 	CHECK(recog_text(st, 0, lines, 4) == 0);
+
+	/* the strokes stay on file, beside what was read */
+	char path[] = "/tmp/mathlab-test-readings-XXXXXX";
+	int  fd     = mkstemp(path);
+	CHECK(fd >= 0);
+	close(fd);
+	recog_keep(path);
+	n = recog_text(st, 6, lines, 4);
+	recog_keep(NULL);
+	free(recog_expression(st, 3));
+	char *kept = file_read_all(path, NULL), want[64];
+	CHECK(kept && n == 2);
+	if (kept && n == 2) {
+		snprintf(want, sizeof want, "text\ten\t%s\t20,0 20,6", lines[0].text);
+		CHECK(!strncmp(kept, want, strlen(want)) && strstr(kept, ";50,0 "));
+		int rows = 0;
+		for (const char *c = kept; *c; c++) rows += *c == '\n';
+		CHECK(rows == 2);
+	}
+	free(kept);
+	recog_text_free(lines, n);
+	unlink(path);
 }
 
 static void test_translations(void)

@@ -15,7 +15,7 @@ It is there to try things: compare two networks on the same drawing, find what f
 |---|---|---|
 | Paper | No network. The five pens, the eraser, pages, and the lasso, which moves, resizes and turns ink into a formula or text | |
 | Formula | The recogniser of Math Lab ([recognition.md](recognition.md)), on the whole page | ExecuTorch or plain C |
-| Text | The readers of French and English. They take seconds, so they wait for **Read** | the same |
+| Text | The reader of French and English. It can take seconds, so it waits for **Read** | the same |
 | Digits, simplest | Every pixel to 64 numbers, then to the ten digits | ExecuTorch |
 | Digits, CNN | Two layers of small filters, then the same | ExecuTorch |
 | Drawings | 137 things to draw, with the layers of a MobileNet | ExecuTorch |
@@ -92,7 +92,7 @@ print([n.target for n in edge.exported_program().graph.nodes if n.op == "call_fu
 
 ### What does not
 
-- Networks that give something other than a list of scores: pictures, boxes, text. The two readers of text have a bridge of their own ([executorch.md](executorch.md#limits-bluntly)).
+- Networks that give something other than a list of scores: pictures, boxes, text. The reader of text has a bridge of its own ([executorch.md](executorch.md#limits-bluntly)).
 - Photos and sounds: the only input is what you draw.
 - Large networks. The Libra Colour has two slow cores and about 600 MB free: a few megabytes are comfortable, a hundred are not.
 

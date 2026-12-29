@@ -88,6 +88,11 @@ void recog_unload_models(void);
 /* What did the last reading: "ExecuTorch", "C" (the same networks in plain C),
  * or "symbols" (without the models). */
 const char *recog_engine(void);
+/* From now on, adds the strokes of every reading and what was read to this
+ * file, in the app's data folder: one line each, "text|formula TAB language
+ * TAB read TAB x,y x,y;x,y..." with ";" between strokes. NULL: no more. It
+ * starts again when it is over 4 MB. */
+void recog_keep(const char *path);
 
 /* ---- pictures of the ink, for the networks that look at pictures ---- */
 /* A line of writing (ml/line_et.h) */

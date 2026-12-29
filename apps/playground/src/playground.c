@@ -565,6 +565,9 @@ int main(int argc, char **argv)
 	PlatformInfo info;
 	if (!fonts_init(fonts) || !platform_init(argc, argv, &info)) return 1;
 	if (reading) recog_load_models(reading);
+	char *kept = path_join(y.data, "readings.txt");
+	recog_keep(kept);
+	free(kept);
 	recog_set_language(settings_lang(&set, SET_LANG_WRITING, lang));
 	screen_init(&y.s, &info);
 	y.ui.c   = y.s.canvas;

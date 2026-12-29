@@ -1,6 +1,6 @@
 /*
  * picture.c - turns ink into the pictures that networks look at: a line of
- * writing for the readers (ml/line_et.h), a square for a network that names
+ * writing for the reader (ml/line_et.h), a square for a network that names
  * what is drawn (ml/net_et.h).
  */
 #include "recog.h"
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The readers learnt from scans and photos: the pen gets the width of a
+/* The reader learnt from lines like these: the pen gets the width of a
  * ballpoint next to the writing, whatever it is on the page. */
 #define PEN    0.038f /* for writing 1 high */
 #define MARGIN 0.16f  /* paper left and right, same unit */
@@ -82,7 +82,7 @@ float *recog_picture(const RStroke *s, int ns, const RFrame *f, int *width)
 	*width = 0;
 	if (!bounds(s, ns, &x0, &y0, &x1, &y1)) return NULL;
 	/* a lone dash is not stretched to the height of a line */
-	float tall = fmaxf(fmaxf(y1 - y0, 0.1f * (x1 - x0)), 1e-3f), pen = PEN * tall;
+	float tall = fmaxf(fmaxf(y1 - y0, 0.04f * (x1 - x0)), 1e-3f), pen = PEN * tall;
 	y0 = (y0 + y1 - tall) / 2;
 	float high = tall + pen, zy = f->height / (high * (1 + 2 * f->margin)), zx = zy * f->stretch;
 	float ox = MARGIN * high + pen / 2, oy = f->margin * high + pen / 2;

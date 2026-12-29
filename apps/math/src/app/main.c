@@ -101,6 +101,9 @@ int main(int argc, char **argv)
 	char *model_dir = models ? xstrdup(models) : path_join(root_dir, "models");
 	recog_load_models(model_dir);
 	free(model_dir);
+	char *kept = path_join(app.data_dir, "readings.txt");
+	recog_keep(kept);
+	free(kept);
 
 	char         *content = path_join(root_dir, "content");
 	ContentErrors errs    = { 0 };

@@ -1,6 +1,6 @@
 /*
- * lines.c - picks the recogniser. Text: the ready-made readers of pictures
- * (ml/line_et.h) when they are installed (models/), else the line model of
+ * lines.c - picks the recogniser. Text: the reader of pictures
+ * (ml/line_et.h) when it is installed (models/), else the line model of
  * seq.c. Formulas: the line model. Without any model: the older symbol engine
  * (segment.c, layout.c, text.c).
  */
@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 
 static SeqModel *g_math, *g_text;
@@ -25,6 +26,36 @@ static char      g_lang[8] = "en";
 static const char *g_engine = "";
 
 const char *recog_engine(void) { return g_engine; }
+
+/* ---- what was written, and what was read ---- */
+
+#define KEEP_BYTES (4 << 20) /* about 4,000 lines of writing */
+
+static char *g_keep;
+
+void recog_keep(const char *path)
+{
+	free(g_keep);
+	g_keep = path ? xstrdup(path) : NULL;
+}
+
+/* A conversion replaces the strokes with what was read: without this, a
+ * mistake could never be looked at, nor taught to a model. */
+static void keep(const char *kind, const RStroke *s, int ns, const char *read)
+{
+	if (!g_keep || ns <= 0) return;
+	struct stat st;
+	FILE       *f = fopen(g_keep, !stat(g_keep, &st) && st.st_size > KEEP_BYTES ? "w" : "a");
+	if (!f) return;
+	fprintf(f, "%s\t%s\t", kind, g_lang);
+	for (const char *c = read; *c; c++) fputc((unsigned char) *c < ' ' ? ' ' : *c, f);
+	for (int i = 0; i < ns; i++) {
+		fputc(i ? ';' : '\t', f);
+		for (int k = 0; k < s[i].n; k++) fprintf(f, "%s%.0f,%.0f", k ? " " : "", (double) s[i].pts[k].x, (double) s[i].pts[k].y);
+	}
+	fputc('\n', f);
+	fclose(f);
+}
 
 /* Models trained on the owner's own writing (tools/personal/) go in mine/,
  * beside the ones of the app: an update never touches them, and deleting the
@@ -52,77 +83,63 @@ static SeqModel *load_line_model(const char *name)
 }
 
 #ifdef INKAPP_EXECUTORCH
-/* line.pte reads any language, line-<lang>.pte this one: two networks that
- * learnt from different people often make different mistakes. Loaded when the
- * first text is read. */
-static LineEt *g_reader[2];
-static bool    g_readers_tried;
+/* The network that reads a picture of a line, French or English: reader.pte,
+ * or line.pte in a package of models from before it. The one in mine/ if it
+ * works, else the one of the app. Loaded when the first text is read. */
+static LineEt *g_reader;
+static bool    g_reader_tried;
 
-static void free_readers(void)
+static void free_reader(void)
 {
-	for (int i = 0; i < 2; i++) line_et_free(g_reader[i]), g_reader[i] = NULL;
-	g_readers_tried = false;
+	line_et_free(g_reader);
+	g_reader       = NULL;
+	g_reader_tried = false;
 }
 
-static void load_readers(void)
+static void load_reader(void)
 {
-	if (g_readers_tried || !g_dir) return;
-	g_readers_tried = true;
-	char *names[2]  = { xstrdup("line.pte"), xasprintf("line-%s.pte", g_lang) };
-	int   n         = 0;
-	for (int i = 0; i < 2; i++) {
-		char   *p = model_path(names[i], true);
-		LineEt *e = file_exists(p) ? line_et_load(p) : NULL;
-		if (e) LOG_INFO("recognition: %s is your own", names[i]);
-		if (!e) {
-			if (file_exists(p)) LOG_WARN("recognition: %s: %s, using the general one", p, line_et_error());
-			free(p);
-			p = model_path(names[i], false);
-			e = file_exists(p) ? line_et_load(p) : NULL;
-		}
-		if (e && n && line_et_vocab(e) != line_et_vocab(g_reader[0])) {
-			LOG_WARN("recognition: %s knows other characters than %s", names[i], names[0]);
-			line_et_free(e);
-		} else if (e) {
-			g_reader[n++] = e;
-			LOG_INFO("recognition: reader %s loaded", names[i]);
-		} else if (file_exists(p)) {
-			LOG_WARN("recognition: %s: %s", names[i], line_et_error());
+	if (g_reader_tried || !g_dir) return;
+	g_reader_tried       = true;
+	const char *names[2] = { "reader.pte", "line.pte" };
+	for (int i = 0; i < 4 && !g_reader; i++) {
+		bool  own = i % 2 == 0;
+		char *p   = model_path(names[i / 2], own);
+		if (file_exists(p)) {
+			g_reader = line_et_load(p);
+			if (g_reader) LOG_INFO("recognition: %s loaded%s", names[i / 2], own ? ", your own" : "");
+			else LOG_WARN("recognition: %s: %s", p, line_et_error());
 		}
 		free(p);
-		free(names[i]);
 	}
 }
 
-/* One line of text, or NULL when no reader could read it. */
+/* One line of text, or NULL when the reader could not read it. */
 static char *read_picture(const RStroke *s, int ns)
 {
-	load_readers();
-	CtcScores r[2];
-	int       n = 0;
-	if (g_reader[0]) g_engine = "ExecuTorch";
-	for (int i = 0; i < 2 && g_reader[i]; i++) {
-		struct timespec a, b;
-		clock_gettime(CLOCK_MONOTONIC, &a);
-		int    w, t;
-		float *pic = recog_picture(s, ns, line_et_frame(g_reader[i]), &w);
-		float *lp  = pic ? line_et_run(g_reader[i], pic, w, &t) : NULL;
-		clock_gettime(CLOCK_MONOTONIC, &b);
-		free(pic);
-		if (pic && !lp) LOG_WARN("recognition: reader %d: %s", i, line_et_error());
-		if (!lp) continue;
-		LOG_INFO("recognition: reader %d, %d strokes, %d pixels wide, %.0f ms", i, ns, w,
-		         (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6);
-		r[n++] = (CtcScores) { lp, t };
+	load_reader();
+	if (!g_reader) return NULL;
+	g_engine = "ExecuTorch";
+	struct timespec a, b;
+	clock_gettime(CLOCK_MONOTONIC, &a);
+	int    w, t;
+	float *pic = recog_picture(s, ns, line_et_frame(g_reader), &w);
+	if (!pic) return NULL;
+	float *lp = line_et_run(g_reader, pic, w, &t);
+	clock_gettime(CLOCK_MONOTONIC, &b);
+	free(pic);
+	if (!lp) {
+		LOG_WARN("recognition: reader: %s", line_et_error());
+		return NULL;
 	}
+	LOG_INFO("recognition: reader, %d strokes, %d pixels wide, %.0f ms", ns, w, (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6);
 	/* French puts a space before ? ! ; : and English does not */
 	const char *tight = !strcmp(g_lang, "fr") ? ",." : ",.?!;:";
-	char       *text  = n ? ctc_agree(line_et_tokens(g_reader[0]), line_et_vocab(g_reader[0]), r, n, g_lex, tight) : NULL;
-	for (int i = 0; i < n; i++) free((void *) r[i].lp);
+	char       *text  = ctc_agree(line_et_tokens(g_reader), line_et_vocab(g_reader), &(CtcScores) { lp, t }, 1, g_lex, tight);
+	free(lp);
 	return text;
 }
 #else
-static void  free_readers(void) {}
+static void  free_reader(void) {}
 static char *read_picture(const RStroke *s, int ns)
 {
 	(void) s, (void) ns;
@@ -169,13 +186,12 @@ void recog_set_language(const char *code)
 {
 	if (!code || !strcmp(code, g_lang)) return;
 	snprintf(g_lang, sizeof g_lang, "%s", code);
-	free_readers();
 	if (g_lex) load_lexicon();
 }
 
 void recog_unload_models(void)
 {
-	free_readers();
+	free_reader();
 	seq_free(g_math);
 	seq_free(g_text);
 	lex_free(g_lex);
@@ -293,7 +309,7 @@ static RStroke *reading_order(const RStroke *s, int ns)
 	return o;
 }
 
-char *recog_expression(const RStroke *s, int ns)
+static char *read_expression(const RStroke *s, int ns)
 {
 	g_engine = "symbols";
 	if (!g_math || ns <= 0) return recog_expression_symbols(s, ns);
@@ -312,7 +328,14 @@ char *recog_expression(const RStroke *s, int ns)
 	return tex;
 }
 
-int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
+char *recog_expression(const RStroke *s, int ns)
+{
+	char *tex = read_expression(s, ns);
+	keep("formula", s, ns, tex);
+	return tex;
+}
+
+static int read_text(const RStroke *s, int ns, RTextLine *out, int max)
 {
 	g_engine = "symbols";
 	if (!g_text) return recog_text_symbols(s, ns, out, max);
@@ -377,4 +400,18 @@ int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
 	free(ls);
 	free(line);
 	return written;
+}
+
+int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
+{
+	int n = read_text(s, ns, out, max);
+	if (!g_keep) return n;
+	if (!n) keep("text", s, ns, "");
+	RStroke *line = xcalloc((size_t) MB_MAX(ns, 1), sizeof(RStroke));
+	for (int l = 0; l < n; l++) {
+		for (int i = 0; i < out[l].nstrokes; i++) line[i] = s[out[l].strokes[i]];
+		keep("text", line, out[l].nstrokes, out[l].text);
+	}
+	free(line);
+	return n;
 }

@@ -10,15 +10,22 @@ older symbol engine compiled into the binary.
 | `text.seq` | Text line model, French + English | Handwritten characters from CROHME (2011-2014) and MathWriting `symbols/`, stitched into lines by `tools/seqrec/lines.py`, accents and joins between letters drawn by the script | CC BY-NC-SA 4.0 |
 | `lexicon-fr.txt`, `lexicon-en.txt` | 30,000 most frequent words, with counts | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018), filtered to plain words; changed by `tools/seqrec/lexicon.py`: words of the courses added, vulgar words left out | CC BY-SA 4.0 |
 
-The readers of text that a build with ExecuTorch adds are not in the
-repository: `tools/executorch/convert_line.py` makes them from networks other
-people trained and gave away.
+A build with ExecuTorch adds `reader.pte`, the reader of text, which
+`tools/executorch/convert_line.py` makes from the weights `reader.pt`.
 
 | File | What | Made from | Licence |
 |---|---|---|---|
-| `line.pte` | Reader of any Latin line | [PP-OCRv6 small](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors) (PaddlePaddle), its output cut down to our letters | Apache 2.0 |
-| `line-fr.pte` | Reader of French handwriting | [PyLaia RIMES](https://huggingface.co/Teklia/pylaia-rimes) (Teklia) | MIT |
-| `line-en.pte` | Reader of English handwriting | [PyLaia IAM](https://huggingface.co/Teklia/pylaia-iam) (Teklia) | MIT |
+| `reader.pt` | Reader of a line of French or English, as a picture | [PP-OCRv6](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors) (PaddlePaddle, Apache 2.0), its output cut down to our letters, trained further by `tools/reader` on the sets below | CC BY-NC-SA 4.0 (non-commercial use) |
+
+What `reader.pt` learnt from. None of it is in the repository:
+
+- **BRUSH**: Atsunobu Kotani, Stefanie Tellex, James Tompkin, *Generating Handwriting via Decoupled Style Descriptors*, ECCV 2020. Non-commercial only, and so is any model trained on it: this is why `reader.pt` may not be sold;
+- **IAM-OnDB** and **IAM**: Marcus Liwicki, Horst Bunke, *IAM-OnDB*, ICDAR 2005; Urs-Viktor Marti, Horst Bunke, *The IAM-database*, IJDAR 2002. Non-commercial research;
+- **VNOnDB**: Hung Tuan Nguyen et al., *A database of unconstrained Vietnamese online handwriting*, ICFHR 2018. Research;
+- **RIMES 2011** and **Belfort** (Teklia, MIT);
+- **CATMuS modern** (CC BY 4.0), with **CREMMA**;
+- handwriting fonts of **Google Fonts** (OFL and Apache 2.0);
+- sentences of **[Tatoeba](https://tatoeba.org)** (CC BY 2.0).
 
 `*.seq.golden` files hold a test ink with the features and outputs the
 model must give; `tests/test_main.c` checks the C code against them.

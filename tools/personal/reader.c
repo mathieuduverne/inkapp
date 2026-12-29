@@ -1,4 +1,4 @@
-/* reader.c - the drawing, stroke order and vote of the app (core/src/recog/) for tools/personal/train.py,
+/* reader.c - the drawing, stroke order and word lists of the app (core/src/recog/) for tools/personal/train.py,
  * so that training sees exactly what the Kobo sees. Built as a shared library by train.py. */
 #include "../../core/src/recog/lines.c"
 
@@ -33,9 +33,8 @@ void reader_order(const float *xy, const int *n, int ns, float *out, int *nout)
 	free(way), free(o), free(s);
 }
 
-/* What two readers agree on; malloc'ed. */
-char *reader_agree(const char *const *tok, int V, const float *a, int ta, const float *b, int tb, const Lexicon *lx)
+/* What the app makes of the answers of the reader; malloc'ed. */
+char *reader_words(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx)
 {
-	CtcScores r[2] = { { a, ta }, { b, tb } };
-	return ctc_agree(tok, V, r, 2, lx, ",.");
+	return ctc_agree(tok, V, &(CtcScores) { lp, t }, 1, lx, ",.");
 }

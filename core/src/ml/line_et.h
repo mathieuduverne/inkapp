@@ -1,9 +1,9 @@
 /*
- * line_et.h - ready-made readers of a handwritten line, through ExecuTorch.
+ * line_et.h - the reader of a handwritten line, through ExecuTorch.
  *
  * Built only with `make kobo ML=executorch ET_BUILD=...` (docs/executorch.md).
- * The programs (.pte) come from tools/executorch/convert_line.py: networks
- * other people trained on pictures of writing (PP-OCRv6, PyLaia).
+ * The programs (.pte) come from tools/executorch/convert_line.py: a network
+ * trained on pictures of writing (tools/reader).
  */
 #ifndef MB_ML_LINE_ET_H
 #define MB_ML_LINE_ET_H

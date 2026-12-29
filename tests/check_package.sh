@@ -1,7 +1,7 @@
 #!/bin/sh
 # The Kobo packages in build/kobo: static ARM binaries and, with "executorch",
 # the models. With qemu-arm there too, the networks run: ExecuTorch against the
-# C network, the readers of text on a word drawn here, and the networks of the
+# C network, the reader of text on a word drawn here, and the networks of the
 # Playground on what is drawn on its page.
 #
 #   tests/check_package.sh [executorch]      after "make package"
@@ -19,7 +19,7 @@ done
 M=$K/.adds/inkapp/handwriting
 [ "$1" = executorch ] || exit 0
 
-for m in math.pte text.pte line.pte line-fr.pte line-en.pte LICENSES-executorch.txt; do
+for m in math.pte text.pte reader.pte LICENSES-executorch.txt; do
 	[ -s "$M/$m" ] || { echo "package: no $m"; exit 1; }
 done
 for b in mathlab-bin playground-bin; do
@@ -52,8 +52,8 @@ PY
 for lang in fr en; do
 	"$QEMU" "$K/models-test" "$M" $lang "$TMP/hello.bin" > "$TMP/out" 2> "$TMP/log" || { cat "$TMP/log"; exit 1; }
 	cat "$TMP/log" "$TMP/out"
-	cut -f2 "$TMP/out" | grep -qi "^hello$" || { echo "package: the $lang readers do not read HELLO"; exit 1; }
-	[ "$(grep -c "reader" "$TMP/log")" -ge 2 ] || { echo "package: not both readers ran ($lang)"; exit 1; }
+	cut -f2 "$TMP/out" | grep -qi "^hello$" || { echo "package: the reader does not read HELLO ($lang)"; exit 1; }
+	grep -q "recognition: reader, " "$TMP/log" || { echo "package: the reader did not run ($lang)"; exit 1; }
 done
 
 # the Playground as it is in the package, with the simulator's screen and pen
