@@ -95,6 +95,23 @@ static void draw_numbers(UI *ui, const Figure *f, Rect r)
 	}
 }
 
+/* Bars of the same length, one under the other, cut in equal parts. */
+static void draw_bars(UI *ui, const Figure *f, Rect r)
+{
+	int  s = dp(ui, 4), ml = 0, step = r.h / MB_MAX(1, f->ncmds), h = MB_MIN(step - dp(ui, 24), dp(ui, 110));
+	for (int i = 0; i < f->ncmds; i++)
+		if (f->cmds[i].label) ml = dp(ui, 220);
+	for (int i = 0; i < f->ncmds; i++) {
+		const FigCmd *b = &f->cmds[i];
+		int           x0 = r.x + ml, w = r.w - ml - s, y = r.y + i * step + (step - h) / 2, n = (int) b->a;
+		if (b->label) label_rich(ui, b->label, r.x + ml / 2 - dp(ui, 10), y + h / 2, ml - dp(ui, 20), false);
+		canvas_fill_rect(ui->c, rect_make(x0, y, (int) (w * b->b / n), h), GRAY_LIGHT);
+		canvas_fill_rect(ui->c, rect_make(x0, y, w, s), GRAY_BLACK);
+		canvas_fill_rect(ui->c, rect_make(x0, y + h - s, w, s), GRAY_BLACK);
+		for (int k = 0; k <= n; k++) canvas_fill_rect(ui->c, rect_make(x0 + (int) ((double) w * k / n), y, s, h), GRAY_BLACK);
+	}
+}
+
 int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 {
 	Canvas *c   = ui->c;
@@ -103,6 +120,7 @@ int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 		int  bw = MB_MIN(w, dp(ui, 1000));
 		Rect r  = rect_make(x + (w - bw) / 2, y, bw, h);
 		if (f->type == FIGURE_BOXES) draw_boxes(ui, f, r);
+		else if (f->type == FIGURE_BARS) draw_bars(ui, f, r);
 		else draw_numbers(ui, f, r);
 		return h;
 	}
@@ -168,7 +186,7 @@ int figure_draw(UI *ui, const Figure *f, int x, int y, int w)
 			last_points = cmd;
 			for (int k = 0; k < cmd->npts; k++) canvas_disc(c, plot_x(&m, cmd->xy[2 * k]), plot_y(&m, cmd->xy[2 * k + 1]), (float) dp(ui, 9), GRAY_BLACK);
 			break;
-		case FIG_HOP: break; /* of a number line only */
+		case FIG_HOP: case FIG_BAR: break; /* not on a plot */
 		case FIG_POINT: {
 			float X = plot_x(&m, cmd->a), Y = plot_y(&m, cmd->b);
 			canvas_disc(c, X, Y, (float) dp(ui, 12), GRAY_BLACK);

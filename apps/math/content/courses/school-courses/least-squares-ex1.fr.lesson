@@ -9,31 +9,37 @@ minutes: 12
 == number e1
 q: La droite est $\hat{y} = 1 + 2x$. Quel est le résidu du point $(3, 8)$ ?
 answer: 1
+hint: D'abord la prévision en $x = 3$ : $1 + 2 \times 3$. Puis vérité moins prévision.
 why: $\hat{y} = 7$, donc $e = 8 - 7 = 1$.
 
 == number e2
 q: Même droite. Quel est le résidu du point $(2, 3)$ ?
 answer: -2
+hint: D'abord la prévision en $x = 2$. Puis vérité moins prévision : attention au signe.
 why: $\hat{y} = 5$, donc $e = 3 - 5 = -2$ : le point est sous la droite.
 
 == number e3
 q: Une droite a pour résidus $1, -2, 1$. Calcule la somme des carrés des résidus.
 answer: 6
+hint: Mets d'abord chacun au carré. $(-2)^2$ est positif.
 why: $1 + 4 + 1 = 6$.
 
 == number e4
 q: $S_{xy} = 12$ et $S_{xx} = 8$. Calcule la pente $b_1$.
 answer: 1.5
+hint: $b_1 = \frac{S_{xy}}{S_{xx}}$.
 why: $\frac{12}{8} = 1.5$.
 
 == number e5
 q: $\bar{x} = 4$, $\bar{y} = 10$ et $b_1 = 1.5$. Calcule $b_0$.
 answer: 4
+hint: La droite passe par le point moyen : $b_0 = \bar{y} - b_1\bar{x}$.
 why: $10 - 1.5 \times 4 = 4$.
 
 == number e6
 q: Avec $\hat{y} = 4 + 1.5x$, prévois $y$ pour $x = 6$.
 answer: 13
+hint: Mets $6$ à la place de $x$.
 why: $4 + 9 = 13$.
 
 == choice e7
@@ -42,24 +48,29 @@ q: Quel point est toujours sur la droite des moindres carrés ?
 - [ ] L'origine $(0, 0)$
 - [x] Le point moyen $(\bar{x}, \bar{y})$
 - [ ] Le point le plus haut
+hint: Relis $b_0 = \bar{y} - b_1\bar{x}$. Quel point utilise-t-elle ?
 why: $b_0 = \bar{y} - b_1\bar{x}$ veut dire exactement que $\bar{y} = b_0 + b_1\bar{x}$.
 
 == number e8
 q: Des données avec $\Cov(x, y) = 3.2$ et $V(x) = 2$. Calcule $b_1$.
 answer: 1.6
+hint: La pente est la covariance divisée par la variance de $x$.
 why: $\frac{3.2}{2} = 1.6$.
 
 == number e9
 q: Mêmes données, $\bar{x} = 3$ et $\bar{y} = 5$. Calcule $b_0$.
 answer: 0.2
+hint: Tu connais $b_1$ maintenant : $b_0 = \bar{y} - b_1\bar{x}$.
 why: $5 - 1.6 \times 3 = 5 - 4.8 = 0.2$.
 
 == number e10
 q: $SSE = 2$ et $SST = 10$. Calcule $R^2$.
 answer: 0.8
+hint: $\frac{2}{10}$ est la part d'erreur qui reste. $R^2$ est tout le reste.
 why: $1 - \frac{2}{10} = 0.8$.
 
 == number e11
 q: Une corrélation $r = 0.9$. Combien vaut $R^2$ ?
 answer: 0.81
+hint: $R^2$, c'est $r$ au carré.
 why: $R^2 = r^2 = 0.81$.

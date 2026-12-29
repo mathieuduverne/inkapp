@@ -10,7 +10,7 @@
 #ifndef MB_APP_H
 #define MB_APP_H
 
-#include "../content/content.h"
+#include "../content/ladder.h"
 #include "../learn/mastery.h"
 #include "../learn/progress.h"
 #include "paper/paper.h"
@@ -26,7 +26,7 @@ enum {
 	ID_BACK, ID_CLOSE, ID_CONTINUE, ID_HINT, ID_ANSWER, ID_NEXT_STEP, ID_SOLUTION, ID_GOT_IT, ID_NOT_YET,
 	ID_COLLAPSE, ID_EXPAND, ID_REVIEW, ID_RESUME, ID_NEXT_LESSON, ID_NEXT_COURSE, ID_LIST_PREV, ID_LIST_NEXT, ID_HOME,
 	ID_KEY_CLOSE, ID_KEY_CHECK, ID_KEY_BACKSPACE, ID_PREV_ITEM, ID_TRANSLATE, ID_SEE_COURSE, ID_BACK_TO_LESSON,
-	ID_LAB_CHECK, ID_LAB_AGAIN,
+	ID_LAB_CHECK, ID_LAB_AGAIN, ID_LADDER_NEXT, ID_LADDER_LEAVE,
 	ID_KEY_BASE    = 200, /* + ASCII character */
 	ID_CHOICE_BASE = 400, /* + choice index */
 	ID_COURSE_BASE = 500, /* + course index */
@@ -52,6 +52,7 @@ typedef struct {
 	char    *feedback;
 	Lab      lab;
 	bool     lab_again;
+	LadderState ladder;
 } ItemState;
 
 typedef struct {
@@ -77,6 +78,10 @@ typedef struct {
 	bool     collapsed;
 	bool     translated; /* this card is shown in the other language (the translate button) */
 	char    *feedback; /* short message under the question */
+
+	/* a ladder: where the learner is, and the current problem in each language */
+	LadderState ladder;
+	Item        rung[LANG_COUNT];
 
 	/* interactive exercise (labcard.c) */
 	Lab      lab;
@@ -155,6 +160,7 @@ void lesson_outcome(App *a, bool success);      /* the exercise is over: score, 
 /* interactive exercises (labcard.c) */
 void labcard_enter(App *a, const ItemState *st);  /* a new problem, or the one left in st */
 void exercise_answered(App *a, bool success);     /* the same for an exercise */
+void ladder_answered(App *a, bool success);       /* ... and for one problem of a ladder */
 void labcard_answered(App *a);                    /* an "ask" card: log what was seen */
 int  labcard_draw(App *a, int x, int y, int w);   /* returns its height */
 bool labcard_tap(App *a, int id);                 /* true if the id was one of its buttons */

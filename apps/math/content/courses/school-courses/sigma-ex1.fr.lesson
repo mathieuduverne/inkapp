@@ -9,6 +9,7 @@ minutes: 10
 == number e1
 q: Calcule $\sum_{i=1}^{5} i$.
 answer: 15
+hint: Déroule : $1 + 2 + 3 + 4 + 5$.
 why: $1 + 2 + 3 + 4 + 5 = 15$.
 
 == number e2
@@ -29,22 +30,26 @@ q: Combien vaut $\sum_{i=1}^{6} 5$ ?
 - [ ] $11$
 - [x] $30$
 - [ ] $21$
+hint: Il n'y a pas de $i$ dans $5$ : chaque colonne contient $5$. Combien de colonnes ?
 why: On ajoute $5$ six fois : $6 \times 5 = 30$.
 
 == number e5
 title: Données
 q: Les données sont $x_1 = 1$, $x_2 = 4$, $x_3 = 2$, $x_4 = 5$. Calcule $\sum x_i$.
 answer: 12
+hint: Additionne les quatre valeurs.
 why: $1 + 4 + 2 + 5 = 12$.
 
 == number e6
 q: Mêmes données ($1, 4, 2, 5$). Calcule $\sum x_i^2$.
 answer: 46
+hint: Mets d'abord chaque valeur au carré, puis additionne.
 why: $1 + 16 + 4 + 25 = 46$.
 
 == number e7
 q: Mêmes données. Calcule $\left(\sum x_i\right)^2$.
 answer: 144
+hint: Cette fois, la parenthèse d'abord : la somme, puis son carré.
 why: $12^2 = 144$, très différent de $\sum x_i^2 = 46$.
 
 == number e8
@@ -56,6 +61,7 @@ why: $-2 + 1 - 1 + 2 = 0$. Ici $3$ est la moyenne : les écarts à la moyenne on
 == number e9
 q: Mêmes données. Calcule $\sum (x_i - 3)^2$.
 answer: 10
+hint: Une colonne par valeur : $1 - 3$, $4 - 3$, $2 - 3$, $5 - 3$. Chacune au carré, puis additionne.
 why: $4 + 1 + 1 + 4 = 10$.
 
 == choice e10
@@ -64,4 +70,5 @@ q: Quelle somme est égale à $1 + 3 + 5 + 7 + 9$ ?
 - [x] $\sum_{k=1}^{5} (2k - 1)$
 - [ ] $\sum_{k=1}^{5} 2k$
 - [ ] $\sum_{k=1}^{9} k$
+hint: Essaie $k = 1$ dans chaque option : lesquelles commencent par $1$ ? Puis essaie $k = 2$.
 why: Pour $k = 1, \dots, 5$, $2k - 1$ donne $1, 3, 5, 7, 9$. La première option donne $3, 5, 7, 9, 11$.

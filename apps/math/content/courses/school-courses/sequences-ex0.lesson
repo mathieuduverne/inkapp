@@ -1,0 +1,104 @@
+# Written for this app.
+id: sequences-ex0
+title: Step by step: sequences
+see: school-courses/sequences
+summary: From one term to the next
+minutes: 12
+
+== ladder next
+title: What comes next?
+
+rung: Find the next one
+with: a = 1..9, r = 2..7
+q: $<a>, <a+r>, <a+2*r>, <a+3*r>, ?$
+answer: <a+4*r>
+hint: How much is added each time?
+solution:
+- $<a+r> - <a> = <r>$.
+- $<a+3*r> + <r> = <a+4*r>$.
+
+rung: Written as a rule
+with: a = 1..9, r = 2..7
+q: $u_0 = <a>$ and $u_{n+1} = u_n + <r>$. What is $u_2$?
+answer: <a+2*r>
+hint: Start at $<a>$ and take two steps of $<r>$.
+solution:
+- $u_1 = <a> + <r> = <a+r>$.
+- $u_2 = <a+r> + <r> = <a+2*r>$.
+
+rung: Jump far ahead
+with: a = 1..9, r = 2..7, n = 10 | 20 | 100
+q: $u_0 = <a>$, and each step adds $<r>$. What is $u_{<n>}$?
+answer: <a+n*r>
+hint: $<n>$ steps of $<r>$: no need to write them all.
+solution:
+- $u_{<n>} = <a> + <n> \times <r>$.
+- $= <a> + <n*r> = <a+n*r>$.
+
+rung: A rule with two operations
+with: a = 1..4, q = 2..3, b = 1..4
+q: $u_0 = <a>$ and $u_{n+1} = <q>u_n - <b>$. What is $u_2$?
+answer: <q*(q*a-b)-b>
+hint: First $u_1 = <q> \times <a> - <b>$.
+solution:
+- $u_1 = <q> \times <a> - <b> = <q*a-b>$.
+- $u_2 = <q> \times <~q*a-b> - <b> = <q*(q*a-b)-b>$.
+
+== ladder times
+title: Always multiplying
+
+rung: Find the next one
+with: a = 1..5, q = 2..3
+q: $<a>, <a*q>, <a*q*q>, <a*q^3>, ?$
+answer: <a*q^4>
+hint: By how much is each term multiplied?
+solution:
+- $<a*q> \div <a> = <q>$.
+- $<a*q^3> \times <q> = <a*q^4>$.
+
+rung: With powers
+with: a = 2..6, q = 2 | 3 | 10, n = 2 | 3
+q: $u_0 = <a>$ and each step multiplies by $<q>$. What is $u_<n>$?
+answer: <a*q^n>
+hint: $<n>$ steps: multiply by $<q>^<n>$.
+solution:
+- $<q>^<n> = <q^n>$.
+- $<a> \times <q^n> = <a*q^n>$.
+
+rung: A percentage each year
+with: p = 10 | 20 | 50, a = 100 | 200 | 400
+q: $<a>$ euros grow by $<p>\,\%$ each year. How much after **two** years?
+answer: <a*(1+p/100)^2>
+hint: Each year multiplies by $<1+p/100>$.
+hint: After one year: $<a*(1+p/100)>$.
+solution:
+- $<a> \times <1+p/100> = <a*(1+p/100)>$.
+- $<a*(1+p/100)> \times <1+p/100> = <a*(1+p/100)^2>$.
+
+== ladder limit
+title: Getting closer and closer
+
+rung: Divide by something big
+with: c = 2..9
+q: $\frac{<c>}{n}$ for $n = 10, 100, 1000$ gives $<c/10>$, $<c/100>$, $<c/1000>$. Which number does it approach?
+answer: 0
+hint: The same cake, more and more people.
+solution:
+- The share becomes as small as you like: the limit is $0$.
+
+rung: Something stays
+with: a = 2..9, c = 2..9
+q: Which number does $<a> + \frac{<c>}{n}$ approach when $n$ grows?
+answer: <a>
+hint: $\frac{<c>}{n}$ goes to $0$. What is left?
+solution:
+- $<a> + 0 = <a>$.
+
+rung: A small step h
+with: a = 2..9
+q: $h$ is a small step that we make as small as we like. Which number does $<a> + h$ approach?
+answer: <a>
+hint: Try $h = 0.1$, then $h = 0.01$.
+solution:
+- $<a+0.1>$, $<a+0.01>$, $<a+0.001>$...
+- It approaches $<a>$. This is all we need for the next chapter.

@@ -1,0 +1,101 @@
+# Written for this app.
+id: probability-ex0
+title: Step by step: probability
+see: school-courses/probability
+summary: Count the good ones among all
+minutes: 14
+
+== ladder count
+title: Good ones among all
+
+rung: A bag
+with: n = 5..10, k = 1..4
+q: A bag holds $<n>$ balls, $<k>$ of them black. You take one without looking. What is the probability of a black one? (a fraction)
+figure:
+  bar <n> <k>
+  height 150
+answer: <k>/<n>
+hint: How many good balls, out of how many?
+solution:
+- $\frac{<k>}{<n>}$.
+
+rung: Not
+with: k = 1..9, p = k/10
+q: It rains with probability $<p>$. What is the probability that it does **not** rain?
+figure:
+  bar 10 <k>
+  height 150
+answer: <1-p>
+hint: All the possibilities together make $1$.
+solution:
+- $1 - <p> = <1-p>$.
+
+rung: One or the other
+with: n = 8..12, a = 1..3, b = 2..4
+q: Among $<n>$ balls, $<a>$ are black and $<b>$ are grey. Probability of a black **or** a grey one? (a fraction)
+answer: <a+b>/<n>
+hint: Both kinds are good now: count them together.
+solution:
+- $<a> + <b> = <a+b>$.
+- $\frac{<a+b>}{<n>}$.
+
+rung: Counted twice
+with: n = 20 | 25 | 30, c = 2..4, a = 6..9, b = 5..8
+q: Out of $<n>$ people, $<a>$ play chess, $<b>$ play cards, and $<c>$ of them do both. How many play at least one?
+answer: <a+b-c>
+hint: $<a> + <b>$ counts the $<c>$ people who do both twice.
+solution:
+- $<a> + <b> - <c> = <a+b-c>$.
+- So the probability is $\frac{<a+b-c>}{<n>}$.
+
+== ladder two
+title: Two things in a row
+
+rung: Half of the half
+with: k = 2..4, n = 2^k
+q: You toss a coin $<k>$ times. Probability of getting only heads? (a fraction)
+answer: 1/<n>
+hint: Each toss keeps only half of the cases.
+solution:
+- $\frac{1}{2}$, multiplied by itself: $<k>$ factors.
+- $\frac{1}{2^<k>} = \frac{1}{<n>}$.
+
+rung: Multiply
+with: a = 1..9, b = 1..9, a != b
+q: Two independent trials work with probabilities $<a/10>$ and $<b/10>$. Probability that both work?
+answer: <a*b/100>
+tolerance: 0.0005
+hint: $<a/10>$ **of** $<b/10>$: multiply.
+solution:
+- $<a/10> \times <b/10> = <a*b/100>$.
+
+rung: At least one
+with: a = 1..5, q = 1-a/10
+q: Each trial works with probability $<a/10>$. You make two. Probability that **at least one** works?
+answer: <1-q*q>
+tolerance: 0.0005
+hint: Look at the other side: both fail.
+hint: One fails with probability $<q>$, both with $<q*q>$.
+solution:
+- $<q> \times <q> = <q*q>$.
+- $1 - <q*q> = <1-q*q>$.
+
+== ladder know
+title: When you know something
+
+rung: Only some are left
+with: a = 2..6, b = 1..5, b < a
+q: Among $<a>$ people who wear glasses, $<b>$ are left-handed. You meet someone with glasses. Probability that this person is left-handed? (a fraction)
+answer: <b>/<a>
+hint: Forget everybody who has no glasses.
+solution:
+- $\frac{<b>}{<a>}$.
+
+rung: Pick the right group
+with: n = 30 | 40 | 50, a = 10..15, b = 2..8
+q: Out of $<n>$ pupils, $<a>$ play music, and $<b>$ of those also sing. You know that Lou plays music. Probability that Lou sings? (a fraction)
+answer: <b>/<a>
+hint: You know something: only the $<a>$ musicians are left.
+solution:
+- $\frac{<b>}{<a>}$
+- $<n>$ no longer matters.

@@ -32,6 +32,7 @@ static int check_content(const char *dir)
 {
 	ContentErrors errs = { 0 };
 	Library       lib;
+	content_samples = 60;
 	library_load(&lib, dir, &errs);
 	int items = 0, lessons = 0, tr[LANG_COUNT] = { 0 };
 	for (int i = 0; i < lib.ncourses; i++) {

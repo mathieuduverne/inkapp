@@ -1,8 +1,8 @@
 # Full course 1. The chapters follow one another: each one uses only what the
 # ones before it taught (tests/run_notions.sh checks it), and full course 2,
 # to-neural-networks, carries on where this one stops.
-# For each topic, a lesson (definitions, rules, worked methods), then two sets
-# of exercises (1: direct application, 2: practice and problems). The short
+# For each topic, a lesson (definitions, rules, worked methods), then three sets
+# of exercises (0: step by step, 1: direct application, 2: practice and problems). The short
 # courses point here with "see:" when an exercise is too hard.
 #
 # Some chapters are adapted from the free textbooks of the French association
@@ -15,100 +15,120 @@ subtitle: Lessons and exercises, partly adapted from the free Sésamath textbook
 
 unit: 1. Signed numbers and order of operations
 lesson: signed-numbers.lesson
+lesson: signed-numbers-ex0.lesson
 lesson: signed-numbers-ex1.lesson
 lesson: signed-numbers-ex2.lesson
 
 unit: 2. Fractions, percentages and proportion
 lesson: fractions.lesson
+lesson: fractions-ex0.lesson
 lesson: fractions-ex1.lesson
 lesson: fractions-ex2.lesson
 
 unit: 3. Powers and square roots
 lesson: powers.lesson
+lesson: powers-ex0.lesson
 lesson: powers-ex1.lesson
 lesson: powers-ex2.lesson
 
 unit: 4. Expanding and factorising
 lesson: expanding.lesson
+lesson: expanding-ex0.lesson
 lesson: expanding-ex1.lesson
 lesson: expanding-ex2.lesson
 
 unit: 5. Equations
 lesson: equations.lesson
+lesson: equations-ex0.lesson
 lesson: equations-ex1.lesson
 lesson: equations-ex2.lesson
 
 unit: 6. Functions, graphs and intervals
 lesson: first-functions.lesson
+lesson: first-functions-ex0.lesson
 lesson: first-functions-ex1.lesson
 lesson: first-functions-ex2.lesson
 
 unit: 7. Linear functions and straight lines
 lesson: lines.lesson
+lesson: lines-ex0.lesson
 lesson: lines-ex1.lesson
 lesson: lines-ex2.lesson
 
 unit: 8. Two equations at once
 lesson: systems.lesson
+lesson: systems-ex0.lesson
 lesson: systems-ex1.lesson
 lesson: systems-ex2.lesson
 
 unit: 9. Parabolas and second-degree equations
 lesson: second-degree.lesson
+lesson: second-degree-ex0.lesson
 lesson: second-degree-ex1.lesson
 lesson: second-degree-ex2.lesson
 
 unit: 10. The mean
 lesson: mean.lesson
+lesson: mean-ex0.lesson
 lesson: mean-ex1.lesson
 lesson: mean-ex2.lesson
 
 unit: 11. The sum sign Σ
 lesson: sigma.lesson
+lesson: sigma-ex0.lesson
 lesson: sigma-ex1.lesson
 lesson: sigma-ex2.lesson
 
 unit: 12. Sequences and limits
 lesson: sequences.lesson
+lesson: sequences-ex0.lesson
 lesson: sequences-ex1.lesson
 lesson: sequences-ex2.lesson
 
 unit: 13. The derivative at a point and the tangent
 lesson: derivative-number.lesson
+lesson: derivative-number-ex0.lesson
 lesson: derivative-number-ex1.lesson
 lesson: derivative-number-ex2.lesson
 
 unit: 14. Derivative functions
 lesson: derivative-functions.lesson
+lesson: derivative-functions-ex0.lesson
 lesson: derivative-functions-ex1.lesson
 lesson: derivative-functions-ex2.lesson
 
 unit: 15. Variations, minimum and maximum
 lesson: variations.lesson
+lesson: variations-ex0.lesson
 lesson: variations-ex1.lesson
 lesson: variations-ex2.lesson
 
 unit: 16. Probability
 lesson: probability.lesson
+lesson: probability-ex0.lesson
 lesson: probability-ex1.lesson
 lesson: probability-ex2.lesson
 
 unit: 17. Random variables and expectation
 lesson: expectation.lesson
+lesson: expectation-ex0.lesson
 lesson: expectation-ex1.lesson
 lesson: expectation-ex2.lesson
 
 unit: 18. Variance and standard deviation
 lesson: variance.lesson
+lesson: variance-ex0.lesson
 lesson: variance-ex1.lesson
 lesson: variance-ex2.lesson
 
 unit: 19. Two variables: covariance and correlation
 lesson: covariance.lesson
+lesson: covariance-ex0.lesson
 lesson: covariance-ex1.lesson
 lesson: covariance-ex2.lesson
 
 unit: 20. Least-squares line and prediction
 lesson: least-squares.lesson
+lesson: least-squares-ex0.lesson
 lesson: least-squares-ex1.lesson
 lesson: least-squares-ex2.lesson

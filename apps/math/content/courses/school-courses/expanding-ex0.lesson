@@ -1,0 +1,153 @@
+# Written for this app.
+id: expanding-ex0
+title: Step by step: expanding and factorising
+see: school-courses/expanding
+summary: Rectangles first, letters next
+minutes: 16
+
+== ladder dist
+title: One bracket
+
+rung: With numbers
+with: k = 3..9, b = 1..9
+q: The rectangle below is cut in two. $<k> \times <10+b> = <k> \times 10 + <k> \times <b> = ?$
+figure:
+  boxes 5 2.5 | 2
+  top $10$ | $<b>$
+  left $<k>$
+  cells $<10*k>$ | *$<k*b>$
+  height 280
+answer: <k*(10+b)>
+hint: Add the two areas: $<10*k>$ and $<k*b>$.
+solution:
+- $<k> \times 10 = <10*k>$, $<k> \times <b> = <k*b>$.
+- $<10*k> + <k*b> = <k*(10+b)>$.
+
+rung: With a letter
+with: k = 2..9, b = 2..9
+q: $<k>(x + <b>) = <k>x + ?$
+figure:
+  boxes 5 2.5 | 2
+  top $x$ | $<b>$
+  left $<k>$
+  cells $<k>x$ | *?
+  height 280
+answer: <k*b>
+hint: It is the area of the grey piece below: $<k>$ times $<b>$.
+solution:
+- $<k>$ multiplies both pieces: $<k> \times x$ and $<k> \times <b> = <k*b>$.
+
+rung: With a minus inside
+with: k = 2..6, a = 2..5, b = 2..9
+q: $<k>(<a>x - <b>) = <k*a>x + ?$ Do not forget the sign.
+answer: <-k*b>
+hint: The second piece is $-<b>$: multiply it with its sign.
+solution:
+- $<k> \times (-<b>) = <-k*b>$.
+- So $<k>(<a>x - <b>) = <k*a>x - <k*b>$.
+
+rung: A minus in front too
+with: k = 2..6, a = 2..5, b = 2..9
+q: $-<k>(<b> - <a>x) = -<k*b> + ?\,x$
+answer: <k*a>
+hint: Multiply $-<k>$ by $-<a>x$.
+solution:
+- $(-<k>) \times (-<a>) = <k*a>$: two minus signs give plus.
+- $-<k>(<b> - <a>x) = -<k*b> + <k*a>x$.
+
+== ladder square
+title: The square of a sum
+
+rung: With numbers
+with: a = 2..6, b = 1..5, a != b
+q: The big square below has side $<a> + <b>$. What is its whole area?
+figure:
+  boxes 4 2.4 | 4 2.4
+  top $<a>$ | $<b>$
+  left $<a>$ | $<b>$
+  cells $<a*a>$ | *$<a*b>$ | *$<a*b>$ | $<b*b>$
+  height 320
+answer: <(a+b)^2>
+hint: Add the four pieces.
+solution:
+- $<a*a> + <a*b> + <a*b> + <b*b> = <(a+b)^2>$.
+- Check: $(<a> + <b>)^2 = <a+b>^2 = <(a+b)^2>$. Without the two grey pieces you would miss $<2*a*b>$.
+
+rung: The two grey pieces
+with: b = 2..9
+q: $(x + <b>)^2 = x^2 + ?\,x + <b*b>$
+figure:
+  boxes 4 2.4 | 4 2.4
+  top $x$ | $<b>$
+  left $x$ | $<b>$
+  cells $x^2$ | *$<b>x$ | *$<b>x$ | $<b*b>$
+  height 320
+answer: <2*b>
+hint: Each grey piece is $<b>x$, and there are two of them.
+solution:
+- $<b>x + <b>x = <2*b>x$.
+- $(x + <b>)^2 = x^2 + <2*b>x + <b*b>$.
+
+rung: With a minus
+with: b = 2..9
+q: $(x - <b>)^2 = x^2 + ?\,x + <b*b>$ Mind the sign.
+answer: <-2*b>
+hint: Two pieces again, each worth $-<b>x$.
+solution:
+- $-<b>x - <b>x = <-2*b>x$.
+- The last one is $(-<b>) \times (-<b>) = +<b*b>$.
+
+rung: A number in front of x
+with: a = 2..5, b = 1..6
+q: $(<a>x + <b>)^2 = ?\,x^2 + <2*a*b>x + <b*b>$
+answer: <a*a>
+hint: The first square has side $<a>x$: its area is $<a>x \times <a>x$.
+solution:
+- $<a>x \times <a>x = <a*a>x^2$. The $<a>$ is squared too.
+
+rung: The middle one, alone
+with: a = 2..5, b = 2..6
+q: In $(<a>x - <b>)^2$, what is the number in front of $x$?
+answer: <-2*a*b>
+hint: Twice the product of the two pieces, $<a>x$ and $-<b>$.
+solution:
+- $2 \times <a>x \times (-<b>) = <-2*a*b>x$.
+- $(<a>x - <b>)^2 = <a*a>x^2 - <2*a*b>x + <b*b>$.
+
+== ladder factor
+title: Going back
+
+rung: Find the common number
+with: k = 2..9, b = 2..9
+q: $<k>x + <k*b> = <k>(x + ?)$
+answer: <b>
+hint: $<k> \times ? = <k*b>$
+solution:
+- $<k*b> \div <k> = <b>$.
+- Check by expanding: $<k>(x + <b>) = <k>x + <k*b>$.
+
+rung: It is in both
+with: k = 3 | 5 | 7, a = 2..4, b = 3 | 5 | 7, gcd(a,b) == 1
+q: Which number can you take out of $<k*a>x + <k*b>$? (the biggest)
+answer: <k>
+hint: Which number divides both $<k*a>$ and $<k*b>$?
+solution:
+- $<k*a> = <k> \times <a>$, $<k*b> = <k> \times <b>$.
+- $<k*a>x + <k*b> = <k>(<a>x + <b>)$.
+
+rung: Taking out x
+with: a = 2..9
+q: $x^2 - <a>x = x(x - ?)$
+answer: <a>
+hint: $x^2 = x \times x$ and $<a>x = <a> \times x$: $x$ is in both.
+solution:
+- $x \times x - <a> \times x = x(x - <a>)$.
+
+rung: Two squares
+with: a = 2..10
+q: $x^2 - <a*a> = (x + ?)(x - ?)$, twice the same number.
+answer: <a>
+hint: $<a*a>$ is the square of which number?
+solution:
+- $<a*a> = <a>^2$.
+- $(x + <a>)(x - <a>) = x^2 - <a>x + <a>x - <a*a> = x^2 - <a*a>$.

@@ -1,0 +1,126 @@
+# Écrit pour cette application.
+id: first-functions-ex0
+title: Pas à pas : fonctions et courbes
+see: school-courses/first-functions
+summary: Une machine : un nombre entre, un nombre sort
+minutes: 14
+
+== ladder image
+title: Que sort-il ?
+
+rung: Une machine simple
+with: a = 2..9, n = 1..9
+q: La machine $f$ ajoute $<a>$ : $f(x) = x + <a>$. Tu y mets $<n>$. Que sort-il ?
+figure:
+  boxes 2 3 2 | 1
+  top entre | $f$ | sort
+  cells $<n>$ | *$+ <a>$ | ?
+  height 200
+answer: <n+a>
+hint: Remplace $x$ par $<n>$.
+solution:
+- $f(<n>) = <n> + <a> = <n+a>$. On dit que $<n+a>$ est l'**image** de $<n>$.
+
+rung: Deux opérations
+with: a = 2..6, b = 1..9, n = 2..6
+q: $f(x) = <a>x + <b>$. Calcule $f(<n>)$.
+answer: <a*n+b>
+hint: D'abord $<a> \times <n>$, puis $+ <b>$.
+solution:
+- $f(<n>) = <a> \times <n> + <b>$.
+- $<a*n> + <b> = <a*n+b>$.
+
+rung: Un nombre négatif entre
+with: a = 2..6, b = 1..9, n = 1..5
+q: $f(x) = <a>x + <b>$. Calcule $f(-<n>)$.
+answer: <b-a*n>
+hint: Mets $-<n>$ entre parenthèses : $<a> \times (-<n>) + <b>$.
+solution:
+- $<a> \times (-<n>) = <-a*n>$.
+- $<-a*n> + <b> = <b-a*n>$.
+
+rung: Avec un carré
+with: a = 2..5, n = 1..5, b = 1..6
+q: $f(x) = x^2 - <a>x + <b>$. Calcule $f(-<n>)$.
+answer: <n*n+a*n+b>
+hint: $(-<n>)^2 = <n*n>$.
+hint: $-<a> \times (-<n>) = +<a*n>$.
+solution:
+- $(-<n>)^2 - <a> \times (-<n>) + <b>$
+- $= <n*n> + <a*n> + <b> = <n*n+a*n+b>$.
+
+== ladder back
+title: Qu'a-t-on mis ?
+
+rung: Défaire l'addition
+with: a = 2..9, n = 2..9
+q: La machine ajoute $<a>$. Il sort $<n+a>$. Quel nombre est entré ?
+answer: <n>
+hint: Reviens en arrière : enlève $<a>$.
+solution:
+- $<n+a> - <a> = <n>$.
+
+rung: Image ou antécédent ?
+with: a = 2..9, n = 2..9, n != a, a != 2
+q: $f(<n>) = <n+a>$. Quelle phrase est juste ?
+- [x] $<n+a>$ est l'image de $<n>$
+- [ ] $<n>$ est l'image de $<n+a>$
+hint: L'image, c'est ce qui **sort**.
+why: $<n>$ entre, $<n+a>$ sort. Ce qui sort est l'image : $<n+a>$ est l'image de $<n>$, et $<n>$ est un antécédent de $<n+a>$.
+
+rung: Défaire deux opérations
+with: a = 2..6, b = 1..9, n = 2..9
+q: $f(x) = <a>x - <b>$. Pour quel $x$ a-t-on $f(x) = <a*n-b>$ ?
+answer: <n>
+hint: Résous $<a>x - <b> = <a*n-b>$ : défais d'abord $-<b>$.
+solution:
+- $<a>x = <a*n-b> + <b> = <a*n>$.
+- $x = <a*n> \div <a> = <n>$.
+
+== ladder graph
+title: Lire une courbe
+
+rung: Où est le point ?
+with: a = 1..5, b = 1..5, a != b
+q: À quelle hauteur est le point $A$ ? (sa seconde coordonnée, $y$)
+figure:
+  axes 0 6 0 6
+  xlabel x
+  ylabel y
+  point <a> <b> A
+  hline <b>
+  height 340
+answer: <b>
+hint: Suis la ligne pointillée jusqu'à l'axe vertical.
+solution:
+- $A$ est en $(<a>; <b>)$ : $<a>$ vers la droite, puis $<b>$ vers le haut.
+
+rung: Monte jusqu'à la courbe
+with: m = 1 | 2, p = 0..2, n = 1..2
+q: La droite en dessous est la courbe de $f$. Lis $f(<n>)$.
+figure:
+  axes 0 5 0 7
+  xlabel x
+  ylabel y
+  line <p> <m>
+  vline <n>
+  height 340
+answer: <m*n+p>
+hint: Pars de $<n>$ sur l'axe horizontal, monte jusqu'à la droite, puis regarde à gauche.
+solution:
+- Au-dessus de $x = <n>$, la droite est à la hauteur $<m*n+p>$.
+
+rung: Va jusqu'à la courbe
+with: s = 2 | 3, v = 1 | 4
+q: En dessous, la courbe de $f$. Pour quel $x$ positif a-t-on $f(x) = <v>$ ?
+figure:
+  axes -3 3 0 6
+  xlabel x
+  ylabel y
+  curve x^2
+  hline <v>
+  height 340
+answer: <sqrt(v)>
+hint: Pars de la hauteur $<v>$ sur l'axe vertical, va jusqu'à la courbe, puis descends.
+solution:
+- À la hauteur $<v>$, la courbe est au-dessus de $x = <sqrt(v)>$ (et aussi de $x = -<sqrt(v)>$).

@@ -9,11 +9,13 @@ minutes: 12
 == number e1
 q: $f(x) = x^2$. Compute the rate of change of $f$ between $1$ and $3$.
 answer: 4
+hint: Up divided by across. Up: $f(3) - f(1)$. Across: $3 - 1$.
 why: $\frac{f(3) - f(1)}{3 - 1} = \frac{9 - 1}{2} = 4$.
 
 == number e2
 q: $f(x) = 3x + 1$. Compute the rate of change between $0$ and $5$.
 answer: 3
+hint: $f(0) = 1$ and $f(5) = 16$. Up divided by across.
 why: $\frac{16 - 1}{5} = 3$. For a straight line, it is always the slope.
 
 == write e3
@@ -26,6 +28,7 @@ solution:
 == number e4
 q: $f(x) = 5x - 2$. What is $f'(a)$, for any $a$?
 answer: 5
+hint: It is a line. How much does it climb at each step?
 why: The tangent to a line is the line itself: its slope is $5$ everywhere.
 
 == number e5
@@ -45,11 +48,13 @@ why: The tangent goes down by $2$ when $x$ increases by $1$: $f'(1) = -2$.
 == number e6
 q: Same curve. At its lowest point, $x = 2$. What is $f'(2)$?
 answer: 0
+hint: At the bottom of the bowl, is the floor sloping or flat?
 why: At the lowest point the tangent is horizontal.
 
 == number e7
 q: $f(1) = 4$ and $f'(1) = 3$. The tangent at $1$ is $y = 3(x - 1) + 4$. What is its intercept?
 answer: 1
+hint: How high is this line at $x = 0$? Put $0$ in place of $x$.
 why: $y = 3x - 3 + 4 = 3x + 1$.
 
 == choice e8
@@ -58,11 +63,13 @@ q: $f'(a) = 0$ means that at $a$...
 - [x] the tangent is horizontal
 - [ ] $f(a) = 0$
 - [ ] the curve stops
+hint: $f'(a)$ is a slope, not a height.
 why: $f'(a)$ is the slope of the tangent: zero slope means horizontal.
 
 == number e9
 q: For $f(x) = x^2$ we found $f'(3) = 6$ and $f'(2) = 4$. In general $f'(a) = 2a$. What is $f'(5)$?
 answer: 10
+hint: The slope is twice $a$. Here $a = 5$.
 why: $2 \times 5 = 10$.
 
 == choice e10
@@ -71,4 +78,5 @@ q: $f'(a) > 0$. Near $a$, the curve...
 - [ ] goes down
 - [ ] is flat
 - [ ] is above the $x$-axis
+hint: Positive slope: what does the curve do from left to right?
 why: A positive slope means the curve goes up from left to right.

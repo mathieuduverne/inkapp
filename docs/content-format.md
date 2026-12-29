@@ -38,7 +38,7 @@ The order of the lessons is the order of this file: do not put numbers in the na
 
 ### The order of the full courses
 
-The two full courses are read one after the other, `school-courses`, then `to-neural-networks`. A chapter (a lesson and its exercise sets, `x`, `x-ex1`, `x-ex2`) uses only what the chapters before it taught. `tests/run_notions.sh`, part of `make test`, checks it with the list in `tests/notions.txt`: each line gives a notion, the chapter that teaches it, and an expression that finds it. When you add a chapter that teaches something new, add a line. To name a thing before its chapter ("this is called *backpropagation*"), write it in *italics*: the test does not count it. A `see:` of a full course can only point to an earlier chapter.
+The two full courses are read one after the other, `school-courses`, then `to-neural-networks`. A chapter (a lesson and its exercise sets, `x`, `x-ex0`, `x-ex1`, `x-ex2`) uses only what the chapters before it taught. `tests/run_notions.sh`, part of `make test`, checks it with the list in `tests/notions.txt`: each line gives a notion, the chapter that teaches it, and an expression that finds it. When you add a chapter that teaches something new, add a line. To name a thing before its chapter ("this is called *backpropagation*"), write it in *italics*: the test does not count it. A `see:` of a full course can only point to an earlier chapter.
 
 ## Lesson files
 
@@ -97,6 +97,36 @@ An item can point somewhere more precise than its lesson with its own `see:` lin
 | `play` | Moves things in an interactive view and looks. No question, no score. | `q:`, `lab:` |
 | `lab` | Solves an interactive problem, different each time. They get 3 tries, then see the answer. "Another one" gives a new problem at their level. | `q:`, `lab:` |
 | `ask` | Tries something (in an interactive view if there is a `lab:`), then says what they saw. No right answer, no score; the answer goes to `data/attempts.log`. | `q:`, 2 or 3 short options, all `- [ ]` |
+
+### Ladders
+
+A `ladder` is an exercise that climbs: one skill in 2 to 6 rungs, from a single easy gesture to the real thing. The numbers change every time.
+
+```
+== ladder slope
+title: The slope between two points
+
+rung: One step to the right
+with: x1 = 1..4, y1 = 1..6, m = 2..6
+q: From $A(<x1>; <y1>)$ to $B(<x1+1>; <y1+m>)$, how much does $y$ go up?
+answer: <m>
+hint: Subtract the heights: $<y1+m> - <y1>$.
+solution:
+- $<y1+m> - <y1> = <m>$.
+
+rung: Several steps
+...
+```
+
+A rung is a `number` or a `choice`. It needs at least one `hint:`, and a `why:` or a `solution:`. It can have a `figure:`.
+
+- **Moving on.** Solved at the first try: the next rung. Solved with help: another one on the same rung. Missed: the solution, then an easier one. After 12 problems, or when the learner taps "Skip", the card is over. It counts as right when the top is reached without any solution shown.
+- **`with:`** gives the letters, in order: `a = 2..9` (a whole number in this range), `a = 3 | 5 | 7` (one of these), `s = a + b` (a calculation), or a condition: `a != b`, `a + b < 10`, `gcd(a, b) == 1`. When a condition fails, the numbers are drawn again. `mod(a, b)` and the usual functions work too. The names `x`, `e` and `pi` are taken.
+- **`<...>`** in any text writes the value: `<a>`, `<2*a+b>`. `<+a>` always writes the sign (`x <+a>` gives `x + 3` or `x - 3`), `<*a>` leaves out a 1 (`<*a>x` gives `x` or `3x`), `<~a>` puts a negative number in brackets, and `<a:b>` is the fraction in its simplest form. In `answer:`, write a fraction as `<a>/<b>`.
+- **Options** are shuffled. When the right one depends on the numbers, write a condition in the box: `- [m > 0] It goes up`. Exactly one must hold.
+- `make check` writes 60 problems of every rung, and names the rung and the numbers when one of them is wrong.
+
+Each full chapter has a set `x-ex0`, "Step by step", made of ladders, before the two classic sets. A rung changes **one** thing: a second operation, a minus sign, a picture taken away.
 
 ### Labs
 
@@ -250,6 +280,14 @@ figure:
   cells $a^2$ | *$ab$ | *$ab$ | $b^2$      # row by row; * shades the piece
 ```
 
+or bars cut in equal parts, for fractions and percentages:
+
+```
+figure:
+  bar 10 3.5 $35\,\%$                       # number of parts, parts shaded, optional label
+  bar 5 2                                  # one bar under the other
+```
+
 or a number line, with arrows drawn one above the other:
 
 ```
@@ -287,6 +325,7 @@ See [pedagogy.md](pedagogy.md). In short:
 - Use 5 to 12 items per lesson, about 5 to 10 minutes in total.
 - Alternate: explain one idea, then practise it right away. Never put two explanation cards in a row without a reason.
 - Give a worked example (`steps`) before asking for the same skill (`write`).
+- For a skill to practise, write a `ladder`. Start so low that everybody gets the first rung right.
 - Hints form a ladder: the first one points to the idea, the last one almost gives the answer.
 - Always write a `why:`. It is where most of the learning happens.
 - Keep cards short enough to leave room to write. `make preview` tells you when a card is too tall.

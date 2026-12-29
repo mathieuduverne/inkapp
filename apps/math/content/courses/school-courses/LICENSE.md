@@ -27,7 +27,8 @@ cards were added, and everything was translated into English.
 Each lesson file names its source chapter in its first lines, and the first
 lesson of each of these chapters ends with a "Source" card.
 
-The other chapters were written for this app: fractions, functions and
+The "Step by step" exercises (`*-ex0`) of every chapter were written for this app.
+So were the other chapters: fractions, functions and
 intervals, systems, second degree, sequences and limits, the sum sign, the
 derivative at a point, derivative functions, variations, probability,
 expectation, variance, covariance and least squares. The derivative, variations,

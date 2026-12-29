@@ -1,0 +1,31 @@
+id: climb
+title: Climbing
+minutes: 3
+
+== ladder adding
+title: Adding on
+
+rung: The smallest step
+with: a = 2, b = a + 3
+q: $<a> + 3 = ?$
+answer: <b>
+hint: Count on from $<a>$.
+solution:
+- $<a> + 3 = <b>$.
+
+rung: A longer step
+with: a = 2 | 4, b = 6 - a
+q: $<a> + <b> = ?$
+answer: <a+b>
+hint: Count on from $<a>$.
+why: $<a> + <b> = <a+b>$.
+
+rung: Two at once
+with: a = 2..3, b = 8 - a
+q: $<a> + <b> = ?$
+answer: <a+b>
+hint: Count on from $<a>$.
+why: $<a> + <b> = <a+b>$.
+
+== read end
+The end.

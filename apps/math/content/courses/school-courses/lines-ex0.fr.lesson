@@ -1,0 +1,138 @@
+# Écrit pour cette application.
+id: lines-ex0
+title: Pas à pas : droites
+see: school-courses/lines
+summary: Le départ et le pas, d'abord sur un dessin
+minutes: 16
+
+== ladder story
+title: Un départ et un pas
+
+rung: Compte
+with: p = 2..9, m = 2..5, n = 2..4
+q: Un taxi coûte $<p>$ euros au départ, puis $<m>$ euros par kilomètre. Combien pour $<n>$ km ?
+answer: <p+m*n>
+hint: $<p>$ au départ, puis $<m>$, $<n>$ fois.
+solution:
+- $<n> \times <m> = <m*n>$.
+- $<p> + <m*n> = <p+m*n>$.
+
+rung: Écris-le
+with: p = 2..9, m = 2..9, p != m
+q: Le même genre de taxi : $<p>$ euros au départ, $<m>$ euros par km. Quel est le prix $y$ pour $x$ km ?
+- [x] $y = <m>x + <p>$
+- [ ] $y = <p>x + <m>$
+- [ ] $y = <m+p>x$
+hint: Ce qui se répète à chaque km est multiplié par $x$.
+why: $y = <m>x + <p>$. Le pas $<m>$ se répète $x$ fois, le départ $<p>$ se paie une fois. Dans $y = mx + p$, $m$ est le pas et $p$ le départ.
+
+rung: Lis le départ
+with: p = 1..4, m = 1 | 2 | -1
+q: En dessous, une droite $y = mx + p$. Lis $p$ : la hauteur de la droite quand $x = 0$.
+figure:
+  axes 0 5 0 8
+  xlabel x
+  ylabel y
+  line <p> <m>
+  point 0 <p>
+  height 320
+answer: <p>
+hint: Regarde où la droite coupe l'axe vertical.
+solution:
+- En $x = 0$ la droite est à la hauteur $<p>$. C'est le départ : $p = <p>$.
+
+rung: Lis le pas
+with: p = 1..3, m = 1 | 2 | 3, q = p+m
+q: Le même genre de dessin. Quand on va de $x = 0$ à $x = 1$, de combien monte la droite ? C'est $m$.
+figure:
+  axes 0 4 0 9
+  xlabel x
+  ylabel y
+  line <p> <m>
+  point 0 <p>
+  point 1 <q>
+  height 320
+answer: <m>
+hint: Compare les hauteurs des deux points marqués.
+solution:
+- De la hauteur $<p>$ à la hauteur $<q>$ : $<q> - <p> = <m>$.
+
+== ladder slope
+title: La pente entre deux points
+
+rung: Un pas à droite
+with: x1 = 1..4, y1 = 1..6, m = 2..6
+q: De $A(<x1>; <y1>)$ à $B(<x1+1>; <y1+m>)$, $x$ avance de $1$. De combien monte $y$ ?
+answer: <m>
+hint: Soustrais les hauteurs : $<y1+m> - <y1>$.
+solution:
+- $<y1+m> - <y1> = <m>$ : c'est la pente $m$, de combien on monte pour **un** pas.
+
+rung: Plusieurs pas
+with: x1 = 1..3, y1 = 1..5, d = 2..4, m = 2..4
+q: De $A(<x1>; <y1>)$ à $B(<x1+d>; <y1+m*d>)$, on avance de $<d>$ et on monte de $<m*d>$. Combien cela fait-il pour **un** pas ?
+answer: <m>
+hint: Partage la montée entre les pas : $<m*d> \div <d>$.
+solution:
+- $\frac{<m*d>}{<d>} = <m>$.
+
+rung: À toi
+with: x1 = 1..3, y1 = 1..5, d = 2..4, m = 2..5
+q: Quelle est la pente de la droite qui passe par $A(<x1>; <y1>)$ et $B(<x1+d>; <y1+m*d>)$ ?
+answer: <m>
+hint: Combien monté ? Combien avancé ? Divise le premier par le second.
+solution:
+- Monté : $<y1+m*d> - <y1> = <m*d>$.
+- Avancé : $<x1+d> - <x1> = <d>$.
+- $m = \frac{<m*d>}{<d>} = <m>$.
+
+rung: En descente, ou avec des moins
+with: x1 = -4..-1, y1 = 1..9, d = 2..5, m = -4..3, m != 0
+q: Pente de la droite qui passe par $A(<x1>; <y1>)$ et $B(<x1+d>; <y1+m*d>)$ ?
+answer: <m>
+hint: Avancé : $<x1+d> - (<x1>) = <d>$.
+hint: Monté : $<y1+m*d> - <y1> = <m*d>$. S'il est négatif, la droite descend.
+solution:
+- $m = \frac{<y1+m*d> - <y1>}{<x1+d> - (<x1>)} = \frac{<m*d>}{<d>} = <m>$.
+
+== ladder start
+title: Trouver le départ p
+
+rung: Tester un point
+with: m = 2..5, p = 1..9, n = 2..5
+q: La droite est $y = <m>x + <p>$. À quelle hauteur est-elle en $x = <n>$ ?
+answer: <m*n+p>
+hint: Remplace $x$ par $<n>$.
+solution:
+- $<m> \times <n> + <p> = <m*n+p>$.
+- Donc $(<n>; <m*n+p>)$ est sur la droite. C'est ainsi qu'on teste un point : on met son $x$, et on regarde si son $y$ sort.
+
+rung: Il ne manque que le départ
+with: m = 2..5, p = 1..9, n = 1..5
+q: Une droite $y = <m>x + p$ passe par $(<n>; <m*n+p>)$. Donc $<m*n+p> = <m*n> + p$. Combien vaut $p$ ?
+answer: <p>
+hint: Enlève $<m*n>$ des deux côtés.
+solution:
+- $p = <m*n+p> - <m*n> = <p>$.
+
+rung: Tout le chemin
+with: m = 2..5, p = -5..9, p != 0, n = 1..4
+q: Une droite de pente $<m>$ passe par $(<n>; <m*n+p>)$. Combien vaut $p$ ?
+answer: <p>
+hint: Écris $y = <m>x + p$ et mets-y le point.
+hint: $<m*n+p> = <m> \times <n> + p$.
+solution:
+- $<m*n+p> = <m> \times <n> + p = <m*n> + p$.
+- $p = <m*n+p> - <m*n> = <p>$.
+- La droite est $y = <m>x <+p>$.
+
+rung: À partir de deux points
+with: x1 = 1..3, d = 2..3, m = 2..4, p = -4..6, p != 0, y1 = m*x1+p, y2 = m*(x1+d)+p
+q: Une droite passe par $A(<x1>; <y1>)$ et $B(<x1+d>; <y2>)$. Combien vaut $p$ ?
+answer: <p>
+hint: D'abord la pente : $\frac{<y2-y1>}{<d>} = <m>$.
+hint: Puis mets $A$ dans $y = <m>x + p$.
+solution:
+- $m = \frac{<y2-y1>}{<d>} = <m>$.
+- $<y1> = <m> \times <x1> + p$.
+- $p = <y1> - <m*x1> = <p>$.

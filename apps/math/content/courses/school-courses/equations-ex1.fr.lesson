@@ -10,60 +10,70 @@ minutes: 10
 title: Type $x + a = b$
 q: Résous $y + 11 = 10$.
 answer: -1
+hint: Enlève $11$ des deux côtés.
 why: $y = 10 - 11 = -1$.
 
 == number e2
 title: Type $x + a = b$
 q: Résous $x - 5.3 = -3.2$.
 answer: 2.1
+hint: Ajoute $5.3$ des deux côtés.
 why: $x = -3.2 + 5.3 = 2.1$.
 
 == number e3
 title: Type $ax = b$
 q: Résous $4z = -7$.
 answer: -7/4
+hint: $4$ fois $z$ : divise les deux côtés par $4$.
 why: $z = \frac{-7}{4} = -1.75$.
 
 == number e4
 title: Type $ax = b$
 q: Résous $-y = -7.2$.
 answer: 7.2
+hint: Change le signe des deux côtés.
 why: On multiplie par $-1$ : $y = 7.2$.
 
 == number e5
 title: Type $ax + b = c$
 q: Résous $3z - 10 = 11$.
 answer: 7
+hint: Défais d'abord le $-10$, puis le $\times 3$.
 why: $3z = 21$, donc $z = 7$.
 
 == number e6
 title: Type $ax + b = c$
 q: Résous $7 - 3x = -22$.
 answer: 29/3
+hint: Enlève $7$ : $-3x = -29$. Puis divise par $-3$.
 why: $-3x = -29$, donc $x = \frac{29}{3}$.
 
 == number e7
 title: Type $ax + b = 0$
 q: Résous $2 - 3x = 0$.
 answer: 2/3
+hint: Enlève $2$ : $-3x = -2$. Puis divise par $-3$.
 why: $-3x = -2$, donc $x = \frac{2}{3}$.
 
 == number e8
 title: Type $ax + b = cx + d$
 q: Résous $11x + 3 = 8x + 7$.
 answer: 4/3
+hint: Regroupe les $x$ : enlève $8x$ des deux côtés. Puis enlève $3$.
 why: $3x = 4$, donc $x = \frac{4}{3}$.
 
 == number e9
 title: Type $ax + b = cx + d$
 q: Résous $5 + 6x = -x - 9$.
 answer: -2
+hint: Regroupe les $x$ : ajoute $x$ des deux côtés. Puis enlève $5$.
 why: $7x = -14$, donc $x = -2$.
 
 == number e10
 title: Méli-mélo
 q: Résous $7 - x = 28$.
 answer: -21
+hint: Enlève $7$ : $-x = 21$. Et donc $x$ ?
 why: $-x = 21$, donc $x = -21$.
 
 == choice e11
@@ -72,6 +82,7 @@ q: Combien de solutions a l'équation $6x = 6x + 1$ ?
 - [x] Aucune
 - [ ] Une seule
 - [ ] Une infinité
+hint: Enlève $6x$ des deux côtés. Que reste-t-il, et est-ce vrai ?
 why: En soustrayant $6x$, on obtient $0 = 1$, ce qui est toujours faux.
 
 == choice e12
@@ -80,4 +91,5 @@ q: Combien de solutions a l'équation $0y = 0$ ?
 - [ ] Aucune
 - [ ] Une seule
 - [x] Une infinité
+hint: Essaie quelques nombres pour $y$ : $1$, $5$, $-3$. Lesquels marchent ?
 why: Pour tout nombre $y$, $0 \times y = 0$ : tous les nombres sont solutions.

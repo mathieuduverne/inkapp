@@ -9,27 +9,32 @@ minutes: 12
 == number e1
 q: $X$ est le résultat d'un dé équilibré à six faces. Calcule $E(X)$.
 answer: 3.5
+hint: Les six faces ont la même chance : c'est leur moyenne toute simple.
 why: $\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \frac{21}{6} = 3.5$.
 
 == number e2
 q: $X$ prend les valeurs $0$, $1$, $2$ avec les probabilités $0.5$, $0.3$, $0.2$. Calcule $E(X)$.
 answer: 0.7
+hint: Chaque valeur fois sa probabilité, puis on additionne : $0 \times 0.5$, $1 \times 0.3$, $2 \times 0.2$.
 why: $0 + 0.3 + 0.4 = 0.7$.
 
 == number e3
 q: $X$ prend les valeurs $1$, $2$, $3$ avec les probabilités $0.1$, $0.6$ et $p$. Trouve $p$.
 answer: 0.3
+hint: Toutes les probabilités réunies font $1$.
 why: $1 - 0.1 - 0.6 = 0.3$.
 
 == number e4
 q: Même $X$. Calcule $E(X)$.
 answer: 2.2
+hint: Chaque valeur fois sa probabilité : $1 \times 0.1$, $2 \times 0.6$, $3 \times 0.3$. Puis additionne.
 why: $0.1 + 1.2 + 0.9 = 2.2$.
 
 == number e5
 title: Pile ou face
 q: Pile : tu gagnes $5$ euros. Face : tu perds $3$ euros. La pièce est équilibrée. Quel est le gain espéré ?
 answer: 1
+hint: Une perte est un gain négatif : $0.5 \times 5$ et $0.5 \times (-3)$.
 why: $0.5 \times 5 + 0.5 \times (-3) = 2.5 - 1.5 = 1$.
 
 == choice e6
@@ -38,25 +43,30 @@ q: Un jeu est équitable quand...
 - [x] le gain espéré vaut $0$
 - [ ] on ne peut jamais perdre
 - [ ] toutes les issues ont la même probabilité
+hint: Joue mille fois. Dans un jeu équitable, de combien es-tu plus riche ou plus pauvre ?
 why: Équitable : en moyenne, personne ne gagne ni ne perd d'argent.
 
 == number e7
 q: $E(X) = 2$. Calcule $E(5X + 1)$.
 answer: 11
+hint: Chaque valeur est multipliée par $5$, puis on ajoute $1$. La moyenne suit.
 why: $5 \times 2 + 1 = 11$.
 
 == number e8
 q: $E(X) = 3$ et $E(Y) = -1$. Calcule $E(X + Y)$.
 answer: 2
+hint: La moyenne d'une somme est la somme des moyennes.
 why: $3 + (-1) = 2$.
 
 == number e9
 q: $E(X) = 7$. Calcule $E(X - 7)$.
 answer: 0
+hint: Chaque valeur baisse de $7$. Que fait la moyenne ?
 why: $7 - 7 = 0$. Centrer une variable (lui retrancher sa moyenne) donne une espérance nulle.
 
 == number e10
 title: Loterie
 q: Un ticket coûte $2$ euros. Il fait gagner $50$ euros avec la probabilité $0.02$, sinon rien. Quel est le gain net espéré ?
 answer: -1
+hint: D'abord ce qu'on gagne en moyenne, $0.02 \times 50$. Puis enlève le prix du ticket.
 why: $0.02 \times 50 - 2 = 1 - 2 = -1$ euro : en moyenne on perd $1$ euro par ticket.

@@ -57,5 +57,11 @@ grep -q "^item full-demo/labs/tap " "$DATA/labs/progress.txt" || { cat "$DATA/la
 "$BIN" --root "$ROOT" --data "$DATA/cells" --today 20000 --sim tests/sim/cells.txt --shots "$SHOTS" 2> "$DATA/cells.log" || { cat "$DATA/cells.log"; exit 1; }
 [ "$(cut -d' ' -f2,3,5,6 "$DATA/cells/attempts.log" | tr '\n' ';')" = "lab=graph-backward level=1 try=1 right=0;lab=graph-backward level=1 try=2 right=1;" ] || { cat "$DATA/cells/attempts.log"; echo "wrong cells logged"; exit 1; }
 grep -q "graph-backward 1 [0-9]* 0 -6 -6 -6 -18 " "$DATA"/cells/runs/full-demo/cells.txt || { cat "$DATA"/cells/runs/full-demo/*.txt; echo "cells not saved"; exit 1; }
+# an exercise that climbs: up after a success, down after a miss, resumed on the same problem, one result at the top
+for part in climb climb-2; do
+	"$BIN" --root "$ROOT" --data "$DATA/climb" --today 20000 --sim "tests/sim/$part.txt" --shots "$SHOTS" 2> "$DATA/climb.log" || { cat "$DATA/climb.log"; exit 1; }
+done
+[ "$(sed -n 's/.* rung=[^ ]*adding.\([^ ]*\) seed=[0-9]*\( right=[^ ]* misses=[^ ]*\).*/\1\2/p' "$DATA/climb/attempts.log" | tr '\n' ';')" = "1 right=1 misses=0;2 right=0 misses=3;1 right=1 misses=0;2 right=1 misses=0;3 right=1 misses=0;" ] || { cat "$DATA/climb/attempts.log"; echo "wrong climb"; exit 1; }
+grep -q "^item full-demo/climb/adding " "$DATA/climb/progress.txt" || { cat "$DATA/climb/progress.txt"; echo "the climb has no result"; exit 1; }
 echo "simulator tour OK: $COUNT screenshots in $SHOTS"
 rm -r "$DATA"

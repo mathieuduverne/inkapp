@@ -1,0 +1,120 @@
+# Written for this app.
+id: derivative-functions-ex0
+title: Step by step: derivative functions
+see: school-courses/derivative-functions
+summary: One term, then several, then a block
+minutes: 18
+
+== ladder term
+title: One term at a time
+
+rung: Straight lines
+with: m = 2..9, b = 1..9
+q: $f(x) = <m>x + <b>$ is a line. What is its slope, $f'(x)$?
+answer: <m>
+hint: When $x$ goes up by $1$, how much does $<m>x + <b>$ go up?
+solution:
+- It goes up by $<m>$ each time. The $+<b>$ only lifts the line: it does not tilt it.
+
+rung: The slope of x²
+with: a = 2..9
+q: The slope of $x^2$ is $2x$. What is it at $x = <a>$?
+answer: <2*a>
+hint: Replace $x$ by $<a>$ in $2x$.
+solution:
+- $2 \times <a> = <2*a>$.
+
+rung: A number in front
+with: k = 2..9
+q: $f(x) = <k>x^2$, so $f'(x) = ?\,x$
+answer: <2*k>
+hint: $<k>$ stays in front, $x^2$ becomes $2x$.
+solution:
+- $<k> \times 2x = <2*k>x$.
+
+rung: The exponent comes down
+with: n = 3..7, k = 1..5
+q: $f(x) = <*k>x^<n>$, so $f'(x) = ?\,x^<n-1>$
+answer: <k*n>
+hint: The exponent $<n>$ comes to the front and goes down by one. It multiplies what is already there.
+solution:
+- $x^<n>$ gives $<n>x^<n-1>$.
+- $<k> \times <n> = <k*n>$.
+
+== ladder sum
+title: Several terms
+
+rung: Two terms
+with: a = 2..6, b = 2..9
+q: $f(x) = <a>x^2 + <b>x$, so $f'(x) = <2*a>x + ?$
+answer: <b>
+hint: $<a>x^2$ has given $<2*a>x$. Now $<b>x$: a line. What is its slope?
+solution:
+- $(<b>x)' = <b>$.
+- $f'(x) = <2*a>x + <b>$.
+
+rung: A constant disappears
+with: a = 2..6, b = 2..9, c = 2..9, n = 1..4
+q: $f(x) = <a>x^2 - <b>x + <c>$. Its slope is $f'(x) = <2*a>x - <b>$. Compute $f'(<n>)$.
+answer: <2*a*n-b>
+hint: Put $<n>$ in $<2*a>x - <b>$.
+solution:
+- $<2*a> \times <n> - <b> = <2*a*n-b>$.
+- The $+<c>$ gave nothing: a constant has a slope of $0$.
+
+rung: Both steps
+with: a = 1..5, b = 1..9, c = 1..9, n = 1..4
+q: $f(x) = <*a>x^2 + <b>x - <c>$. Compute $f'(<n>)$.
+answer: <2*a*n+b>
+hint: First write $f'(x)$, term by term.
+hint: $f'(x) = <2*a>x + <b>$.
+solution:
+- $f'(x) = <2*a>x + <b>$.
+- $f'(<n>) = <2*a> \times <n> + <b> = <2*a*n+b>$.
+
+rung: With a cube
+with: a = 1..3, b = 1..5, c = 1..9, n = 1..3
+q: $f(x) = <*a>x^3 - <*b>x^2 + <c>$. Compute $f'(<n>)$.
+answer: <3*a*n*n-2*b*n>
+hint: $f'(x) = <3*a>x^2 - <2*b>x$.
+solution:
+- $f'(x) = <3*a>x^2 - <2*b>x$.
+- $f'(<n>) = <3*a> \times <n*n> - <2*b> \times <n> = <3*a*n*n-2*b*n>$.
+
+== ladder block
+title: The square of a block
+
+rung: How fast is the block?
+with: a = 2..9, b = 1..9, s = 1 | -1
+q: The block is $u = <b> <+s*a>x$. When $x$ goes up by $1$, how much does the block change? That is $u'$.
+answer: <s*a>
+hint: $<b>$ does not move. Only $<s*a>x$ does.
+solution:
+- $u' = <s*a>$.
+
+rung: Twice the block, times its speed
+with: a = 2..6, b = 1..9
+q: $f(x) = (<a>x + <b>)^2$, so $f'(x) = 2 \times (<a>x + <b>) \times ?$
+answer: <a>
+hint: The missing number is the speed of the block, $u'$.
+solution:
+- The block $<a>x + <b>$ moves $<a>$ times as fast as $x$: $u' = <a>$.
+
+rung: Group the numbers
+with: a = 2..6, b = 1..9, s = 1 | -1
+q: $f(x) = (<b> <+s*a>x)^2$, so $f'(x) = ? \times (<b> <+s*a>x)$
+answer: <2*s*a>
+hint: $2 \times u'$, with $u' = <s*a>$.
+solution:
+- $2 \times <~s*a> = <2*s*a>$.
+- $f'(x) = <2*s*a>(<b> <+s*a>x)$.
+
+rung: At a point
+with: a = 2..4, b = 1..9, n = 1..3, b != a*n
+q: $f(x) = (<b> - <a>x)^2$. Compute $f'(<n>)$.
+answer: <-2*a*(b-a*n)>
+hint: At $x = <n>$ the block is worth $<b> - <a*n> = <b-a*n>$.
+hint: $f'(x) = 2 \times (<b> - <a>x) \times (-<a>)$.
+solution:
+- $f'(x) = -<2*a>(<b> - <a>x)$.
+- $f'(<n>) = -<2*a> \times <~b-a*n> = <-2*a*(b-a*n)>$.

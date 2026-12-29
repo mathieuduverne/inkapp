@@ -26,7 +26,11 @@
 
 #define MAX_NUMBER_ATTEMPTS 3
 
-static Item *cur_item(App *a) { return &a->run.seq[a->run.pos].lesson->items[a->run.seq[a->run.pos].item]; }
+/* The card as written in the lesson: for a ladder, all its rungs. */
+static Item *card_item(App *a) { return &a->run.seq[a->run.pos].lesson->items[a->run.seq[a->run.pos].item]; }
+static bool on_ladder(App *a) { return card_item(a)->kind == ITEM_LADDER; }
+/* What is asked now: the card, or the current problem of a ladder. */
+static Item *cur_item(App *a) { return on_ladder(a) ? &a->run.rung[LANG_EN] : card_item(a); }
 
 /* The language the current card is shown in, and the card in that language
  * (same structure as cur_item: only the words differ). */
@@ -38,6 +42,7 @@ static Lang shown_lang(App *a)
 static Item *shown_item(App *a)
 {
 	SeqEntry *e = &a->run.seq[a->run.pos];
+	if (on_ladder(a)) return &a->run.rung[shown_lang(a)];
 	return &lesson_in(e->lesson, shown_lang(a))->items[e->item];
 }
 static bool can_translate(App *a)
@@ -52,12 +57,69 @@ static char *item_key(App *a)
 	return progress_key(e->course->id, e->lesson->id, e->lesson->items[e->item].id);
 }
 
+/* ---- ladders ---------------------------------------------------------------------------- */
+
+static void ladder_clear(Run *r)
+{
+	for (int l = 0; l < LANG_COUNT; l++) item_clear(&r->rung[l]);
+}
+
+/* Write the problem of r->ladder, in every language of the lesson. */
+static void ladder_write(App *a)
+{
+	Run      *r = &a->run;
+	SeqEntry *e = &r->seq[r->pos];
+	ladder_clear(r);
+	for (int l = 0; l < LANG_COUNT; l++) {
+		if (!lesson_has(e->lesson, (Lang) l)) continue;
+		const Item *it  = &lesson_in(e->lesson, (Lang) l)->items[e->item];
+		char       *err = NULL;
+		if (item_make(&it->rungs[r->ladder.rung], r->ladder.seed, &r->rung[l], &err)) continue;
+		LOG_ERR("%s/%s: %s", e->lesson->id, it->id, err); /* make check would have said so */
+		free(err);
+		r->rung[l] = (Item) { .kind = ITEM_READ };
+		r->done    = true;
+	}
+}
+
+/* Numbers that change with the card, the day, and what was answered so far. */
+static uint32_t ladder_seed(App *a)
+{
+	Run          *r = &a->run;
+	char         *k = item_key(a);
+	ItemProgress *p = progress_item(a->prog, k, false);
+	uint32_t      h = 2166136261u; /* FNV-1a */
+	for (const char *c = k; *c; c++) h = (h ^ (uint8_t) *c) * 16777619u;
+	free(k);
+	return h ^ (uint32_t) a->today * 2654435761u ^ (uint32_t) (p ? p->seen : 0) * 40503u ^ (uint32_t) r->ladder.asked * 97u;
+}
+
 /* ---- item lifecycle ------------------------------------------------------------------- */
+
+static void item_leave(App *a);
+
+/* The scratch paper of the card. Each problem of a ladder has its own. */
+static void ink_enter(App *a)
+{
+	Run      *r = &a->run;
+	SeqEntry *e = &r->seq[r->pos];
+	/* scratch work is kept per item; reviews start on a blank page */
+	char *dir = r->review ? xasprintf("%s/ink/review/%s/%s", a->data_dir, e->course->id, e->lesson->id)
+	                      : xasprintf("%s/ink/%s/%s", a->data_dir, e->course->id, e->lesson->id);
+	dir_ensure(dir);
+	free(r->ink_path);
+	const char *id = card_item(a)->id;
+	r->ink_path    = on_ladder(a) ? xasprintf("%s/%s-%u.ink", dir, id, r->ladder.seed) : xasprintf("%s/%s.ink", dir, id);
+	free(dir);
+	ink_free(a->paper.ink);
+	if (r->review) unlink(r->ink_path);
+	InkDoc *ink = r->review ? NULL : ink_load(r->ink_path);
+	paper_open(&a->paper, ink ? ink : ink_new());
+}
 
 static void item_enter(App *a)
 {
 	Run      *r = &a->run;
-	SeqEntry *e = &r->seq[r->pos];
 	r->revealed      = 0;
 	r->hints         = 0;
 	r->attempts      = 0;
@@ -73,12 +135,22 @@ static void item_enter(App *a)
 	free(r->feedback);
 	r->feedback = NULL;
 
+	/* coming back to an item: show it as it was left */
+	ItemState *st = r->states ? &r->states[r->pos] : NULL;
+
+	Item *card = card_item(a);
+	if (card->kind == ITEM_LADDER) {
+		if (st && st->visited) r->ladder = st->ladder;
+		else {
+			/* a review starts just below the top: a miss leads down from there */
+			r->ladder      = (LadderState) { .rung = r->review ? MB_MAX(card->nrungs - 2, 0) : 0 };
+			r->ladder.seed = ladder_seed(a);
+		}
+		ladder_write(a);
+	}
 	Item *it = cur_item(a);
 	if (it->kind == ITEM_STEPS) r->revealed = 1; /* the first step is visible right away */
 	if (it->kind == ITEM_READ) r->done = true;
-
-	/* coming back to an item: show it as it was left */
-	ItemState *st = r->states ? &r->states[r->pos] : NULL;
 	if (st && st->visited) {
 		r->revealed      = st->revealed;
 		r->hints         = st->hints;
@@ -92,18 +164,25 @@ static void item_enter(App *a)
 		r->feedback = st->feedback ? xstrdup(st->feedback) : NULL;
 	}
 	labcard_enter(a, st);
+	ink_enter(a);
+}
 
-	/* scratch work is kept per item; reviews start on a blank page */
-	char *dir = r->review ? xasprintf("%s/ink/review/%s/%s", a->data_dir, e->course->id, e->lesson->id)
-	                      : xasprintf("%s/ink/%s/%s", a->data_dir, e->course->id, e->lesson->id);
-	dir_ensure(dir);
-	free(r->ink_path);
-	r->ink_path = xasprintf("%s/%s.ink", dir, it->id);
-	free(dir);
-	ink_free(a->paper.ink);
-	if (r->review) unlink(r->ink_path);
-	InkDoc *ink = r->review ? NULL : ink_load(r->ink_path);
-	paper_open(&a->paper, ink ? ink : ink_new());
+/* The next problem of a ladder, on a blank page. */
+static void ladder_next(App *a)
+{
+	Run        *r  = &a->run;
+	LadderState on = r->ladder;
+	if (!on_ladder(a) || !r->done || on.over) return;
+	item_leave(a);
+	on.rung = on.next;
+	r->states[r->pos].visited = false;
+	item_enter(a);
+	r->ladder      = on;
+	r->ladder.seed = ladder_seed(a);
+	ladder_write(a);
+	ink_enter(a);
+	lesson_save(a);
+	app_navigated(a);
 }
 
 static void item_leave(App *a)
@@ -115,7 +194,7 @@ static void item_leave(App *a)
 		*st = (ItemState) { .visited = true, .revealed = r->revealed, .hints = r->hints, .attempts = r->attempts,
 		                    .done = r->done, .correct = r->correct, .solution_open = r->solution_open,
 		                    .wrong_mask = r->wrong_mask, .chosen = r->chosen,
-		                    .feedback = r->feedback ? xstrdup(r->feedback) : NULL, .lab = r->lab, .lab_again = r->lab_again };
+		                    .feedback = r->feedback ? xstrdup(r->feedback) : NULL, .lab = r->lab, .lab_again = r->lab_again, .ladder = r->ladder };
 		memcpy(st->input, r->input, sizeof st->input);
 	}
 	InkDoc *ink = a->paper.ink;
@@ -130,6 +209,7 @@ static void item_leave(App *a)
  * data/runs/<course>/<lesson>.txt:
  *   pos P / first F / exercises E / items N
  *   item I revealed hints attempts done correct solution_open wrong_mask chosen |input
+ *   ladder I rung next asked missed seed over scored, for a ladder
  *   lab I extra-practice <lab_save()>, for an interactive exercise
  * Removed when the lesson is finished. Reviews are short and not kept. */
 
@@ -155,6 +235,9 @@ static void run_file_save(App *a)
 		if (!st->visited) continue;
 		sb_appendf(&b, "item %d %d %d %d %d %d %d %u %d |%s\n", i, st->revealed, st->hints, st->attempts, st->done,
 		           st->correct, st->solution_open, st->wrong_mask, st->chosen, st->input);
+		const LadderState *l = &st->ladder;
+		if (r->seq[i].lesson->items[r->seq[i].item].kind == ITEM_LADDER)
+			sb_appendf(&b, "ladder %d %d %d %d %d %u %d %d\n", i, l->rung, l->next, l->asked, l->missed, l->seed, l->over, l->scored);
 		if (st->lab.def) {
 			char lab[256];
 			lab_save(&st->lab, lab, sizeof lab);
@@ -180,6 +263,8 @@ static bool run_file_load(App *a)
 	for (char *line = strtok_r(data, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
 		int      i, rev, hints, att, done, corr, sol, chosen, used = 0, again;
 		unsigned wm;
+		LadderState l;
+		int         over, scored;
 		if (sscanf(line, "pos %d", &pos) == 1 || sscanf(line, "first %d", &first) == 1 ||
 		    sscanf(line, "exercises %d", &ex) == 1 || sscanf(line, "items %d", &n) == 1)
 			continue;
@@ -192,6 +277,13 @@ static bool run_file_load(App *a)
                                           .chosen = chosen };
 			const char *in = strchr(line, '|');
 			if (in) snprintf(st->input, sizeof st->input, "%s", in + 1);
+		} else if (sscanf(line, "ladder %d %d %d %d %d %u %d %d", &i, &l.rung, &l.next, &l.asked, &l.missed, &l.seed, &over, &scored) == 8 &&
+		           i >= 0 && i < r->nseq) {
+			const Item *it = &r->seq[i].lesson->items[r->seq[i].item];
+			l.over         = over;
+			l.scored       = scored;
+			if (it->kind != ITEM_LADDER || l.rung < 0 || l.rung >= it->nrungs || (!l.over && (l.next < 0 || l.next >= it->nrungs))) r->states[i] = (ItemState) { 0 };
+			else r->states[i].ladder = l;
 		} else if (sscanf(line, "lab %d %d %n", &i, &again, &used) == 2 && used && i >= 0 && i < r->nseq) {
 			ItemState *st = &r->states[i];
 			st->lab_again = again;
@@ -228,6 +320,7 @@ void lesson_leave(App *a)
 	run_file_save(a);
 	ink_free(a->paper.ink);
 	paper_open(&a->paper, NULL);
+	ladder_clear(r);
 	free(r->ink_path);
 	r->ink_path = NULL;
 	if (r->states)
@@ -385,6 +478,35 @@ static void next_item(App *a)
 	app_navigated(a);
 }
 
+/* The card counts once, for the stars and the reviews. */
+static void score_card(App *a, bool success)
+{
+	Run *r = &a->run;
+	exercise_answered(a, success);
+	r->exercises++;
+	if (success) r->first_try_correct++;
+	char *k = item_key(a);
+	progress_record(a->prog, k, success, r->review, a->today);
+	free(k);
+}
+
+/* The problem on screen was solved, with or without help. */
+static bool solved(App *a)
+{
+	Run  *r  = &a->run;
+	Item *it = cur_item(a);
+	return it->kind == ITEM_CHOICE ? r->chosen >= 0 && it->choices[r->chosen].correct : item_check_number(it, r->input);
+}
+
+/* A ladder counts as right when it is climbed without having to show a solution. */
+static void ladder_score(App *a)
+{
+	LadderState *l = &a->run.ladder;
+	if (l->scored || a->run.seq[a->run.pos].course->kind == COURSE_CHECK) return;
+	l->scored = true;
+	score_card(a, l->missed == 0 && l->next >= card_item(a)->nrungs);
+}
+
 /* An exercise has its final outcome. */
 void lesson_outcome(App *a, bool success)
 {
@@ -392,16 +514,18 @@ void lesson_outcome(App *a, bool success)
 	r->done    = true;
 	r->correct = success;
 	r->keypad  = false;
+	if (on_ladder(a)) { /* one problem of several */
+		ladder_answered(a, success);
+		ladder_answer(&r->ladder, card_item(a)->nrungs, success, solved(a));
+		if (r->ladder.over) ladder_score(a);
+		lesson_save(a);
+		return;
+	}
 	if (r->lab_again || r->seq[r->pos].course->kind == COURSE_CHECK) { /* extra practice: the card keeps its first result; a check has none */
 		lesson_save(a);
 		return;
 	}
-	exercise_answered(a, success);
-	r->exercises++;
-	if (success) r->first_try_correct++;
-	char *k = item_key(a);
-	progress_record(a->prog, k, success, r->review, a->today);
-	free(k);
+	score_card(a, success);
 	lesson_save(a); /* every answer is on disk right away */
 }
 
@@ -466,7 +590,12 @@ static Action primary_action(App *a)
 {
 	Run  *r  = &a->run;
 	Item *it = cur_item(a);
+	if (on_ladder(a) && r->done && !r->ladder.over) {
+		int up = r->ladder.next - r->ladder.rung;
+		return (Action) { ID_LADDER_NEXT, up > 0 ? S.rung_up : up < 0 ? S.rung_down : S.another };
+	}
 	switch (it->kind) {
+	case ITEM_LADDER: break; /* its problems are numbers and choices */
 	case ITEM_READ:
 	case ITEM_ASK: /* nobody has to answer */
 	case ITEM_PLAY: return (Action) { ID_CONTINUE, S.continue_ };
@@ -580,6 +709,11 @@ void lesson_tap(App *a, int id)
 	}
 	case ID_CONTINUE: next_item(a); return;
 	case ID_PREV_ITEM: prev_item(a); return;
+	case ID_LADDER_NEXT: ladder_next(a); return;
+	case ID_LADDER_LEAVE: /* enough for now: a miss still brings the card back for review */
+		if (r->ladder.missed) ladder_score(a);
+		next_item(a);
+		return;
 	case ID_NEXT_STEP:
 		if (r->revealed < it->nsteps) r->revealed++;
 		return;
@@ -622,7 +756,7 @@ void lesson_key(App *a, EventType k)
 	Run *r = &a->run;
 	if (k == EV_KEY_NEXT) {
 		Action act = primary_action(a);
-		if (act.id == ID_CONTINUE || act.id == ID_NEXT_STEP || act.id == ID_SOLUTION) lesson_tap(a, act.id);
+		if (act.id == ID_CONTINUE || act.id == ID_NEXT_STEP || act.id == ID_SOLUTION || act.id == ID_LADDER_NEXT) lesson_tap(a, act.id);
 	} else if (k == EV_KEY_PREV) {
 		/* back = previous card, like the back arrow next to the main button */
 		if (r->pos > 0) lesson_tap(a, ID_PREV_ITEM);
@@ -798,6 +932,29 @@ static int lab_feedback(App *a, int x, int y, int w)
 	return dp(ui, 92);
 }
 
+/* The rungs of a ladder: those climbed are full, the current one is wide. */
+static int draw_rungs(App *a, int x, int y, int w, int n, const char *name)
+{
+	UI        *ui = &a->ui;
+	const Run *r  = &a->run;
+	int        h = dp(ui, 20), bw = dp(ui, 44), gap = dp(ui, 10), climbed = r->done ? r->ladder.next : r->ladder.rung;
+	for (int i = 0; i < n; i++) {
+		bool here = i == r->ladder.rung;
+		int  rw   = here ? bw * 2 : bw;
+		canvas_round_rect(a->canvas, rect_make(x, y + dp(ui, 8), rw, h), h / 2, i < climbed ? GRAY_BLACK : here ? GRAY_LIGHT : GRAY_WHITE, dp(ui, 3), i <= climbed || here ? GRAY_BLACK : GRAY_MID);
+		x += rw + gap;
+		w -= rw + gap;
+	}
+	char at[64];
+	snprintf(at, sizeof at, S.rung, r->ladder.rung + 1, n);
+	char *t = xasprintf("%s%s%s", at, name && *name ? " · " : "", name ? name : "");
+	char *e = text_ellipsize(FONT_SANS, dp(ui, FS_SMALL), t, w - gap);
+	draw_text(a->canvas, FONT_SANS, dp(ui, FS_SMALL), (float) (x + gap), y + dp(ui, 28), e, GRAY_DARK);
+	free(t);
+	free(e);
+	return dp(ui, 40);
+}
+
 static int panel_content_in(App *a, Rect area)
 {
 	UI   *ui = &a->ui;
@@ -815,7 +972,13 @@ static int panel_content_in(App *a, Rect area)
 		free(e);
 		f.y += dp(ui, 56);
 	}
-	if (it->title) {
+	if (on_ladder(a)) {
+		const Item *card = &lesson_in(r->seq[r->pos].lesson, shown_lang(a))->items[r->seq[r->pos].item];
+		char       *t    = xasprintf("**%s**", card->title ? card->title : "");
+		flow_rich(&f, t, FONT_SERIF, dp(ui, FS_HEADING), GRAY_BLACK, 0);
+		free(t);
+		f.y += gap / 2 + draw_rungs(a, f.x, f.y, f.w, card->nrungs, it->title) + gap / 2;
+	} else if (it->title) {
 		char *t = xasprintf("**%s**", it->title);
 		flow_rich(&f, t, FONT_SERIF, dp(ui, FS_HEADING), GRAY_BLACK, 0);
 		free(t);
@@ -859,11 +1022,17 @@ static int panel_content_in(App *a, Rect area)
 	}
 	if (r->feedback && it->kind != ITEM_LAB) {
 		draw_text(a->canvas, FONT_SANS_BOLD, dp(ui, FS_BODY), (float) f.x, f.y + dp(ui, 44), feedback_in(r->feedback, shown_lang(a)), GRAY_BLACK);
+		int right = f.x + f.w;
+		if (on_ladder(a) && r->done && !r->ladder.over) {
+			int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), S.skip) + dp(ui, 50);
+			ui_button(ui, ID_LADDER_LEAVE, rect_make(right - bw, f.y, bw, dp(ui, 68)), S.skip, BTN_QUIET);
+			right -= bw + dp(ui, 10);
+		}
 		if (r->done && !r->correct && it->kind != ITEM_WRITE && cur_see(a)) {
 			/* missed: offer the full course, on the same line so that nothing moves down */
 			int bh = dp(ui, 68);
 			int bw = (int) text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), too_hard_label(a)) + dp(ui, 60);
-			ui_button(ui, ID_SEE_COURSE, rect_make(f.x + f.w - bw, f.y, bw, bh), too_hard_label(a), BTN_SECONDARY);
+			ui_button(ui, ID_SEE_COURSE, rect_make(right - bw, f.y, bw, bh), too_hard_label(a), BTN_SECONDARY);
 		}
 		f.y += dp(ui, it->kind == ITEM_CHOICE ? 76 : 70);
 	}
@@ -1102,9 +1271,15 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 			strings_set_lang(a->lang);
 			lesson_start(a, c, li);
 			Run *r = &a->run;
-			for (int ii = 0; ii < r->nseq; ii++) {
+			for (int ii = 0, rung = 0; ii < r->nseq; ii++, rung = 0) {
+			next_rung:
 				r->pos = ii;
 				item_enter(a);
+				if (on_ladder(a)) {
+					r->ladder.rung = rung;
+					r->ladder.next = MB_MIN(rung + 1, card_item(a)->nrungs - 1);
+					ladder_write(a);
+				}
 				Item *it = cur_item(a);
 				for (int full = 0; full < 2; full++) {
 					if (full) {
@@ -1132,6 +1307,7 @@ int lesson_preview_all(App *a, void (*save)(const Canvas *, const char *), const
 					save(a->canvas, path);
 					free(path);
 				}
+				if (on_ladder(a) && ++rung < card_item(a)->nrungs) goto next_rung;
 			}
 			lesson_leave(a);
 		}

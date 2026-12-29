@@ -10,11 +10,13 @@ minutes: 12
 title: Données
 q: Données : $x = 1, 2, 3, 4, 5$ et $y = 2, 4, 5, 4, 10$. Calcule $\bar{x}$.
 answer: 3
+hint: Additionne les cinq valeurs de $x$, puis partage en $5$.
 why: $\frac{15}{5} = 3$.
 
 == number e2
 q: Mêmes données. Calcule $\bar{y}$.
 answer: 5
+hint: Pareil avec $y$ : le total, puis on divise par $5$.
 why: $\frac{25}{5} = 5$.
 
 == number e3
@@ -26,11 +28,13 @@ why: Produits $6, 1, 0, -1, 10$ : la somme vaut $16$.
 == number e4
 q: Mêmes données. Calcule $\Cov(x, y)$.
 answer: 3.2
+hint: Tu viens de trouver la somme des produits, $16$. Prends-en la moyenne sur les $5$ points.
 why: $\frac{16}{5} = 3.2$.
 
 == number e5
 q: Mêmes données. Calcule $\sum x_i y_i$, puis vérifie : $\frac{1}{5}\sum x_i y_i - \bar{x}\bar{y}$ doit valoir $3.2$. Donne $\sum x_i y_i$.
 answer: 91
+hint: Multiplie d'abord dans chaque couple : $1 \times 2$, $2 \times 4$, $3 \times 5$... Puis additionne.
 why: $2 + 8 + 15 + 16 + 50 = 91$, et $\frac{91}{5} - 15 = 18.2 - 15 = 3.2$.
 
 == choice e6
@@ -39,16 +43,19 @@ q: $\Cov(x, y) = 3.2 > 0$ signifie que...
 - [ ] $y$ est toujours plus grand que $x$
 - [ ] $x$ cause $y$
 - [ ] les points sont alignés
+hint: Positive : bougent-elles dans le même sens ou en sens contraires ? Et est-ce « toujours » ou « en moyenne » ?
 why: Covariance positive : les deux varient dans le même sens, en moyenne.
 
 == number e7
 q: Quatre couples avec $\sum x_i y_i = 40$, $\bar{x} = 2$ et $\bar{y} = 4$. Calcule $\Cov(x, y)$.
 answer: 2
+hint: La moyenne des produits, $40 \div 4$, moins le produit des moyennes.
 why: $\frac{40}{4} - 2 \times 4 = 10 - 8 = 2$.
 
 == number e8
 q: $\Cov(x, y) = 6$, $\sigma_x = 2$ et $\sigma_y = 4$. Calcule $r$.
 answer: 0.75
+hint: Divise la covariance par $\sigma_x \times \sigma_y$.
 why: $\frac{6}{2 \times 4} = 0.75$.
 
 == choice e9
@@ -57,13 +64,14 @@ q: $r = 0.98$. Les points...
 - [ ] sont presque sur une droite décroissante
 - [ ] ne montrent aucune tendance
 - [ ] sont sur la droite $98$ pour cent du temps
+hint: $r$ est entre $-1$ et $1$. De quel bout est-il proche, et que dit son signe ?
 why: Proche de $1$ : une forte tendance en ligne droite croissante.
 
 == choice e10
 title: Lire un nuage de points
 q: Quel est le signe de $r$ pour ce nuage de points ?
 figure:
-  height 340
+  height 220
   axes 0 6 0 10
   xlabel x
   ylabel y
@@ -71,4 +79,5 @@ figure:
 - [ ] Positif
 - [x] Négatif
 - [ ] Nul
+hint: Marche de gauche à droite le long des points. Tu montes ou tu descends ?
 why: Les points descendent de gauche à droite : $x$ et $y$ varient en sens contraires.

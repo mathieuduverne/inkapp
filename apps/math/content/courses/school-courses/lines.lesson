@@ -1,86 +1,188 @@
 # Adapted from Sésamath, Manuel 2de (2014), chapter G4 "Équations de droites",
 # and Manuel Cycle 4 (2016), chapter B3 "Fonctions".
 # https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
-# Changes: selected extracts, shortened and turned into cards; translated from French.
+# Changes: rewritten in cards with our own examples; some exercises kept; translated from French.
 id: lines
 title: Lesson: linear functions and lines
 summary: Linear function, equation of a line, slope
-minutes: 12
+minutes: 18
 
-== read
-title: Linear functions
-A **function** maps a number to a single number. If $f(a) = b$, $b$ is the **image** of $a$ and $a$ is a **pre-image** of $b$.
+== read 1
+title: A machine that turns $x$ into $y$
+A **function** is a machine. You put a number in, one number comes out.
 
-An **affine** (linear) function maps $x$ to $ax + b$. If $b = 0$, it is a **proportional** function; if $a = 0$, it is **constant**.
+Take $f(x) = 2x + 1$: it doubles, then adds $1$. Put in $3$, and $7$ comes out. We write $f(3) = 7$.
+- $7$ comes **out**: it is the **image** of $3$.
+- $3$ goes **in**: it is a **pre-image** of $7$.
+
+With letters, $f(a) = b$ says the same thing: $a$ goes in, $b$ comes out. So $b$ is the image of $a$.
+figure:
+  boxes 2 3 2 | 1
+  top in | $f$ | out
+  cells $3$ | *$\times 2$, then $+ 1$ | $7$
+  height 200
 
 == number image
-q: $g(x) = 5x - 1$. What is the pre-image of $14$ under $g$?
+q: $g(x) = 5x - 1$. Something went in and $14$ came out. What went in? (the pre-image of $14$)
 answer: 3
-why: Solve $5x - 1 = 14$: $5x = 15$, so $x = 3$.
+hint: We look for $x$ such that $5x - 1 = 14$.
+hint: Go backwards: add $1$, then divide by $5$.
+why: $5x - 1 = 14$, so $5x = 15$, so $x = 3$. Check: $5 \times 3 - 1 = 14$.
 
-== read
-title: Equation of a line
-In a coordinate system, a line:
-- **parallel to the $y$-axis** has an equation $x = c$;
-- **otherwise** has a **slope-intercept equation** $y = mx + p$.
+== read axes
+title: $x$ to the side, $y$ up
+A point has two numbers. For $A(4; 2)$:
+- the first is $x$: how far to the **right**. Here $4$.
+- the second is $y$: how far **up**. Here $2$. We will often say its *height*.
 
-A point is on the line if and only if its coordinates satisfy the equation.
+Always in this order: first walk, then climb. If a number is negative, go left, or down.
+figure:
+  axes 0 6 0 5
+  xlabel x (to the right)
+  ylabel y (up)
+  point 4 2 A
+  vline 4
+  hline 2
+  height 380
 
-$p$ is the **intercept** (where the line crosses the $y$-axis) and $m$ is the **slope**.
+== read 3
+title: A taxi draws a line
+A taxi costs $4$ euros as soon as you get in, then $3$ euros per kilometre. After $x$ kilometres you pay
+$$y = 3x + 4$$
+- For $0$ km: $3 \times 0 + 4 = 4$. For $1$ km: $7$. For $2$ km: $10$.
+- Put these points on a drawing: they are on a **line**.
 
-== read
-title: Reading $m$ and $p$
+Every line that is not vertical is written $y = mx + p$. Here $m = 3$ and $p = 4$:
+- $p$ is the **start**: the height when $x = 0$. Its name is the *intercept*.
+- $m$ is the **slope**: how much $y$ climbs when $x$ goes up by $1$.
+figure:
+  axes 0 4 0 14
+  xlabel km
+  ylabel euros
+  line 4 3
+  point 0 4 4
+  point 1 7 7
+  point 2 10 10
+  height 400
+
+== read words
+title: The names you will meet
+- $y = mx + p$ is called an **affine** function. The taxi is one.
+- If $p = 0$, there is no start to pay: $y = 3x$. It is **proportional**, and the line goes through $0$.
+- If $m = 0$, nothing changes: $y = 4$. It is **constant**, and the line is flat.
+- A vertical line climbs without moving forward. It has no slope, and it is written $x = c$, for example $x = 2$.
+
+== read 4
+title: Read $m$ and $p$ on a drawing
+- **$p$ first.** Where does the line cross the vertical axis? At height $4$. So $p = 4$.
+- **Then $m$.** Go from one point to another. From $A$ to $B$ we move $6$ to the right and go $4$ **down**. For one step: $4 \div 6$, downwards.
+
+So $m = -\frac{4}{6} = -\frac{2}{3}$. The minus sign says that the line goes down.
+
+The line is $y = -\frac{2}{3}x + 4$.
 figure:
   axes -1 7 -1 5
   xlabel x
   ylabel y
   line 4 -0.6667
   point 0 4 A
-  point 6 0
-- $p$ is the $y$-coordinate where the line crosses the $y$-axis: here $p = 4$.
-- $m$ is how much $y$ changes when $x$ goes up by $1$. Here, from $A(0;4)$ to $(6;0)$, $y$ drops by $4$ while $x$ moves by $6$: $m = -\frac{4}{6} = -\frac{2}{3}$.
+  point 6 0 B
 
-The line has the equation $y = -\frac{2}{3}x + 4$.
+== read test
+title: Is a point on the line?
+The equation is a rule that gives **the height of the line** for each $x$. So testing a point takes one calculation:
+- take the $x$ of the point;
+- compute the height of the line there;
+- compare it with the $y$ of the point. Equal: the point is on the line.
+
+On $y = 2x + 1$, test $B(3; 7)$: the line is at height $2 \times 3 + 1 = 7$. Yes. Test $C(3; 5)$: the line is still at $7$, not $5$. No, $C$ is below the line.
+figure:
+  axes 0 5 0 10
+  xlabel x
+  ylabel y
+  line 1 2
+  point 3 7 B
+  point 3 5 C
+  vline 3
+  height 380
 
 == choice belong
-q: Is the point $A(1;4)$ on the line $y = 2x - 3$?
+q: Is the point $A(1; 4)$ on the line $y = 2x - 3$?
 - [ ] Yes
 - [x] No
-why: $2 \times 1 - 3 = -1 \ne 4$.
+hint: For $A$, $x = 1$. How high is the line there? Compute $2 \times 1 - 3$.
+why: At $x = 1$ the line is at height $2 \times 1 - 3 = -1$. The point is at height $4$. They are not the same, so $A$ is not on the line.
 
-== read
-title: Equation by calculation
-For two points $(x_1;y_1)$ and $(x_2;y_2)$ with $x_1 \ne x_2$:
-$$m = \frac{y_2 - y_1}{x_2 - x_1}$$
-Then find $p$ by solving $y_1 = m x_1 + p$.
+== read 6
+title: Find $m$ from two points
+A line goes through $A(1; 3)$ and $B(3; 7)$. How much does it climb for one step?
+- From $1$ to $3$, we moved forward by $2$.
+- From $3$ to $7$, we went up by $4$.
+- For one step: $4 \div 2 = 2$. So $m = 2$.
 
-If $x_1 = x_2$, the line is vertical, with equation $x = x_1$.
+The formula says exactly this, up divided by across:
+$$m = \frac{y_B - y_A}{x_B - x_A} = \frac{7 - 3}{3 - 1} = 2$$
+Start from the same point at the top and at the bottom.
+figure:
+  axes 0 5 0 10
+  xlabel x
+  ylabel y
+  line 1 2
+  point 1 3 A
+  point 3 7 B
+  height 380
 
-== steps
-title: Method: the line $(AB)$ with $A(4;6)$ and $B(1;-2)$
-- $m = \frac{6 - (-2)}{4 - 1} = \frac{8}{3}$.
-- With $A$: $6 = \frac{8}{3} \times 4 + p$, so $p = 6 - \frac{32}{3} = -\frac{14}{3}$.
-- $(AB) : y = \frac{8}{3}x - \frac{14}{3}$.
+== read find-p
+title: Then find $p$
+We know $m = 2$, so the line is $y = 2x + p$. What is missing is the start $p$, the height at $x = 0$.
+
+$A(1; 3)$ is on the line, so its numbers must work in the equation. Put them in:
+$$3 = 2 \times 1 + p$$
+So $p = 3 - 2 = 1$, and the line is $y = 2x + 1$.
+
+You can see it too: from $A$, take one step **back**. You go down by $2$, from $3$ to $1$. You are at $x = 0$: that is the start.
+
+== steps 7
+title: The same path, with fractions: $A(4; 6)$ and $B(1; -2)$
+- From $B$ to $A$, across: $4 - 1 = 3$.
+- Up: $6 - (-2) = 6 + 2 = 8$.
+- For one step: $m = \frac{8}{3}$. It does not come out even, so we keep the fraction.
+- The line is $y = \frac{8}{3}x + p$. We put $B$ in it, its numbers are smaller: $-2 = \frac{8}{3} \times 1 + p$.
+- $p = -2 - \frac{8}{3} = -\frac{6}{3} - \frac{8}{3} = -\frac{14}{3}$.
+- The line is $y = \frac{8}{3}x - \frac{14}{3}$.
 
 == number slope
-q: What is the slope of the line through $A(-1;1)$ and $B(2;10)$?
+q: What is the slope of the line through $A(-1; 1)$ and $B(2; 10)$?
 answer: 3
-why: $m = \frac{10 - 1}{2 - (-1)} = \frac{9}{3} = 3$.
+hint: Up: from $1$ to $10$. Across: from $-1$ to $2$.
+hint: From $-1$ to $2$ there are $3$ steps: $2 - (-1) = 2 + 1$.
+why: Up $10 - 1 = 9$, across $2 - (-1) = 3$. For one step: $9 \div 3 = 3$.
 
-== read
-title: Points on a line
-To check whether $C$ is on the line $(AB)$, find the equation of $(AB)$ and test the coordinates of $C$.
+== read 9
+title: Are three points on one line?
+Take $A(-1; 1)$ and $B(2; 10)$ again, and a third point $C(30; 94)$. Too far to draw, so we calculate.
+- The slope is $m = 3$, you have just found it. So $y = 3x + p$.
+- The start: we put $A$ in it, $1 = 3 \times (-1) + p$, that is $1 = -3 + p$. So $p = 4$.
+- The line through $A$ and $B$ is $y = 3x + 4$.
+- We test $C$: at $x = 30$ the line is at height $3 \times 30 + 4 = 94$. That is exactly the height of $C$.
 
-With $A(-1;1)$, $B(2;10)$: $(AB) : y = 3x + 4$. For $C(30;94)$: $3 \times 30 + 4 = 94$, so $A$, $B$, $C$ are on one line.
+So the three points are on one line.
 
-== read
-title: Direction of the line
-- $m > 0$: the line goes up (the function is increasing).
-- $m < 0$: it goes down (decreasing).
-- $m = 0$: it is horizontal, with equation $y = p$.
+== read 10
+title: What the slope tells you at a glance
+- $m > 0$: each step goes up. The line **climbs**.
+- $m < 0$: each step goes down. The line **falls**.
+- $m = 0$: no step changes the height. The line is **flat**.
 
-Two non-vertical lines are **parallel** if and only if they have the same slope.
+Two lines with the **same slope** climb at the same rate, so they never meet: they are **parallel**. Below, $y = x + 1$ and $y = x + 3$: same slope, only the start changes.
+figure:
+  axes 0 5 0 8
+  xlabel x
+  ylabel y
+  line 1 1
+  line 3 1
+  height 360
 
-== read
+== read 11
 title: Source
 This lesson is adapted from the **Sésamath 2de textbook** (2014), chapter G4, and the **Sésamath Cycle 4 textbook** (2016), chapter B3, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

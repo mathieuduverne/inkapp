@@ -28,12 +28,14 @@ Utilise la feuille en dessous : il y a la place pour tout le tableau. Ajoute une
 see: school-courses/mean
 q: Calcule $\bar{x}$.
 answer: 3
+hint: Additionne les cinq $x$, puis divise par $5$.
 why: $(1 + 2 + 3 + 4 + 5) / 5 = 15 / 5 = 3$.
 
 == number 4
 see: school-courses/mean
 q: Calcule $\bar{y}$.
 answer: 6
+hint: Additionne les cinq $y$, puis divise par $5$.
 why: $(3 + 5 + 6 + 8 + 8) / 5 = 30 / 5 = 6$.
 
 == number 5
@@ -54,11 +56,13 @@ why: $6 + 1 + 0 + 2 + 4 = 13$.
 == number 7
 q: Maintenant la pente : $\hat{b}_1 = \frac{S_{xy}}{S_{xx}}$.
 answer: 1.3
+hint: Tu as les deux nombres des cartes d'avant : $S_{xy} = 13$ et $S_{xx} = 10$.
 why: $13 / 10 = 1.3$.
 
 == number 8
 q: Et l'ordonnée à l'origine $\hat{b}_0 = \bar{y} - \hat{b}_1 \bar{x}$.
 answer: 2.1
+hint: Mets tes nombres : $6 - 1.3 \times 3$. La multiplication d'abord.
 why: $6 - 1.3 \times 3 = 2.1$.
 
 == read 9
@@ -77,6 +81,7 @@ q: Quelle phrase interprète correctement la pente $1.3$ ?
 - [ ] Les ventes valent 1.3 millier quand il n'y a pas de publicité
 - [x] Chaque millier de publicité en plus va avec environ 1.3 millier de ventes en plus, en moyenne
 - [ ] La publicité explique 1.3 % des ventes
+hint: La pente dit ce qui change quand $x$ augmente de $1$.
 why: La pente est la variation de $\hat{y}$ quand $x$ augmente de $1$. C'est l'ordonnée à l'origine, pas la pente, qui donne la valeur en $x = 0$.
 
 == write 11

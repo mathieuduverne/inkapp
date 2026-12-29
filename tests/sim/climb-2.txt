@@ -1,0 +1,16 @@
+# The rest of climb.txt, after the app was closed (tests/run_sim.sh).
+tap 600 1394
+tap 600 940
+shot 50-climb-resumed
+tap 300 400
+tap 476 1154
+tap 1100 1456
+tap 1080 1610
+tap 300 400
+tap 788 1154
+tap 1100 1456
+tap 1080 1610
+tap 300 400
+tap 476 1003
+tap 1100 1456
+shot 51-climb-top

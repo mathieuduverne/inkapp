@@ -1,0 +1,138 @@
+# Written for this app.
+id: lines-ex0
+title: Step by step: straight lines
+see: school-courses/lines
+summary: The start and the step, first on a picture
+minutes: 16
+
+== ladder story
+title: A start and a step
+
+rung: Count
+with: p = 2..9, m = 2..5, n = 2..4
+q: A taxi costs $<p>$ euros to get in, then $<m>$ euros per kilometre. How much for $<n>$ km?
+answer: <p+m*n>
+hint: $<p>$ to start, then $<m>$, $<n>$ times.
+solution:
+- $<n> \times <m> = <m*n>$.
+- $<p> + <m*n> = <p+m*n>$.
+
+rung: Write it
+with: p = 2..9, m = 2..9, p != m
+q: The same kind of taxi: $<p>$ euros to start, $<m>$ euros per km. What is the price $y$ for $x$ km?
+- [x] $y = <m>x + <p>$
+- [ ] $y = <p>x + <m>$
+- [ ] $y = <m+p>x$
+hint: What is repeated for each km is multiplied by $x$.
+why: $y = <m>x + <p>$. The step $<m>$ is repeated $x$ times, the start $<p>$ is paid once. In $y = mx + p$, $m$ is the step and $p$ the start.
+
+rung: Read the start
+with: p = 1..4, m = 1 | 2 | -1
+q: Below, a line $y = mx + p$. Read $p$: the height of the line when $x = 0$.
+figure:
+  axes 0 5 0 8
+  xlabel x
+  ylabel y
+  line <p> <m>
+  point 0 <p>
+  height 320
+answer: <p>
+hint: Look where the line crosses the vertical axis.
+solution:
+- At $x = 0$ the line is at height $<p>$. That is the start: $p = <p>$.
+
+rung: Read the step
+with: p = 1..3, m = 1 | 2 | 3, q = p+m
+q: The same kind of picture. When you go from $x = 0$ to $x = 1$, how much does the line go up? That is $m$.
+figure:
+  axes 0 4 0 9
+  xlabel x
+  ylabel y
+  line <p> <m>
+  point 0 <p>
+  point 1 <q>
+  height 320
+answer: <m>
+hint: Compare the heights of the two marked points.
+solution:
+- From height $<p>$ to height $<q>$: $<q> - <p> = <m>$.
+
+== ladder slope
+title: The slope between two points
+
+rung: One step to the right
+with: x1 = 1..4, y1 = 1..6, m = 2..6
+q: From $A(<x1>; <y1>)$ to $B(<x1+1>; <y1+m>)$, $x$ goes up by $1$. How much does $y$ go up?
+answer: <m>
+hint: Subtract the heights: $<y1+m> - <y1>$.
+solution:
+- $<y1+m> - <y1> = <m>$: this is the slope $m$, how much you climb for **one** step.
+
+rung: Several steps
+with: x1 = 1..3, y1 = 1..5, d = 2..4, m = 2..4
+q: From $A(<x1>; <y1>)$ to $B(<x1+d>; <y1+m*d>)$, you go $<d>$ to the right and $<m*d>$ up. How much is that for **one** step?
+answer: <m>
+hint: Share the climb between the steps: $<m*d> \div <d>$.
+solution:
+- $\frac{<m*d>}{<d>} = <m>$.
+
+rung: On your own
+with: x1 = 1..3, y1 = 1..5, d = 2..4, m = 2..5
+q: What is the slope of the line through $A(<x1>; <y1>)$ and $B(<x1+d>; <y1+m*d>)$?
+answer: <m>
+hint: How much up? How much across? Divide the first by the second.
+solution:
+- Up: $<y1+m*d> - <y1> = <m*d>$.
+- Across: $<x1+d> - <x1> = <d>$.
+- $m = \frac{<m*d>}{<d>} = <m>$.
+
+rung: Going down, or with minus signs
+with: x1 = -4..-1, y1 = 1..9, d = 2..5, m = -4..3, m != 0
+q: Slope of the line through $A(<x1>; <y1>)$ and $B(<x1+d>; <y1+m*d>)$?
+answer: <m>
+hint: Across: $<x1+d> - (<x1>) = <d>$.
+hint: Up: $<y1+m*d> - <y1> = <m*d>$. Negative means that it goes down.
+solution:
+- $m = \frac{<y1+m*d> - <y1>}{<x1+d> - (<x1>)} = \frac{<m*d>}{<d>} = <m>$.
+
+== ladder start
+title: Finding the start p
+
+rung: Test a point
+with: m = 2..5, p = 1..9, n = 2..5
+q: The line is $y = <m>x + <p>$. How high is it at $x = <n>$?
+answer: <m*n+p>
+hint: Replace $x$ by $<n>$.
+solution:
+- $<m> \times <n> + <p> = <m*n+p>$.
+- So $(<n>; <m*n+p>)$ is on the line. This is how you test any point: put its $x$ in, look whether its $y$ comes out.
+
+rung: Only the start is missing
+with: m = 2..5, p = 1..9, n = 1..5
+q: A line $y = <m>x + p$ goes through $(<n>; <m*n+p>)$. So $<m*n+p> = <m*n> + p$. What is $p$?
+answer: <p>
+hint: Take $<m*n>$ away from both sides.
+solution:
+- $p = <m*n+p> - <m*n> = <p>$.
+
+rung: The whole path
+with: m = 2..5, p = -5..9, p != 0, n = 1..4
+q: A line of slope $<m>$ goes through $(<n>; <m*n+p>)$. What is $p$?
+answer: <p>
+hint: Write $y = <m>x + p$ and put the point in it.
+hint: $<m*n+p> = <m> \times <n> + p$.
+solution:
+- $<m*n+p> = <m> \times <n> + p = <m*n> + p$.
+- $p = <m*n+p> - <m*n> = <p>$.
+- The line is $y = <m>x <+p>$.
+
+rung: From two points
+with: x1 = 1..3, d = 2..3, m = 2..4, p = -4..6, p != 0, y1 = m*x1+p, y2 = m*(x1+d)+p
+q: A line goes through $A(<x1>; <y1>)$ and $B(<x1+d>; <y2>)$. What is $p$?
+answer: <p>
+hint: The slope first: $\frac{<y2-y1>}{<d>} = <m>$.
+hint: Then put $A$ in $y = <m>x + p$.
+solution:
+- $m = \frac{<y2-y1>}{<d>} = <m>$.
+- $<y1> = <m> \times <x1> + p$.
+- $p = <y1> - <m*x1> = <p>$.

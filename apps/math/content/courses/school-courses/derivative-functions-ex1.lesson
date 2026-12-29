@@ -12,6 +12,7 @@ q: Differentiate $f(x) = 7$.
 - [ ] $7$
 - [ ] $7x$
 - [ ] $1$
+hint: A flat line at height $7$. How much does it climb?
 why: A constant does not change: its derivative is $0$.
 
 == choice e2
@@ -20,6 +21,7 @@ q: Differentiate $f(x) = x^5$.
 - [x] $5x^4$
 - [ ] $5x^5$
 - [ ] $4x^5$
+hint: The exponent comes to the front, then goes down by one.
 why: $(x^n)' = nx^{n-1}$ with $n = 5$.
 
 == write e3
@@ -37,11 +39,13 @@ solution:
 == number e5
 q: $f(x) = 2x^3 - x$. Compute $f'(1)$.
 answer: 5
+hint: Term by term: $2x^3$ gives $2 \times 3x^2$, and $-x$ gives $-1$. Then put $x = 1$.
 why: $f'(x) = 6x^2 - 1$, so $f'(1) = 5$.
 
 == number e6
 q: $f(x) = 5 - 3x + x^2$. Compute $f'(4)$.
 answer: 5
+hint: $5$ gives $0$, $-3x$ gives $-3$, $x^2$ gives $2x$. Then put $x = 4$.
 why: $f'(x) = -3 + 2x$, so $f'(4) = 5$.
 
 == choice e7
@@ -50,16 +54,19 @@ q: Differentiate $f(x) = \frac{1}{x} + x$.
 - [x] $-\frac{1}{x^2} + 1$
 - [ ] $-\frac{1}{x^2}$
 - [ ] $\ln x + 1$
+hint: One term at a time. $\frac{1}{x}$ goes down, so its slope is negative.
 why: $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$ and $(x)' = 1$.
 
 == number e8
 q: $f(x) = \sqrt{x}$. Compute $f'(4)$.
 answer: 0.25
+hint: Look in the table: $(\sqrt{x})' = \frac{1}{2\sqrt{x}}$. And $\sqrt{4} = 2$.
 why: $f'(x) = \frac{1}{2\sqrt{x}}$, so $f'(4) = \frac{1}{4}$.
 
 == number e9
 q: $f(x) = \frac{1}{x}$. Compute $f'(2)$.
 answer: -0.25
+hint: Look in the table: $\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$. Put $x = 2$.
 why: $-\frac{1}{2^2} = -\frac{1}{4}$.
 
 == choice e10
@@ -68,6 +75,7 @@ q: Differentiate $(2x - 3)^2$.
 - [x] $4(2x - 3)$
 - [ ] $4x$
 - [ ] $(4x - 3)$
+hint: Twice the block, times the speed of the block. How fast does $2x - 3$ move?
 why: $2uu'$ with $u' = 2$: $4(2x - 3)$.
 
 == number e11

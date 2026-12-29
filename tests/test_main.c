@@ -3,6 +3,7 @@
  * Run with `make test`. Each CHECK prints the failing line and counts it.
  */
 #include "../apps/math/src/content/content.h"
+#include "../apps/math/src/content/ladder.h"
 #include "../apps/math/src/expr/expr.h"
 #include "../core/src/gfx/math.h"
 #include "../core/src/gfx/richtext.h"
@@ -205,6 +206,80 @@ static void test_box_figures(void)
 	                  "== read\na\nfigure:\n  boxes 0 2 | 1\n  cells a | b\n\n== read\na\nfigure:\n  axes 0 1 0 1\n  hop 0 1\n";
 	CHECK(!lesson_parse(&L, bad, "boxes.lesson", &errs) && errs.n == 3);
 	lesson_free(&L);
+	content_errors_free(&errs);
+}
+
+/* An exercise that climbs: how its problems are written, and where an answer leads. */
+static void test_ladder(void)
+{
+	const char *src = "id: s\ntitle: T\n\n== ladder up\ntitle: Up\n\n"
+	                  "rung: One\nwith: a = 2..9, b = 3 | 5, a != b, s = a - b\nq: $<a> - <b> = ?$ $<+s>$ $<*b-b+1>x$ $<~s>$ $<a*2:4>$\nanswer: <s>\nhint: h\nwhy: $<s>$\n\n"
+	                  "rung: Two\nwith: s = -1..1, s != 0\nq: up or down?\nfigure:\n  bar 10 <s+2.5> $<s>$\n- [s > 0] up\n- [s < 0] down\nhint: h\nwhy: w\n";
+	Lesson        L;
+	ContentErrors errs = { 0 };
+	content_samples    = 60;
+	bool ok = lesson_parse(&L, src, "ladder.lesson", &errs);
+	for (int i = 0; i < errs.n; i++) fprintf(stderr, "  %s\n", errs.msgs[i]);
+	CHECK(ok && L.nitems == 1 && L.items[0].kind == ITEM_LADDER && L.items[0].nrungs == 2);
+	bool plus = false, minus = false, first = false, second = false;
+	for (uint32_t seed = 1; ok && seed <= 200; seed++) {
+		Item  it, same;
+		char *err = NULL, want[96];
+		int   a, b;
+		CHECK(item_make(&L.items[0].rungs[0], seed, &it, &err) && it.kind == ITEM_NUMBER);
+		CHECK(sscanf(it.text, "$%d - %d = ?$", &a, &b) == 2 && a >= 2 && a <= 9 && (b == 3 || b == 5) && a != b && near(it.answer_value, a - b));
+		/* a sign always shown, a hidden 1, brackets around a negative number */
+		snprintf(want, sizeof want, a > b ? "$+ %d$ $x$ $%d$" : "$- %d$ $x$ $(%d)$", abs(a - b), a - b);
+		CHECK(strstr(it.text, want));
+		*(a > b ? &plus : &minus) = true;
+		/* the same seed gives the same problem: a lesson can be left and resumed */
+		CHECK(item_make(&L.items[0].rungs[0], seed, &same, &err) && !strcmp(it.text, same.text));
+		item_clear(&it), item_clear(&same);
+		CHECK(item_make(&L.items[0].rungs[1], seed, &it, &err) && it.kind == ITEM_CHOICE && it.nchoices == 2);
+		CHECK(it.choices[0].correct != it.choices[1].correct && it.figure && it.figure->type == FIGURE_BARS);
+		*(it.choices[0].correct ? &first : &second) = true;
+		item_clear(&it);
+	}
+	CHECK(plus && minus && first && second); /* the right option moves */
+	lesson_free(&L);
+
+	/* solved at once: up. With help: once more. Missed: down. At most LADDER_MOST problems. */
+	LadderState s = { 0 };
+	ladder_answer(&s, 3, true, true);
+	CHECK(s.next == 1 && s.asked == 1 && !s.over);
+	s.rung = 1;
+	ladder_answer(&s, 3, false, true);
+	CHECK(s.next == 1 && !s.missed);
+	ladder_answer(&s, 3, false, false);
+	CHECK(s.next == 0 && s.missed == 1);
+	s.rung = 0;
+	ladder_answer(&s, 3, false, false);
+	CHECK(s.next == 0 && !s.over);
+	s.rung = 2;
+	ladder_answer(&s, 3, true, true);
+	CHECK(s.next == 3 && s.over);
+	s = (LadderState) { 0 };
+	for (int i = 0; i < LADDER_MOST; i++) {
+		CHECK(!s.over);
+		ladder_answer(&s, 3, false, false);
+	}
+	CHECK(s.over);
+
+	/* no hint, one rung only, an unknown letter, no right option */
+	const char *bad[] = {
+		"rung: A\nwith: a = 1..2\nq: <a>\nanswer: <a>\nwhy: w\n\nrung: B\nwith: a = 1..2\nq: <a>\nanswer: <a>\nhint: h\nwhy: w\n",
+		"rung: A\nwith: a = 1..2\nq: <a>\nanswer: <a>\nhint: h\nwhy: w\n",
+		"rung: A\nwith: a = 1..2\nq: <c>\nanswer: <a>\nhint: h\nwhy: w\n\nrung: B\nwith: a = 1..2\nq: <a>\nanswer: <a>\nhint: h\nwhy: w\n",
+		"rung: A\nwith: a = 1..2\nq: q\n- [a > 5] x\n- [ ] y\nhint: h\nwhy: w\n\nrung: B\nwith: a = 1..2\nq: <a>\nanswer: <a>\nhint: h\nwhy: w\n",
+	};
+	for (int i = 0; i < 4; i++) {
+		char text[600];
+		snprintf(text, sizeof text, "id: s\ntitle: T\n\n== ladder up\ntitle: Up\n\n%s", bad[i]);
+		content_errors_free(&errs);
+		CHECK(!lesson_parse(&L, text, "ladder.lesson", &errs) && errs.n >= 1);
+		lesson_free(&L);
+	}
+	content_samples = 1;
 	content_errors_free(&errs);
 }
 
@@ -1454,6 +1529,7 @@ int main(void)
 	test_jobs();
 	test_math_parse();
 	test_lesson_parse();
+	test_ladder();
 	test_ask();
 	test_see();
 	test_lab_cards();

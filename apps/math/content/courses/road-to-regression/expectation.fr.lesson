@@ -28,6 +28,7 @@ Remarque : $3.5$ n'est même pas un lancer possible. Une espérance est une *moy
 == number 4
 q: Un jeu rapporte $0$, $10$ ou $20$ euros, chacun avec la même chance. Quel est le gain espéré ?
 answer: 10
+hint: Trois chances égales : c'est la moyenne toute simple de $0$, $10$ et $20$.
 why: $(0 + 10 + 20) / 3 = 10$.
 
 == read 5
@@ -45,6 +46,7 @@ why: $3 \cdot 2 - 2 \cdot (-1) + 1 = 6 + 2 + 1 = 9$.
 == number 7
 q: $E[X] = 5$. Combien vaut $E[X - 5]$ ?
 answer: 0
+hint: Chaque valeur baisse de $5$. Que fait la moyenne ?
 why: $E[X] - 5 = 0$. Retirer la moyenne donne quelque chose de centré sur zéro.
 
 == read 8
@@ -58,4 +60,5 @@ q: Une estimation est *sans biais* quand...
 - [x] son espérance est égale à la vraie valeur
 - [ ] elle est toujours exactement juste
 - [ ] sa variance est nulle
+hint: Pense à des fléchettes : une seule peut rater, mais où sont-elles centrées ?
 why: Sans biais veut dire « juste en moyenne », comme des fléchettes centrées sur la cible, même si chaque lancer rate un peu.

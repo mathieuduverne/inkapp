@@ -1,0 +1,72 @@
+# Écrit pour cette application.
+id: expectation-ex0
+title: Pas à pas : espérance
+see: school-courses/expectation
+summary: Ce qu'on gagne en moyenne
+minutes: 10
+
+== ladder average
+title: En moyenne
+
+rung: Que tout fasse 1
+with: a = 1..4, b = 1..4
+q: Un jeu a trois issues, de probabilités $<a/10>$, $<b/10>$ et $p$. Combien vaut $p$ ?
+answer: <1-a/10-b/10>
+hint: Les trois réunies font $1$.
+solution:
+- $1 - <a/10> - <b/10> = <1-a/10-b/10>$.
+
+rung: Joue dix fois
+with: k = 1..5, g = 2..9
+q: On gagne $<g>$ euros avec la probabilité $<k/10>$, sinon rien. En $10$ parties, on gagne environ $<k>$ fois. Combien cela fait-il en tout ?
+answer: <k*g>
+hint: $<k>$ fois $<g>$ euros.
+solution:
+- $<k> \times <g> = <k*g>$.
+- Cela fait $<k*g/10>$ par partie : c'est l'espérance.
+
+rung: Par partie
+with: k = 1..9, g = 2..9
+q: On gagne $<g>$ euros avec la probabilité $<k/10>$, sinon rien. Combien vaut $E(X)$, le gain moyen par partie ?
+answer: <k*g/10>
+hint: Probabilité fois gain.
+solution:
+- $<k/10> \times <g> = <k*g/10>$.
+
+rung: Gagner ou perdre
+with: k = 2..8, g = 2..9, l = 1..5
+q: On gagne $<g>$ euros avec la probabilité $<k/10>$ et on perd $<l>$ euros avec la probabilité $<1-k/10>$. Combien vaut $E(X)$ ?
+answer: <k*g/10-l*(1-k/10)>
+tolerance: 0.004
+hint: Une perte est un gain négatif : $<k/10> \times <g> + <1-k/10> \times (-<l>)$.
+solution:
+- $<k/10> \times <g> = <k*g/10>$.
+- $<1-k/10> \times (-<l>) = <-l*(1-k/10)>$.
+- $<k*g/10> <+-l*(1-k/10)> = <k*g/10-l*(1-k/10)>$.
+
+== ladder linear
+title: Changer tous les gains
+
+rung: Ajouter un cadeau
+with: m = 2..9, b = 1..5
+q: Le gain moyen est de $<m>$ euros. Maintenant, chacun reçoit aussi $<b>$ euros à chaque partie. Nouvelle moyenne ?
+answer: <m+b>
+hint: Chaque résultat monte de $<b>$.
+solution:
+- $<m> + <b> = <m+b>$.
+
+rung: Doubler les gains
+with: m = 2..9, a = 2..5
+q: Le gain moyen est de $<m>$ euros. Tous les gains sont multipliés par $<a>$. Nouvelle moyenne ?
+answer: <a*m>
+hint: Chaque résultat est $<a>$ fois plus grand.
+solution:
+- $<a> \times <m> = <a*m>$.
+
+rung: Les deux, avec des lettres
+with: m = 2..9, a = 2..5, b = 1..9
+q: $E(X) = <m>$. Calcule $E(<a>X - <b>)$.
+answer: <a*m-b>
+hint: D'abord fois $<a>$, puis moins $<b>$.
+solution:
+- $<a> \times <m> - <b> = <a*m-b>$.

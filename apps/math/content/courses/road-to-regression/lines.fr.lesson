@@ -21,6 +21,7 @@ figure:
 == number 2
 q: Pour la droite $y = 2 + 1.5x$, combien vaut $y$ quand $x = 4$ ?
 answer: 8
+hint: Mets $4$ à la place de $x$. La multiplication d'abord.
 why: $2 + 1.5 \times 4 = 2 + 6 = 8$.
 
 == read 3
@@ -37,6 +38,7 @@ q: La droite $y = 10 - 2x$...
 - [ ] monte
 - [x] descend
 - [ ] est plate
+hint: Essaie deux valeurs : $x = 0$, puis $x = 1$. La seconde hauteur est-elle plus grande ou plus petite ?
 why: Sa pente est $b_1 = -2 < 0$ : chaque pas vers la droite fait descendre $y$ de $2$.
 
 == read 5
@@ -55,6 +57,44 @@ q: Cette droite a pour pente $2$ et passe par $(1, 3)$. Quelle est son ordonnée
 hint: Écris $3 = b_0 + 2 \times 1$ et résous.
 answer: 1
 why: $3 = b_0 + 2$, donc $b_0 = 1$. La droite est $y = 1 + 2x$.
+
+== ladder practice
+title: La pente entre deux points
+
+rung: Un pas à droite
+with: x1 = 1..4, y1 = 1..6, m = 2..6
+q: De $A(<x1>; <y1>)$ à $B(<x1+1>; <y1+m>)$, $x$ avance de $1$. De combien monte $y$ ?
+answer: <m>
+hint: Soustrais les hauteurs : $<y1+m> - <y1>$.
+solution:
+- $<y1+m> - <y1> = <m>$ : c'est la pente $m$, de combien on monte pour **un** pas.
+
+rung: Plusieurs pas
+with: x1 = 1..3, y1 = 1..5, d = 2..4, m = 2..4
+q: De $A(<x1>; <y1>)$ à $B(<x1+d>; <y1+m*d>)$, on avance de $<d>$ et on monte de $<m*d>$. Combien cela fait-il pour **un** pas ?
+answer: <m>
+hint: Partage la montée entre les pas : $<m*d> \div <d>$.
+solution:
+- $\frac{<m*d>}{<d>} = <m>$.
+
+rung: À toi
+with: x1 = 1..3, y1 = 1..5, d = 2..4, m = 2..5
+q: Quelle est la pente de la droite qui passe par $A(<x1>; <y1>)$ et $B(<x1+d>; <y1+m*d>)$ ?
+answer: <m>
+hint: Combien monté ? Combien avancé ? Divise le premier par le second.
+solution:
+- Monté : $<y1+m*d> - <y1> = <m*d>$.
+- Avancé : $<x1+d> - <x1> = <d>$.
+- $m = \frac{<m*d>}{<d>} = <m>$.
+
+rung: En descente, ou avec des moins
+with: x1 = -4..-1, y1 = 1..9, d = 2..5, m = -4..3, m != 0
+q: Pente de la droite qui passe par $A(<x1>; <y1>)$ et $B(<x1+d>; <y1+m*d>)$ ?
+answer: <m>
+hint: Avancé : $<x1+d> - (<x1>) = <d>$.
+hint: Monté : $<y1+m*d> - <y1> = <m*d>$. S'il est négatif, la droite descend.
+solution:
+- $m = \frac{<y1+m*d> - <y1>}{<x1+d> - (<x1>)} = \frac{<m*d>}{<d>} = <m>$.
 
 == read 8
 title: La notation chapeau

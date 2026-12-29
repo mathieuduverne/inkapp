@@ -33,6 +33,7 @@ title: Vérifions sur la boutique
 == number 3
 q: Pour les données de la boutique, $SST = 18$ et $SSE = 1.1$. Combien vaut $SSR$ ?
 answer: 16.9
+hint: Le tout vaut $18$, et $1.1$ n'est pas expliqué. Que reste-t-il ?
 why: $SSR = SST - SSE = 18 - 1.1 = 16.9$.
 
 == read 4
@@ -46,6 +47,7 @@ Il est entre $0$ et $1$ : la part de la variation de $y$ que la droite explique.
 q: Calcule $R^2$ pour les données de la boutique ($SSR = 16.9$, $SST = 18$). Deux décimales suffisent.
 answer: 16.9/18
 tolerance: 0.01
+hint: La part expliquée : $SSR$ sur $SST$.
 why: $R^2 = 16.9 / 18 \approx 0.94$.
 
 == choice 6
@@ -53,6 +55,7 @@ q: Que veut dire $R^2 = 0.94$ ici ?
 - [x] 94 % des différences de ventes entre boutiques sont expliquées par les différences de publicité
 - [ ] La droite a raison 94 % du temps
 - [ ] La publicité cause 94 % des ventes
+hint: C'est une part. Une part de quoi ? Et dit-elle quelque chose des causes ?
 why: $R^2$ est une part de *variation expliquée*. Il ne dit rien des causes : un lien fort ne prouve pas que l'un cause l'autre.
 
 == read 7
@@ -64,6 +67,7 @@ Pour la boutique, $r = \frac{13}{\sqrt{10 \times 18}} \approx 0.969$, et $0.969^
 == number 8
 q: Une régression simple a une corrélation $r = -0.8$. Quel est son $R^2$ ?
 answer: 0.64
+hint: $R^2$, c'est $r$ au carré. Que fait un carré au signe ?
 why: $R^2 = (-0.8)^2 = 0.64$. Le signe de $r$ disparaît : $R^2$ mesure seulement la force du lien.
 
 == write 9

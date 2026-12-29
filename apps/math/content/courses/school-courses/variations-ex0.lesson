@@ -1,0 +1,92 @@
+# Written for this app.
+id: variations-ex0
+title: Step by step: variations and minimum
+see: school-courses/variations
+summary: Where the slope is zero
+minutes: 14
+
+== ladder sign
+title: What the slope says
+
+rung: Up or down
+with: v = 1..9, s = 1 | -1, a = 1..5
+q: $f'(<a>) = <s*v>$. Near $x = <a>$, does the curve go up or down?
+- [s > 0] It goes up
+- [s < 0] It goes down
+hint: Positive slope: you climb. Negative slope: you go down.
+solution:
+- Look only at the sign of $<s*v>$. How big it is says how steep the curve is.
+
+rung: Work out the slope first
+with: h = 2..6, n = 0..8, n != h
+q: $f'(x) = 2x - <2*h>$. Compute $f'(<n>)$, then think: is the curve going up there?
+answer: <2*n-2*h>
+hint: $2 \times <n> - <2*h>$
+solution:
+- $2 \times <n> - <2*h> = <2*n-2*h>$.
+- Positive: it goes up. Negative: it goes down.
+
+rung: Which side?
+with: h = 2..6, a = 2..4
+q: $f'(x) = <a>x - <a*h>$. The curve goes down, then up. At which $x$ does it turn?
+answer: <h>
+hint: It turns where the slope is $0$: $<a>x - <a*h> = 0$.
+solution:
+- $<a>x = <a*h>$.
+- $x = <h>$.
+
+== ladder minimum
+title: Finding the lowest point
+
+rung: Look at the bowl
+with: h = 1..4, k = 1..3
+q: Put a marble in the bowl below. At which $x$ does it stop?
+figure:
+  axes -1 6 0 8
+  xlabel x
+  ylabel y
+  curve (x-<h>)^2 + <k>
+  height 350
+answer: <h>
+hint: It stops where the ground is flat.
+solution:
+- The bottom is at $x = <h>$: there the slope is $0$.
+
+rung: The slope is given
+with: h = 1..9
+q: $f(x) = x^2 - <2*h>x$ and $f'(x) = 2x - <2*h>$. Where is the minimum?
+answer: <h>
+hint: Solve $2x - <2*h> = 0$.
+solution:
+- $2x = <2*h>$.
+- $x = <h>$.
+
+rung: Find the slope yourself
+with: a = 1..4, h = 1..6, c = 1..9
+q: Where is the minimum of $f(x) = <*a>x^2 - <2*a*h>x + <c>$?
+answer: <h>
+hint: First $f'(x)$, term by term.
+hint: $f'(x) = <2*a>x - <2*a*h> = 0$.
+solution:
+- $f'(x) = <2*a>x - <2*a*h>$.
+- $<2*a>x = <2*a*h>$.
+- $x = <h>$.
+
+rung: How low does it go?
+with: h = 1..5, c = 1..9, m = c-h*h
+q: $f(x) = x^2 - <2*h>x + <c>$ is lowest at $x = <h>$. How high is it there?
+answer: <m>
+hint: Put $<h>$ in $f$, not in $f'$.
+solution:
+- $<h>^2 - <2*h> \times <h> + <c>$
+- $= <h*h> - <2*h*h> + <c> = <m>$.
+
+rung: The square of a block
+with: a = 2..5, h = 1..6, b = a*h
+q: Where is the minimum of $f(x) = (<b> - <a>x)^2$?
+answer: <h>
+hint: A square is never below $0$. When is the block worth $0$?
+solution:
+- $<b> - <a>x = 0$.
+- $x = <b> \div <a> = <h>$.
+- With the slope: $-<2*a>(<b> - <a>x) = 0$ says the same thing.

@@ -7,26 +7,33 @@ see: school-courses/derivative-functions
 
 == read 1
 title: Rule 4: the square of a block
-When a whole expression (a "block" $u$) is squared:
-$$(u^2)' = 2 \cdot u \cdot u'$$
-In words: **two times the block, times the derivative of what is inside**.
+You know that $a^2$ has the slope $2a$. But what about $(7 - 2a)^2$? This time a whole expression is squared. We call it a **block**, $u$.
 
-This is the most important rule of the course: every least-squares calculation uses it.
+The slope is **twice the block, times the speed of the block**:
+$$(u^2)' = 2 \cdot u \cdot u'$$
+The speed $u'$ says how much the block changes when $a$ takes one step. Here, $7 - 2a$ goes down by $2$ at each step, so $u' = -2$.
+
+We learn this rule for one reason: in regression, every error is a block, and every error is squared.
 
 == steps why-block
-title: Where the rule comes from
-- Take the same growing square, but its side is now the block $u$.
-- Move $a$ by a tiny $h$. The block does not move by $h$, but by $u' \times h$: that is what its slope $u'$ says.
-- The square of side $u$ gains two strips of length $u$ and width $u'h$. The corner is too small to count.
-- Its area changes by $2 \times u \times u'h$. Divided by $h$: $2 \cdot u \cdot u'$.
-- Before, the block was $a$ itself, with $u' = 1$: we find $2a$ again.
+title: Where does the rule come from? With numbers
+- Take the block $u = 7 - 2a$ at $a = 1$. It is worth $5$, and its square is $25$.
+- Move $a$ by a tiny $0.01$. The block becomes $7 - 2.02 = 4.98$. It moved by $-0.02$: **twice as much** as $a$, and downwards.
+- Its square becomes $4.98^2 = 24.8004$. It changed by $-0.1996$.
+- Divide by the step: $-0.1996 \div 0.01 = -19.96$, close to $-20$.
+- The rule says $2 \times 5 \times (-2) = -20$. The same.
+- Without $u'$ we would have found $+10$: even the sign would be wrong.
+- As a picture: the square of side $u$ gains two strips. Each has length $u$ and width $u' \times$ the step.
 
 == steps 2
 title: Worked example: $f(a) = (7 - 2a)^2$
 - The block: $u = 7 - 2a$.
-- Its derivative: $u' = -2$ (the $7$ is a constant, it disappears).
-- Apply the rule: $f'(a) = 2 \cdot (7 - 2a) \cdot (-2) = -4(7 - 2a)$.
-- Minimum: $-4(7 - 2a) = 0 \iff a = 3.5$.
+- Its speed: $u' = -2$. The $7$ does not move, and $-2a$ goes down by $2$ at each step.
+- Twice the block, times its speed: $f'(a) = 2 \cdot (7 - 2a) \cdot (-2)$.
+- Group the numbers, $2 \times (-2) = -4$: $f'(a) = -4(7 - 2a)$.
+- The lowest point is where the slope is zero: $-4(7 - 2a) = 0$.
+- $-4$ is not zero, so the bracket is: $7 - 2a = 0$.
+- $2a = 7$, so $a = 3.5$.
 
 == steps check-block
 title: Check it another way
@@ -41,13 +48,51 @@ $(7 - 2a)^2$ does **not** differentiate to $2(7 - 2a)$. The factor $u' = -2$ is 
 
 In regression, $u'$ is usually $-1$ or $-x_i$. That is where all the minus signs come from.
 
+== ladder practice
+title: The square of a block
+
+rung: How fast is the block?
+with: a = 2..9, b = 1..9, s = 1 | -1
+q: The block is $u = <b> <+s*a>x$. When $x$ goes up by $1$, how much does the block change? That is $u'$.
+answer: <s*a>
+hint: $<b>$ does not move. Only $<s*a>x$ does.
+solution:
+- $u' = <s*a>$.
+
+rung: Twice the block, times its speed
+with: a = 2..6, b = 1..9
+q: $f(x) = (<a>x + <b>)^2$, so $f'(x) = 2 \times (<a>x + <b>) \times ?$
+answer: <a>
+hint: The missing number is the speed of the block, $u'$.
+solution:
+- The block $<a>x + <b>$ moves $<a>$ times as fast as $x$: $u' = <a>$.
+
+rung: Group the numbers
+with: a = 2..6, b = 1..9, s = 1 | -1
+q: $f(x) = (<b> <+s*a>x)^2$, so $f'(x) = ? \times (<b> <+s*a>x)$
+answer: <2*s*a>
+hint: $2 \times u'$, with $u' = <s*a>$.
+solution:
+- $2 \times <~s*a> = <2*s*a>$.
+- $f'(x) = <2*s*a>(<b> <+s*a>x)$.
+
+rung: At a point
+with: a = 2..4, b = 1..9, n = 1..3, b != a*n
+q: $f(x) = (<b> - <a>x)^2$. Compute $f'(<n>)$.
+answer: <-2*a*(b-a*n)>
+hint: At $x = <n>$ the block is worth $<b> - <a*n> = <b-a*n>$.
+hint: $f'(x) = 2 \times (<b> - <a>x) \times (-<a>)$.
+solution:
+- $f'(x) = -<2*a>(<b> - <a>x)$.
+- $f'(<n>) = -<2*a> \times <~b-a*n> = <-2*a*(b-a*n)>$.
+
 == choice 4
 q: What is the derivative of $(3 - 2a)^2$?
 - [ ] $2(3 - 2a)$
 - [x] $-4(3 - 2a)$
 - [ ] $(3 - 2a)$
 - [ ] $-2$
-hint: Block: $u = 3 - 2a$. What is $u'$?
+hint: Block: $u = 3 - 2a$. By how much does it change when $a$ takes one step?
 why: $u' = -2$, so $2 \cdot (3 - 2a) \cdot (-2) = -4(3 - 2a)$.
 
 == number 5

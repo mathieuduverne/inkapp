@@ -10,30 +10,35 @@ minutes: 10
 title: Moyenne simple
 q: Calcule la moyenne de $12$, $7$, $10$, $13.5$, $10.5$, $8.5$, $13$ et $4.5$.
 answer: 9.875
+hint: Additionne les huit valeurs, puis divise par $8$.
 why: Somme : $79$, divisée par $8$ : $9.875$.
 
 == number e2
 title: Écarts à la moyenne
 q: Avec une moyenne de $10$, un professeur note l'écart « $+7$ » pour la note $17$. Quel écart note-t-il pour la note $4.5$ ?
 answer: -5.5
+hint: L'écart : la note moins la moyenne.
 why: $4.5 - 10 = -5.5$.
 
 == number e3
 title: Tableau d'effectifs
 q: Valeurs $2, 3, 4, 5, 6, 7, 8$ avec les effectifs $5, 6, 0, 12, 10, 4, 3$. Quel est l'effectif total ?
 answer: 40
+hint: Additionne les effectifs, pas les valeurs.
 why: $5 + 6 + 0 + 12 + 10 + 4 + 3 = 40$.
 
 == number e4
 title: Tableau d'effectifs
 q: Même série : calcule la moyenne.
 answer: 5
+hint: $2$ revient $5$ fois : compte $2 \times 5$. Fais-le pour chaque valeur, additionne, puis divise par $40$.
 why: $\frac{2 \times 5 + 3 \times 6 + 5 \times 12 + 6 \times 10 + 7 \times 4 + 8 \times 3}{40} = \frac{200}{40} = 5$.
 
 == number e5
 title: Fréquence
 q: Dans une série de $25$ élèves, $3$ ont lu $2$ livres. Quelle est la fréquence de la valeur $2$ (en écriture décimale) ?
 answer: 0.12
+hint: $3$ sur $25$, en nombre décimal.
 why: $\frac{3}{25} = 0.12$.
 
 == choice e6
@@ -42,18 +47,21 @@ q: Les fréquences d'une série sont $0.2$, $0.35$, $a$ et $0.15$. Combien vaut 
 - [ ] $0.2$
 - [x] $0.3$
 - [ ] $0.7$
+hint: Toutes les fréquences réunies font $1$.
 why: La somme des fréquences vaut $1$ : $a = 1 - 0.7 = 0.3$.
 
 == number e7
 title: Avec les fréquences
 q: Une série prend les valeurs $10$, $20$ et $30$ avec les fréquences $0.5$, $0.3$ et $0.2$. Calcule sa moyenne.
 answer: 17
+hint: Chaque valeur fois sa fréquence, puis on additionne.
 why: $0.5 \times 10 + 0.3 \times 20 + 0.2 \times 30 = 5 + 6 + 6 = 17$.
 
 == number e8
 title: Centre de classe
 q: Quel est le centre de la classe $[150 ; 160[$ ?
 answer: 155
+hint: Le milieu : à mi-chemin entre $150$ et $160$.
 why: $\frac{150 + 160}{2} = 155$.
 
 == number e9
@@ -67,4 +75,5 @@ why: $0.15 \times 20 + 0.25 \times 40 + 0.1 \times 60 + 0.2 \times 80 + 0.1 \tim
 title: Retrouver une valeur
 q: Les notes d'un élève sont $12$, $15$ et $x$. Sa moyenne est $13$. Combien vaut $x$ ?
 answer: 12
+hint: Pars de la fin : pour une moyenne de $13$ sur trois notes, combien doit valoir le total ?
 why: La somme doit valoir $3 \times 13 = 39$, donc $x = 39 - 27 = 12$.

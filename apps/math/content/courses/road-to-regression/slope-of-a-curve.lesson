@@ -15,20 +15,45 @@ Good news: you only need the idea of a derivative and four rules. No more.
 title: The slope of a curve
 A line has the same slope everywhere. A curve does not: it can go up here and down there.
 
-The **derivative** $f'(a)$ is the slope of the curve at the point $a$. Picture the straight line that just touches the curve there (the *tangent*): its slope is $f'(a)$.
+Hold a ruler against the curve below at $a = 4$, so that it just touches it. Now take **one** step to the right, from $4$ to $5$: the ruler climbs from $4$ to $6$. It climbs by $2$.
+
+That number is the **derivative** at $a = 4$, written $f'(4) = 2$. The ruler has a name too: the *tangent*.
+figure:
+  axes 0 6 0 10
+  curve (x-3)^2 + 3
+  tangent (x-3)^2 + 3 at 4
+  point 4 4
+  point 5 6
+  xlabel a
+  ylabel f(a)
+  height 420
+
+== read height-or-slope
+title: $f(a)$ or $f'(a)$?
+Two numbers for the same point, and they say different things. Think of a car:
+- $f(a)$ is **where it is**: the height of the curve.
+- $f'(a)$ is **how fast it moves**: what the speedometer says.
+
+You can be very high and not climb at all, like a car parked on top of a mountain. There $f(a)$ is large and $f'(a) = 0$.
+figure:
+  boxes 3 3 | 1 1
+  top $f(a)$ | $f'(a)$
+  cells height | slope | where am I? | *do I climb?
+  height 200
+
+== choice 3
+q: Look at the marked point below, at $a = 4.5$. The curve goes up there. So $f'(4.5)$ is...
 figure:
   axes 0 6 0 10
   curve (x-3)^2 + 1
   tangent (x-3)^2 + 1 at 4.5
   xlabel a
-  ylabel f(a)
-
-== choice 3
-q: In the picture above, at $a = 4.5$ the curve goes up. So $f'(4.5)$ is...
+  height 200
 - [x] positive
 - [ ] negative
 - [ ] zero
-why: The tangent rises from left to right, so its slope is positive.
+hint: Walk along the curve from left to right. Do you climb?
+why: The ruler rises from left to right: at each step it climbs, so its slope is positive.
 
 == read 4
 title: Three cases
@@ -56,13 +81,74 @@ hint: Think of the marble: where does the floor become flat?
 why: At the bottom, the curve is flat, so its slope $f'(a)$ is zero.
 
 == choice 7
-q: The curve $f(a) = (a - 3)^2 + 1$ is shown above. Where is its minimum?
+q: The marble rolls in the bowl below. At which $a$ does it stop?
+figure:
+  axes 0 6 0 6
+  curve (x-3)^2 + 1
+  xlabel a
+  ylabel f(a)
+  height 200
 - [ ] $a = 1$
 - [x] $a = 3$
 - [ ] $a = 0$
-- [ ] $a = 4$
-hint: $(a - 3)^2$ is a square, so it is never negative. When is it zero?
-why: $(a - 3)^2$ is smallest (zero) when $a = 3$. There $f(3) = 1$ and the curve is flat.
+hint: Find the bottom of the bowl, then go straight down to the horizontal axis.
+why: The bottom is above $a = 3$: there the floor is flat, $f'(3) = 0$. The number $1$ is the height of the bottom, $f(3) = 1$.
+
+== ladder practice
+title: Reading the slope on a curve
+
+rung: Up, down or flat?
+with: s = -1..1, x0 = 3+s
+q: What is the curve doing at the marked point?
+figure:
+  axes 0 6 0 6
+  xlabel x
+  ylabel y
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at <x0>
+  height 185
+- [s > 0] It goes up: $f'(<x0>)$ is positive
+- [s < 0] It goes down: $f'(<x0>)$ is negative
+- [s == 0] It is flat: $f'(<x0>) = 0$
+hint: Walk along the curve, from left to right.
+solution:
+- That is the slope of the line touching the curve: up $+$, down $-$, bottom $0$.
+
+rung: Height or slope?
+with: a = 2..9, h = 2..9, s = 2..9, h != s
+q: At $x = <a>$ a curve is at height $<h>$ and goes up at a rate of $<s>$ for $1$. What is $f'(<a>)$?
+answer: <s>
+hint: $f(<a>)$ is where you are. $f'(<a>)$ is how fast you climb.
+solution:
+- $f(<a>) = <h>$: the height.
+- $f'(<a>) = <s>$: the slope, like the speed on a dial.
+
+rung: Count the squares
+with: m = 1 | 2, a = 2
+q: The straight line touches the curve at $A$. Going $1$ to the right on this line, how much do you go up?
+figure:
+  axes 0 5 0 7
+  xlabel x
+  ylabel y
+  curve 0.5*(x-2)^2 + <m>*(x-2) + 2
+  line <2-2*m> <m>
+  point 2 2 A
+  point 3 <2+m>
+  height 350
+answer: <m>
+hint: Start from $A$: height $2$ at $x = 2$. Where is the line at $x = 3$?
+solution:
+- At $x = 3$ the line is at height $<2+m>$: it went up by $<m>$, so $f'(2) = <m>$.
+
+rung: Follow the tangent
+with: a = 1..5, h = 1..9, s = 2..5, d = 2..3
+q: $f(<a>) = <h>$ and $f'(<a>) = <s>$. How high is the tangent at $x = <a+d>$?
+answer: <h+s*d>
+hint: Start at height $<h>$ and take $<d>$ steps to the right: $<s>$ up each time.
+solution:
+- $<d> \times <s> = <s*d>$.
+- $<h> + <s*d> = <h+s*d>$.
+- With letters: $y = f(a) + f'(a)(x - a)$. You have just used it.
 
 == write 8
 q: Sketch a bowl-shaped curve on the paper. Mark a point where $f' < 0$, a point where $f' > 0$, and the point where $f' = 0$.

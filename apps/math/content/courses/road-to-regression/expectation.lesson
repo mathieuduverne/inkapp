@@ -28,6 +28,7 @@ Notice: $3.5$ is not even a possible roll. An expectation is a *long-run average
 == number 4
 q: A game pays $0$, $10$ or $20$ euros, each with the same chance. What is the expected gain?
 answer: 10
+hint: Three equal chances: it is the plain mean of $0$, $10$ and $20$.
 why: $(0 + 10 + 20) / 3 = 10$.
 
 == read 5
@@ -45,6 +46,7 @@ why: $3 \cdot 2 - 2 \cdot (-1) + 1 = 6 + 2 + 1 = 9$.
 == number 7
 q: $E[X] = 5$. What is $E[X - 5]$?
 answer: 0
+hint: Every value goes down by $5$. What does the mean do?
 why: $E[X] - 5 = 0$. Subtracting the mean gives something centred on zero.
 
 == read 8
@@ -58,4 +60,5 @@ q: An estimate is *unbiased* when...
 - [x] its expectation equals the true value
 - [ ] it is always exactly right
 - [ ] its variance is zero
+hint: Think of darts: one can miss, but where are they centred?
 why: Unbiased means "right on average", like darts centred on the target, even if each throw misses a little.

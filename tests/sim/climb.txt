@@ -1,0 +1,20 @@
+# An exercise that climbs, in the full demo (tests/run_sim.sh): one rung up,
+# a miss that goes back down, then to the top.
+tap 600 1394
+tap 600 940
+shot 47-climb-start
+# 2 + 3 = 5: the next rung opens
+tap 300 400
+tap 476 1154
+tap 1100 1456
+shot 48-climb-right
+tap 1080 1610
+# 1 is wrong, three times: a hint, then the solution
+tap 300 400
+tap 164 1305
+tap 1100 1456
+tap 1100 1456
+tap 1100 1456
+shot 49-climb-missed
+tap 1080 1610
+# leave in the middle: the tour goes on in climb-2.txt

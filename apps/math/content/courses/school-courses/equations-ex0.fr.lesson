@@ -1,0 +1,135 @@
+# Écrit pour cette application.
+id: equations-ex0
+title: Pas à pas : équations
+see: school-courses/equations
+summary: Défaire une chose à la fois
+minutes: 14
+
+== ladder solve
+title: Trouve x
+
+rung: Qu'a-t-on ajouté ?
+with: x1 = 2..12, a = 2..9
+q: $x + <a> = <x1+a>$. Combien vaut $x$ ?
+figure:
+  bar 1 0 $x + <a>$
+  bar 1 1 $<x1+a>$
+  height 200
+answer: <x1>
+hint: Enlève $<a>$ des deux côtés.
+solution:
+- $x = <x1+a> - <a> = <x1>$.
+- Vérifie : $<x1> + <a> = <x1+a>$.
+
+rung: Qu'a-t-on multiplié ?
+with: x1 = 2..12, a = 2..9
+q: $<a>x = <a*x1>$. Combien vaut $x$ ?
+figure:
+  bar <a> 1 $<a*x1>$
+  height 150
+answer: <x1>
+hint: $<a>x$, c'est $<a>$ parts égales. Combien vaut une part ?
+solution:
+- $x = <a*x1> \div <a> = <x1>$.
+
+rung: Deux étapes
+with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
+q: $<a>x + <b> = <c>$. Combien vaut $x$ ?
+answer: <x1>
+hint: D'abord le $+<b>$ : enlève $<b>$ des deux côtés.
+hint: $<a>x = <a*x1>$. Maintenant, divise.
+solution:
+- $<a>x = <c> - <b> = <a*x1>$.
+- $x = <a*x1> \div <a> = <x1>$.
+- Vérifie : $<a> \times <x1> + <b> = <c>$.
+
+rung: Un moins devant x
+with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
+q: $<b> - <*a>x = <c>$. Combien vaut $x$ ?
+answer: <x1>
+hint: Ajoute $<*a>x$ des deux côtés : le signe moins disparaît.
+hint: $<b> = <c> + <*a>x$.
+solution:
+- $<b> = <c> + <*a>x$.
+- $<*a>x = <b> - <c> = <a*x1>$.
+- $x = <x1>$.
+
+rung: x des deux côtés
+with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
+q: $<a>x + <b> = <c>x + <d>$. Combien vaut $x$ ?
+answer: <x1>
+hint: Enlève $<c>x$ des deux côtés, pour n'avoir $x$ que d'un côté.
+hint: $<a-c>x + <b> = <d>$.
+solution:
+- $<a-c>x + <b> = <d>$.
+- $<a-c>x = <d-b>$.
+- $x = <x1>$.
+
+== ladder zero
+title: Quand un produit vaut zéro
+
+rung: Comment peut-il valoir zéro ?
+with: k = 2..9
+q: Tu sais que $<k> \times \text{quelque chose} = 0$. Combien vaut ce quelque chose ?
+answer: 0
+hint: $<k>$ sacs ne pèsent rien en tout. Combien pèse un sac ?
+solution:
+- $<k>$ n'est pas nul. La seule façon d'obtenir $0$, c'est de multiplier par $0$.
+
+rung: La parenthèse est ce quelque chose
+with: k = 2..9, a = 1..9
+q: $<k>(x - <a>) = 0$. Combien vaut $x$ ?
+answer: <a>
+hint: $<k>$ n'est pas nul, donc c'est la parenthèse : $x - <a> = 0$.
+solution:
+- $x - <a> = 0$.
+- $x = <a>$. Vérifie : $<k> \times (<a> - <a>) = <k> \times 0 = 0$.
+
+rung: Un moins devant ne change rien
+with: k = 2..9, b = 2..5, x1 = 2..6, a = b*x1
+q: $-<k>(<a> - <b>x) = 0$. Combien vaut $x$ ?
+answer: <x1>
+hint: $-<k>$ n'est pas nul. Donc, qui l'est ?
+hint: $<a> - <b>x = 0$.
+solution:
+- La parenthèse est nulle : $<a> - <b>x = 0$. On ne développe pas.
+- $<b>x = <a>$.
+- $x = <a> \div <b> = <x1>$.
+
+rung: Deux parenthèses, deux réponses
+with: a = 1..9, b = 1..9
+q: $(x - <a>)(x + <b>) = 0$ a deux solutions. Donne celle qui est négative.
+answer: <-b>
+hint: Soit la première parenthèse est nulle, soit la seconde.
+solution:
+- $x - <a> = 0$ donne $x = <a>$.
+- $x + <b> = 0$ donne $x = -<b>$.
+
+== ladder letters
+title: Des lettres comme des nombres
+
+rung: Avec des nombres
+with: n = 2..9, m = 2..9
+q: $<n*m> = <n> \times a$. Combien vaut $a$ ?
+answer: <m>
+hint: Divise les deux côtés par $<n>$.
+solution:
+- $a = \frac{<n*m>}{<n>} = <m>$.
+
+rung: Une lettre à la place
+with: k = 2..9
+q: $S = <k> \times a$. Que vaut $a$ ?
+- [x] $a = \frac{S}{<k>}$
+- [ ] $a = S - <k>$
+- [ ] $a = <k>S$
+hint: Fais exactement comme avec un nombre : divise par $<k>$.
+why: En divisant les deux côtés par $<k>$, $a$ reste seul : $a = \frac{S}{<k>}$. $S$ est juste un nombre qu'on n'a pas encore choisi.
+
+rung: Enlever un bloc
+with: k = 2..9
+q: $b + <k>c = d$. Que vaut $b$ ?
+- [x] $b = d - <k>c$
+- [ ] $b = d + <k>c$
+- [ ] $b = \frac{d}{<k>c}$
+hint: Pour retirer $<k>c$ à gauche, enlève-le des deux côtés.
+why: Comme $b + 6 = 10$, où $b = 10 - 6$. Ici le $6$ s'appelle $<k>c$ : $b = d - <k>c$.

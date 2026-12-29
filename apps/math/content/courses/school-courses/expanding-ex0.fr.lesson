@@ -1,0 +1,153 @@
+# Écrit pour cette application.
+id: expanding-ex0
+title: Pas à pas : développer et factoriser
+see: school-courses/expanding
+summary: Les rectangles d'abord, les lettres ensuite
+minutes: 16
+
+== ladder dist
+title: Une parenthèse
+
+rung: Avec des nombres
+with: k = 3..9, b = 1..9
+q: Le rectangle en dessous est coupé en deux. $<k> \times <10+b> = <k> \times 10 + <k> \times <b> = ?$
+figure:
+  boxes 5 2.5 | 2
+  top $10$ | $<b>$
+  left $<k>$
+  cells $<10*k>$ | *$<k*b>$
+  height 280
+answer: <k*(10+b)>
+hint: Ajoute les deux aires : $<10*k>$ et $<k*b>$.
+solution:
+- $<k> \times 10 = <10*k>$, $<k> \times <b> = <k*b>$.
+- $<10*k> + <k*b> = <k*(10+b)>$.
+
+rung: Avec une lettre
+with: k = 2..9, b = 2..9
+q: $<k>(x + <b>) = <k>x + ?$
+figure:
+  boxes 5 2.5 | 2
+  top $x$ | $<b>$
+  left $<k>$
+  cells $<k>x$ | *?
+  height 280
+answer: <k*b>
+hint: C'est l'aire du morceau gris en dessous : $<k>$ fois $<b>$.
+solution:
+- $<k>$ multiplie les deux morceaux : $<k> \times x$ et $<k> \times <b> = <k*b>$.
+
+rung: Avec un moins dedans
+with: k = 2..6, a = 2..5, b = 2..9
+q: $<k>(<a>x - <b>) = <k*a>x + ?$ N'oublie pas le signe.
+answer: <-k*b>
+hint: Le second morceau est $-<b>$ : multiplie-le avec son signe.
+solution:
+- $<k> \times (-<b>) = <-k*b>$.
+- Donc $<k>(<a>x - <b>) = <k*a>x - <k*b>$.
+
+rung: Un moins devant aussi
+with: k = 2..6, a = 2..5, b = 2..9
+q: $-<k>(<b> - <a>x) = -<k*b> + ?\,x$
+answer: <k*a>
+hint: Multiplie $-<k>$ par $-<a>x$.
+solution:
+- $(-<k>) \times (-<a>) = <k*a>$ : deux signes moins donnent plus.
+- $-<k>(<b> - <a>x) = -<k*b> + <k*a>x$.
+
+== ladder square
+title: Le carré d'une somme
+
+rung: Avec des nombres
+with: a = 2..6, b = 1..5, a != b
+q: Le grand carré en dessous a pour côté $<a> + <b>$. Quelle est son aire totale ?
+figure:
+  boxes 4 2.4 | 4 2.4
+  top $<a>$ | $<b>$
+  left $<a>$ | $<b>$
+  cells $<a*a>$ | *$<a*b>$ | *$<a*b>$ | $<b*b>$
+  height 320
+answer: <(a+b)^2>
+hint: Ajoute les quatre morceaux.
+solution:
+- $<a*a> + <a*b> + <a*b> + <b*b> = <(a+b)^2>$.
+- Vérifie : $(<a> + <b>)^2 = <a+b>^2 = <(a+b)^2>$. Sans les deux morceaux gris, il manquerait $<2*a*b>$.
+
+rung: Les deux morceaux gris
+with: b = 2..9
+q: $(x + <b>)^2 = x^2 + ?\,x + <b*b>$
+figure:
+  boxes 4 2.4 | 4 2.4
+  top $x$ | $<b>$
+  left $x$ | $<b>$
+  cells $x^2$ | *$<b>x$ | *$<b>x$ | $<b*b>$
+  height 320
+answer: <2*b>
+hint: Chaque morceau gris vaut $<b>x$, et il y en a deux.
+solution:
+- $<b>x + <b>x = <2*b>x$.
+- $(x + <b>)^2 = x^2 + <2*b>x + <b*b>$.
+
+rung: Avec un moins
+with: b = 2..9
+q: $(x - <b>)^2 = x^2 + ?\,x + <b*b>$ Attention au signe.
+answer: <-2*b>
+hint: Encore deux morceaux, chacun vaut $-<b>x$.
+solution:
+- $-<b>x - <b>x = <-2*b>x$.
+- Le dernier est $(-<b>) \times (-<b>) = +<b*b>$.
+
+rung: Un nombre devant x
+with: a = 2..5, b = 1..6
+q: $(<a>x + <b>)^2 = ?\,x^2 + <2*a*b>x + <b*b>$
+answer: <a*a>
+hint: Le premier carré a pour côté $<a>x$ : son aire est $<a>x \times <a>x$.
+solution:
+- $<a>x \times <a>x = <a*a>x^2$. Le $<a>$ est au carré aussi.
+
+rung: Le terme du milieu, seul
+with: a = 2..5, b = 2..6
+q: Dans $(<a>x - <b>)^2$, quel est le nombre devant $x$ ?
+answer: <-2*a*b>
+hint: Deux fois le produit des deux morceaux, $<a>x$ et $-<b>$.
+solution:
+- $2 \times <a>x \times (-<b>) = <-2*a*b>x$.
+- $(<a>x - <b>)^2 = <a*a>x^2 - <2*a*b>x + <b*b>$.
+
+== ladder factor
+title: Le chemin inverse
+
+rung: Trouve le nombre commun
+with: k = 2..9, b = 2..9
+q: $<k>x + <k*b> = <k>(x + ?)$
+answer: <b>
+hint: $<k> \times ? = <k*b>$
+solution:
+- $<k*b> \div <k> = <b>$.
+- Vérifie en développant : $<k>(x + <b>) = <k>x + <k*b>$.
+
+rung: Il est dans les deux
+with: k = 3 | 5 | 7, a = 2..4, b = 3 | 5 | 7, gcd(a,b) == 1
+q: Quel nombre peut-on sortir de $<k*a>x + <k*b>$ ? (le plus grand)
+answer: <k>
+hint: Quel nombre divise à la fois $<k*a>$ et $<k*b>$ ?
+solution:
+- $<k*a> = <k> \times <a>$, $<k*b> = <k> \times <b>$.
+- $<k*a>x + <k*b> = <k>(<a>x + <b>)$.
+
+rung: Sortir x
+with: a = 2..9
+q: $x^2 - <a>x = x(x - ?)$
+answer: <a>
+hint: $x^2 = x \times x$ et $<a>x = <a> \times x$ : $x$ est dans les deux.
+solution:
+- $x \times x - <a> \times x = x(x - <a>)$.
+
+rung: Deux carrés
+with: a = 2..10
+q: $x^2 - <a*a> = (x + ?)(x - ?)$, deux fois le même nombre.
+answer: <a>
+hint: $<a*a>$ est le carré de quel nombre ?
+solution:
+- $<a*a> = <a>^2$.
+- $(x + <a>)(x - <a>) = x^2 - <a>x + <a>x - <a*a> = x^2 - <a*a>$.

@@ -1,86 +1,188 @@
 # D'après Sésamath, Manuel 2de (2014), chapitre G4 « Équations de droites »,
 # et Manuel Cycle 4 (2016), chapitre B3 « Fonctions ».
 # https://manuel.sesamath.net (CC BY-SA 2.0 fr / GNU FDL).
-# Modifications : extraits choisis, raccourcis et mis en cartes ; version anglaise traduite.
+# Modifications : réécrit en cartes avec nos propres exemples ; quelques exercices gardés ; version anglaise traduite.
 id: lines
 title: Cours : fonctions affines et droites
 summary: Fonction affine, équation réduite, coefficient directeur
-minutes: 12
+minutes: 18
 
-== read
-title: Fonctions affines
-Une **fonction** associe à un nombre un unique nombre. Si $f(a) = b$, $b$ est l'**image** de $a$ et $a$ est un **antécédent** de $b$.
+== read 1
+title: Une machine qui change $x$ en $y$
+Une **fonction** est une machine. Tu mets un nombre, un nombre en sort.
 
-Une fonction **affine** associe à $x$ le nombre $ax + b$. Si $b = 0$, elle est **linéaire** (proportionnalité) ; si $a = 0$, elle est **constante**.
+Prends $f(x) = 2x + 1$ : elle double, puis ajoute $1$. Tu mets $3$, il sort $7$. On écrit $f(3) = 7$.
+- $7$ est ce qui **sort** : c'est l'**image** de $3$.
+- $3$ est ce qui **entre** : c'est un **antécédent** de $7$.
+
+Avec des lettres, $f(a) = b$ dit la même chose : $a$ entre, $b$ sort. Donc $b$ est l'image de $a$.
+figure:
+  boxes 2 3 2 | 1
+  top entre | $f$ | sort
+  cells $3$ | *$\times 2$, puis $+ 1$ | $7$
+  height 200
 
 == number image
-q: $g(x) = 5x - 1$. Quel est l'antécédent de $14$ par $g$ ?
+q: $g(x) = 5x - 1$. Un nombre est entré, et $14$ est sorti. Quel nombre est entré ? (l'antécédent de $14$)
 answer: 3
-why: On résout $5x - 1 = 14$ : $5x = 15$, donc $x = 3$.
+hint: On cherche $x$ tel que $5x - 1 = 14$.
+hint: Reviens en arrière : ajoute $1$, puis divise par $5$.
+why: $5x - 1 = 14$, donc $5x = 15$, donc $x = 3$. Vérifie : $5 \times 3 - 1 = 14$.
 
-== read
-title: Équation réduite d'une droite
-Dans un repère, une droite :
-- **parallèle à l'axe des ordonnées** a une équation $x = c$ ;
-- **sinon**, elle a une **équation réduite** $y = mx + p$.
+== read axes
+title: $x$ sur le côté, $y$ vers le haut
+Un point a deux nombres. Pour $A(4; 2)$ :
+- le premier est $x$, l'**abscisse** : de combien on avance vers la **droite**. Ici $4$.
+- le second est $y$, l'**ordonnée** : de combien on **monte**. Ici $2$. On dira souvent sa *hauteur*.
 
-Un point appartient à la droite si et seulement si ses coordonnées vérifient l'équation.
+Toujours dans cet ordre : on marche, puis on monte. Si un nombre est négatif, on va à gauche, ou vers le bas.
+figure:
+  axes 0 6 0 5
+  xlabel x (abscisse)
+  ylabel y (ordonnée)
+  point 4 2 A
+  vline 4
+  hline 2
+  height 380
 
-$p$ est l'**ordonnée à l'origine** (là où la droite coupe l'axe des ordonnées) et $m$ est le **coefficient directeur**.
+== read 3
+title: Un taxi dessine une droite
+Un taxi coûte $4$ euros dès qu'on monte, puis $3$ euros par kilomètre. Après $x$ kilomètres, on paie
+$$y = 3x + 4$$
+- Pour $0$ km : $3 \times 0 + 4 = 4$. Pour $1$ km : $7$. Pour $2$ km : $10$.
+- Place ces points sur un dessin : ils sont sur une **droite**.
 
-== read
-title: Lire $m$ et $p$
+Toute droite qui n'est pas verticale s'écrit $y = mx + p$. Ici $m = 3$ et $p = 4$ :
+- $p$ est le **départ** : la hauteur quand $x = 0$. Son nom : l'*ordonnée à l'origine*.
+- $m$ est la **pente** : de combien $y$ monte quand $x$ avance de $1$. Son autre nom : le *coefficient directeur*.
+figure:
+  axes 0 4 0 14
+  xlabel km
+  ylabel euros
+  line 4 3
+  point 0 4 4
+  point 1 7 7
+  point 2 10 10
+  height 400
+
+== read words
+title: Les mots que tu vas croiser
+- $y = mx + p$ s'appelle une fonction **affine**. Le taxi en est une.
+- Si $p = 0$, il n'y a pas de départ à payer : $y = 3x$. Elle est **linéaire**, c'est la proportionnalité, et la droite passe par $0$.
+- Si $m = 0$, rien ne change : $y = 4$. Elle est **constante**, et la droite est plate.
+- Une droite verticale monte sans avancer. Elle n'a pas de pente, et on l'écrit $x = c$, par exemple $x = 2$.
+
+== read 4
+title: Lire $m$ et $p$ sur un dessin
+- **D'abord $p$.** Où la droite coupe-t-elle l'axe vertical ? À la hauteur $4$. Donc $p = 4$.
+- **Ensuite $m$.** On va d'un point à un autre. De $A$ à $B$, on avance de $6$ vers la droite et on **descend** de $4$. Pour un seul pas : $4 \div 6$, vers le bas.
+
+Donc $m = -\frac{4}{6} = -\frac{2}{3}$. Le signe moins dit que la droite descend.
+
+La droite est $y = -\frac{2}{3}x + 4$.
 figure:
   axes -1 7 -1 5
   xlabel x
   ylabel y
   line 4 -0.6667
   point 0 4 A
-  point 6 0
-- $p$ est l'ordonnée du point où la droite coupe l'axe des ordonnées : ici $p = 4$.
-- $m$ est l'accroissement de $y$ quand $x$ augmente de $1$. Ici, de $A(0;4)$ à $(6;0)$, $y$ baisse de $4$ quand $x$ avance de $6$ : $m = -\frac{4}{6} = -\frac{2}{3}$.
+  point 6 0 B
 
-La droite a pour équation $y = -\frac{2}{3}x + 4$.
+== read test
+title: Un point est-il sur la droite ?
+L'équation est une règle qui donne **la hauteur de la droite** pour chaque $x$. Tester un point demande donc un seul calcul :
+- on prend le $x$ du point ;
+- on calcule la hauteur de la droite à cet endroit ;
+- on la compare au $y$ du point. C'est égal : le point est sur la droite.
+
+Sur $y = 2x + 1$, on teste $B(3; 7)$ : la droite est à la hauteur $2 \times 3 + 1 = 7$. Oui. On teste $C(3; 5)$ : la droite est toujours à $7$, pas à $5$. Non, $C$ est sous la droite.
+figure:
+  axes 0 5 0 10
+  xlabel x
+  ylabel y
+  line 1 2
+  point 3 7 B
+  point 3 5 C
+  vline 3
+  height 380
 
 == choice belong
-q: Le point $A(1;4)$ appartient-il à la droite $y = 2x - 3$ ?
+q: Le point $A(1; 4)$ est-il sur la droite $y = 2x - 3$ ?
 - [ ] Oui
 - [x] Non
-why: $2 \times 1 - 3 = -1 \ne 4$.
+hint: Pour $A$, $x = 1$. À quelle hauteur est la droite à cet endroit ? Calcule $2 \times 1 - 3$.
+why: En $x = 1$, la droite est à la hauteur $2 \times 1 - 3 = -1$. Le point, lui, est à la hauteur $4$. Ce n'est pas pareil, donc $A$ n'est pas sur la droite.
 
-== read
-title: Équation par le calcul
-Pour deux points $(x_1;y_1)$ et $(x_2;y_2)$ avec $x_1 \ne x_2$ :
-$$m = \frac{y_2 - y_1}{x_2 - x_1}$$
-Puis on trouve $p$ en résolvant $y_1 = m x_1 + p$.
+== read 6
+title: Trouver $m$ avec deux points
+Une droite passe par $A(1; 3)$ et $B(3; 7)$. De combien monte-t-elle pour un seul pas ?
+- De $1$ à $3$, on a avancé de $2$.
+- De $3$ à $7$, on a monté de $4$.
+- Pour un pas : $4 \div 2 = 2$. Donc $m = 2$.
 
-Si $x_1 = x_2$, la droite est verticale, d'équation $x = x_1$.
+La formule dit exactement ça, monté divisé par avancé :
+$$m = \frac{y_B - y_A}{x_B - x_A} = \frac{7 - 3}{3 - 1} = 2$$
+Pars du même point en haut et en bas.
+figure:
+  axes 0 5 0 10
+  xlabel x
+  ylabel y
+  line 1 2
+  point 1 3 A
+  point 3 7 B
+  height 380
 
-== steps
-title: Méthode : la droite $(AB)$ avec $A(4;6)$ et $B(1;-2)$
-- $m = \frac{6 - (-2)}{4 - 1} = \frac{8}{3}$.
-- Avec $A$ : $6 = \frac{8}{3} \times 4 + p$, donc $p = 6 - \frac{32}{3} = -\frac{14}{3}$.
-- $(AB) : y = \frac{8}{3}x - \frac{14}{3}$.
+== read find-p
+title: Puis trouver $p$
+On connaît $m = 2$, donc la droite est $y = 2x + p$. Il manque le départ $p$, la hauteur en $x = 0$.
+
+$A(1; 3)$ est sur la droite, donc ses nombres doivent marcher dans l'équation. On les met dedans :
+$$3 = 2 \times 1 + p$$
+Donc $p = 3 - 2 = 1$, et la droite est $y = 2x + 1$.
+
+Ça se voit aussi : depuis $A$, fais un pas **en arrière**. Tu descends de $2$, de $3$ à $1$. Tu es en $x = 0$ : c'est le départ.
+
+== steps 7
+title: Le même chemin, avec des fractions : $A(4; 6)$ et $B(1; -2)$
+- De $B$ à $A$, avancé : $4 - 1 = 3$.
+- Monté : $6 - (-2) = 6 + 2 = 8$.
+- Pour un pas : $m = \frac{8}{3}$. Ça ne tombe pas juste, donc on garde la fraction.
+- La droite est $y = \frac{8}{3}x + p$. On y met $B$, ses nombres sont plus petits : $-2 = \frac{8}{3} \times 1 + p$.
+- $p = -2 - \frac{8}{3} = -\frac{6}{3} - \frac{8}{3} = -\frac{14}{3}$.
+- La droite est $y = \frac{8}{3}x - \frac{14}{3}$.
 
 == number slope
-q: Quel est le coefficient directeur de la droite passant par $A(-1;1)$ et $B(2;10)$ ?
+q: Quelle est la pente de la droite qui passe par $A(-1; 1)$ et $B(2; 10)$ ?
 answer: 3
-why: $m = \frac{10 - 1}{2 - (-1)} = \frac{9}{3} = 3$.
+hint: Monté : de $1$ à $10$. Avancé : de $-1$ à $2$.
+hint: De $-1$ à $2$, il y a $3$ pas : $2 - (-1) = 2 + 1$.
+why: Monté $10 - 1 = 9$, avancé $2 - (-1) = 3$. Pour un pas : $9 \div 3 = 3$.
 
-== read
-title: Points alignés
-Pour savoir si $C$ est sur la droite $(AB)$, on cherche l'équation de $(AB)$ puis on teste les coordonnées de $C$.
+== read 9
+title: Trois points sont-ils alignés ?
+On reprend $A(-1; 1)$ et $B(2; 10)$, avec un troisième point $C(30; 94)$. Trop loin pour le dessin, alors on calcule.
+- La pente est $m = 3$, tu viens de la trouver. Donc $y = 3x + p$.
+- Le départ : on met $A$ dedans, $1 = 3 \times (-1) + p$, c'est-à-dire $1 = -3 + p$. Donc $p = 4$.
+- La droite qui passe par $A$ et $B$ est $y = 3x + 4$.
+- On teste $C$ : en $x = 30$, la droite est à la hauteur $3 \times 30 + 4 = 94$. C'est exactement la hauteur de $C$.
 
-Avec $A(-1;1)$, $B(2;10)$ : $(AB) : y = 3x + 4$. Pour $C(30;94)$ : $3 \times 30 + 4 = 94$, donc $A$, $B$, $C$ sont alignés.
+Donc les trois points sont alignés.
 
-== read
-title: Le sens de la droite
-- $m > 0$ : la droite monte (la fonction affine est croissante).
-- $m < 0$ : elle descend (décroissante).
-- $m = 0$ : elle est horizontale, d'équation $y = p$.
+== read 10
+title: Ce que la pente dit au premier coup d'œil
+- $m > 0$ : chaque pas fait monter. La droite **monte**.
+- $m < 0$ : chaque pas fait descendre. La droite **descend**.
+- $m = 0$ : aucun pas ne change la hauteur. La droite est **plate**.
 
-Deux droites non verticales sont **parallèles** si et seulement si elles ont le même coefficient directeur.
+Deux droites de **même pente** montent au même rythme, donc elles ne se croisent jamais : elles sont **parallèles**. En dessous, $y = x + 1$ et $y = x + 3$ : même pente, seul le départ change.
+figure:
+  axes 0 5 0 8
+  xlabel x
+  ylabel y
+  line 1 1
+  line 3 1
+  height 360
 
-== read
+== read 11
 title: Source
 Ce cours est adapté du **Manuel Sésamath 2de** (2014), chapitre G4, et du **Manuel Sésamath Cycle 4** (2016), chapitre B3, écrits par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.

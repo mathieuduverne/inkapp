@@ -1,0 +1,147 @@
+# Écrit pour cette application.
+id: derivative-number-ex0
+title: Pas à pas : le nombre dérivé
+see: school-courses/derivative-number
+summary: Une vitesse, un pas plus petit, une pente
+minutes: 18
+
+== ladder rate
+title: D'une vitesse à une pente
+
+rung: Une vitesse moyenne
+with: v = 3..9, t = 2..5
+q: Une personne court $<v*t>$ mètres en $<t>$ secondes. Combien de mètres par seconde ?
+answer: <v>
+hint: Partage les mètres entre les secondes.
+solution:
+- $<v*t> \div <t> = <v>$.
+
+rung: Entre deux instants
+with: v = 2..9, t0 = 1..4, d = 1..3, p = 2..9
+q: À la seconde $<t0>$, elle est au mètre $<p>$. À la seconde $<t0+d>$, au mètre $<p+v*d>$. Quelle est sa vitesse entre les deux ?
+answer: <v>
+hint: Distance parcourue : $<p+v*d> - <p>$. Durée : $<t0+d> - <t0>$.
+solution:
+- Distance : $<v*d>$ m. Durée : $<d>$ s.
+- $\frac{<v*d>}{<d>} = <v>$.
+
+rung: Entre deux points d'une courbe
+with: a = 1..2, b = 3
+q: En dessous, $f(x) = x^2$. De $A(<a>; <a*a>)$ à $B(3; 9)$, de combien monte-t-on pour **un** pas à droite ?
+figure:
+  axes 0 4 0 11
+  xlabel x
+  ylabel y
+  curve x^2
+  line <-3*a> <a+3>
+  point <a> <a*a> A
+  point 3 9 B
+  height 350
+answer: <a+b>
+hint: Monté : $9 - <a*a>$. Avancé : $3 - <a>$. Divise.
+solution:
+- $\frac{9 - <a*a>}{3 - <a>} = \frac{<9-a*a>}{<3-a>} = <a+3>$.
+
+rung: Avec f(a) et f(b)
+with: a = 1..4, d = 1..4, b = a+d
+q: $f(x) = x^2$. Calcule $\frac{f(<b>) - f(<a>)}{<b> - <a>}$.
+answer: <a+b>
+hint: D'abord les hauteurs : $f(<b>) = <b*b>$ et $f(<a>) = <a*a>$.
+solution:
+- $<b*b> - <a*a> = <b*b-a*a>$, $<b> - <a> = <d>$.
+- $\frac{<b*b-a*a>}{<d>} = <a+b>$.
+
+== ladder step
+title: Un pas de plus en plus petit
+
+rung: Un pas de 1
+with: a = 1..6
+q: $f(x) = x^2$. Tu passes de $<a>$ à $<a+1>$. De combien monte $f$ ?
+answer: <2*a+1>
+hint: $<a+1>^2 - <a>^2$
+solution:
+- $<(a+1)^2> - <a*a> = <2*a+1>$, pour un pas de $1$ : rythme $<2*a+1>$.
+
+rung: Un pas de 0.1
+with: a = 1..6
+q: De $<a>$ à $<a+0.1>$, $x^2$ passe de $<a*a>$ à $<(a+0.1)^2>$. Divise le changement par le pas $0.1$.
+answer: <2*a+0.1>
+tolerance: 0.0005
+hint: Le changement est $<(a+0.1)^2-a*a>$.
+hint: Diviser par $0.1$, c'est multiplier par $10$.
+solution:
+- $<(a+0.1)^2> - <a*a> = <(a+0.1)^2-a*a>$.
+- $<(a+0.1)^2-a*a> \div 0.1 = <2*a+0.1>$.
+
+rung: De quel nombre s'approche-t-on ?
+with: a = 1..9
+q: Avec des pas de $1$, $0.1$, $0.01$, les rythmes sont $<2*a+1>$, $<2*a+0.1>$, $<2*a+0.01>$. De quel nombre s'approchent-ils ?
+answer: <2*a>
+hint: Que restera-t-il quand le petit bout aura fondu ?
+solution:
+- Ils s'approchent de $<2*a>$. C'est le nombre dérivé : $f'(<a>) = <2*a>$.
+
+rung: On appelle le pas h
+with: a = 2..9
+q: $h$ est juste le nom du pas. $(<a> + h)^2 - <a*a> = <2*a>h + h^2$. Divisé par $h$, cela donne $? + h$
+answer: <2*a>
+hint: Divise chaque morceau par $h$ : $\frac{<2*a>h}{h}$ et $\frac{h^2}{h}$.
+solution:
+- $\frac{<2*a>h}{h} = <2*a>$, $\frac{h^2}{h} = h$.
+- Avec $h = 0.1$, on retrouve $<2*a+0.1>$. Quand $h$ tend vers $0$, il reste $<2*a>$.
+
+== ladder tangent
+title: Lire la pente sur une courbe
+
+rung: Ça monte, ça descend ou c'est plat ?
+with: s = -1..1, x0 = 3+s
+q: Que fait la courbe au point marqué ?
+figure:
+  axes 0 6 0 6
+  xlabel x
+  ylabel y
+  curve (x-3)^2 + 1
+  tangent (x-3)^2 + 1 at <x0>
+  height 185
+- [s > 0] Elle monte : $f'(<x0>)$ est positif
+- [s < 0] Elle descend : $f'(<x0>)$ est négatif
+- [s == 0] Elle est plate : $f'(<x0>) = 0$
+hint: Marche sur la courbe, de gauche à droite.
+solution:
+- C'est la pente de la droite qui touche la courbe : montée $+$, descente $-$, fond $0$.
+
+rung: Hauteur ou pente ?
+with: a = 2..9, h = 2..9, s = 2..9, h != s
+q: En $x = <a>$, une courbe est à la hauteur $<h>$ et monte au rythme de $<s>$ pour $1$. Combien vaut $f'(<a>)$ ?
+answer: <s>
+hint: $f(<a>)$ dit où tu es. $f'(<a>)$ dit à quelle vitesse tu montes.
+solution:
+- $f(<a>) = <h>$ : la hauteur.
+- $f'(<a>) = <s>$ : la pente, comme la vitesse sur un compteur.
+
+rung: Compte les carreaux
+with: m = 1 | 2, a = 2
+q: La droite touche la courbe en $A$. En avançant de $1$ sur cette droite, de combien monte-t-on ?
+figure:
+  axes 0 5 0 7
+  xlabel x
+  ylabel y
+  curve 0.5*(x-2)^2 + <m>*(x-2) + 2
+  line <2-2*m> <m>
+  point 2 2 A
+  point 3 <2+m>
+  height 350
+answer: <m>
+hint: Pars de $A$ : hauteur $2$ en $x = 2$. Où est la droite en $x = 3$ ?
+solution:
+- En $x = 3$ la droite est à la hauteur $<2+m>$ : elle a monté de $<m>$, donc $f'(2) = <m>$.
+
+rung: Suis la tangente
+with: a = 1..5, h = 1..9, s = 2..5, d = 2..3
+q: $f(<a>) = <h>$ et $f'(<a>) = <s>$. À quelle hauteur est la tangente en $x = <a+d>$ ?
+answer: <h+s*d>
+hint: Pars de la hauteur $<h>$ et fais $<d>$ pas à droite : $<s>$ de plus à chaque fois.
+solution:
+- $<d> \times <s> = <s*d>$.
+- $<h> + <s*d> = <h+s*d>$.
+- Avec des lettres : $y = f(a) + f'(a)(x - a)$. Tu viens de t'en servir.

@@ -7,26 +7,33 @@ see: school-courses/derivative-functions
 
 == read 1
 title: Règle 4 : le carré d'un bloc
-Quand toute une expression (un « bloc » $u$) est mise au carré :
-$$(u^2)' = 2 \cdot u \cdot u'$$
-En mots : **deux fois le bloc, fois la dérivée de ce qu'il y a dedans**.
+Tu sais que $a^2$ a pour pente $2a$. Mais $(7 - 2a)^2$ ? Cette fois, c'est toute une expression qui est au carré. On l'appelle un **bloc**, $u$.
 
-C'est la règle la plus importante du cours : tous les calculs de moindres carrés l'utilisent.
+La pente vaut **deux fois le bloc, fois la vitesse du bloc** :
+$$(u^2)' = 2 \cdot u \cdot u'$$
+La vitesse $u'$ dit de combien le bloc change quand $a$ fait un pas. Ici, $7 - 2a$ baisse de $2$ à chaque pas, donc $u' = -2$.
+
+On apprend cette règle pour une seule raison : en régression, chaque erreur est un bloc, et chaque erreur est mise au carré.
 
 == steps why-block
-title: D'où vient la règle
-- On reprend le carré qui grandit, mais son côté est maintenant le bloc $u$.
-- On bouge $a$ d'un tout petit $h$. Le bloc ne bouge pas de $h$, mais de $u' \times h$ : c'est ce que dit sa pente $u'$.
-- Le carré de côté $u$ gagne deux bandes de longueur $u$ et de largeur $u'h$. Le coin est trop petit pour compter.
-- Son aire change de $2 \times u \times u'h$. Divisé par $h$ : $2 \cdot u \cdot u'$.
-- Avant, le bloc était $a$ lui-même, avec $u' = 1$ : on retrouve $2a$.
+title: D'où vient la règle ? Avec des nombres
+- On prend le bloc $u = 7 - 2a$ en $a = 1$. Il vaut $5$, et son carré $25$.
+- On bouge $a$ d'un tout petit $0.01$. Le bloc devient $7 - 2.02 = 4.98$. Il a bougé de $-0.02$ : **deux fois plus** que $a$, et vers le bas.
+- Son carré devient $4.98^2 = 24.8004$. Il a changé de $-0.1996$.
+- On divise par le pas : $-0.1996 \div 0.01 = -19.96$, tout près de $-20$.
+- La règle dit $2 \times 5 \times (-2) = -20$. C'est pareil.
+- Sans $u'$, on aurait trouvé $+10$ : même le signe serait faux.
+- En image : le carré de côté $u$ gagne deux bandes. Chacune a pour longueur $u$ et pour largeur $u' \times$ le pas.
 
 == steps 2
 title: Exemple : $f(a) = (7 - 2a)^2$
 - Le bloc : $u = 7 - 2a$.
-- Sa dérivée : $u' = -2$ (le $7$ est une constante, il disparaît).
-- On applique la règle : $f'(a) = 2 \cdot (7 - 2a) \cdot (-2) = -4(7 - 2a)$.
-- Minimum : $-4(7 - 2a) = 0 \iff a = 3.5$.
+- Sa vitesse : $u' = -2$. Le $7$ ne bouge pas, et $-2a$ baisse de $2$ à chaque pas.
+- Deux fois le bloc, fois sa vitesse : $f'(a) = 2 \cdot (7 - 2a) \cdot (-2)$.
+- On regroupe les nombres, $2 \times (-2) = -4$ : $f'(a) = -4(7 - 2a)$.
+- Le point le plus bas est là où la pente est nulle : $-4(7 - 2a) = 0$.
+- $-4$ n'est pas nul, donc c'est la parenthèse qui l'est : $7 - 2a = 0$.
+- $2a = 7$, donc $a = 3.5$.
 
 == steps check-block
 title: Vérifions autrement
@@ -41,13 +48,51 @@ La dérivée de $(7 - 2a)^2$ n'est **pas** $2(7 - 2a)$. Il manque le facteur $u'
 
 En régression, $u'$ vaut en général $-1$ ou $-x_i$. C'est de là que viennent tous les signes moins.
 
+== ladder practice
+title: Le carré d'un bloc
+
+rung: À quelle vitesse va le bloc ?
+with: a = 2..9, b = 1..9, s = 1 | -1
+q: Le bloc est $u = <b> <+s*a>x$. Quand $x$ avance de $1$, de combien change le bloc ? C'est $u'$.
+answer: <s*a>
+hint: $<b>$ ne bouge pas. Seul $<s*a>x$ bouge.
+solution:
+- $u' = <s*a>$.
+
+rung: Deux fois le bloc, fois sa vitesse
+with: a = 2..6, b = 1..9
+q: $f(x) = (<a>x + <b>)^2$, donc $f'(x) = 2 \times (<a>x + <b>) \times ?$
+answer: <a>
+hint: Le nombre qui manque est la vitesse du bloc, $u'$.
+solution:
+- Le bloc $<a>x + <b>$ avance $<a>$ fois plus vite que $x$ : $u' = <a>$.
+
+rung: Regroupe les nombres
+with: a = 2..6, b = 1..9, s = 1 | -1
+q: $f(x) = (<b> <+s*a>x)^2$, donc $f'(x) = ? \times (<b> <+s*a>x)$
+answer: <2*s*a>
+hint: $2 \times u'$, avec $u' = <s*a>$.
+solution:
+- $2 \times <~s*a> = <2*s*a>$.
+- $f'(x) = <2*s*a>(<b> <+s*a>x)$.
+
+rung: En un point
+with: a = 2..4, b = 1..9, n = 1..3, b != a*n
+q: $f(x) = (<b> - <a>x)^2$. Calcule $f'(<n>)$.
+answer: <-2*a*(b-a*n)>
+hint: En $x = <n>$, le bloc vaut $<b> - <a*n> = <b-a*n>$.
+hint: $f'(x) = 2 \times (<b> - <a>x) \times (-<a>)$.
+solution:
+- $f'(x) = -<2*a>(<b> - <a>x)$.
+- $f'(<n>) = -<2*a> \times <~b-a*n> = <-2*a*(b-a*n)>$.
+
 == choice 4
 q: Quelle est la dérivée de $(3 - 2a)^2$ ?
 - [ ] $2(3 - 2a)$
 - [x] $-4(3 - 2a)$
 - [ ] $(3 - 2a)$
 - [ ] $-2$
-hint: Bloc : $u = 3 - 2a$. Combien vaut $u'$ ?
+hint: Bloc : $u = 3 - 2a$. De combien change-t-il quand $a$ fait un pas ?
 why: $u' = -2$, donc $2 \cdot (3 - 2a) \cdot (-2) = -4(3 - 2a)$.
 
 == number 5

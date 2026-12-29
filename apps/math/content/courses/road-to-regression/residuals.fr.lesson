@@ -32,6 +32,7 @@ why: $\hat{y} = 7.3$, donc $e = 8 - 7.3 = 0.7$. Le point est un peu au-dessus de
 == number 4
 q: Même droite, point $(5, 8)$. Quel est le résidu ?
 answer: -0.6
+hint: D'abord la hauteur de la droite en $x = 5$. Puis vérité moins prédiction.
 why: $\hat{y} = 2.1 + 6.5 = 8.6$, donc $e = 8 - 8.6 = -0.6$ : le point est sous la droite.
 
 == read 5
@@ -45,6 +46,7 @@ q: Comment empêcher les résidus positifs et négatifs de s'annuler ?
 - [ ] Ignorer les négatifs
 - [x] Les mettre au carré avant d'additionner
 - [ ] Les diviser par $n$
+hint: Qu'a-t-on fait aux erreurs pour qu'elles ne soient jamais négatives ?
 why: Les carrés ne sont jamais négatifs, donc rien ne s'annule. C'est pour cela que la méthode s'appelle les **moindres carrés**.
 
 == read 7

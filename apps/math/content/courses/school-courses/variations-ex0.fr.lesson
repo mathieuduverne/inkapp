@@ -1,0 +1,92 @@
+# Écrit pour cette application.
+id: variations-ex0
+title: Pas à pas : variations et minimum
+see: school-courses/variations
+summary: Là où la pente est nulle
+minutes: 14
+
+== ladder sign
+title: Ce que dit la pente
+
+rung: Monter ou descendre
+with: v = 1..9, s = 1 | -1, a = 1..5
+q: $f'(<a>) = <s*v>$. Près de $x = <a>$, la courbe monte-t-elle ou descend-elle ?
+- [s > 0] Elle monte
+- [s < 0] Elle descend
+hint: Pente positive : on monte. Pente négative : on descend.
+solution:
+- Regarde seulement le signe de $<s*v>$. Sa taille dit si la courbe est raide.
+
+rung: Calcule d'abord la pente
+with: h = 2..6, n = 0..8, n != h
+q: $f'(x) = 2x - <2*h>$. Calcule $f'(<n>)$, puis réfléchis : la courbe monte-t-elle ici ?
+answer: <2*n-2*h>
+hint: $2 \times <n> - <2*h>$
+solution:
+- $2 \times <n> - <2*h> = <2*n-2*h>$.
+- Positif : elle monte. Négatif : elle descend.
+
+rung: De quel côté ?
+with: h = 2..6, a = 2..4
+q: $f'(x) = <a>x - <a*h>$. La courbe descend, puis monte. En quel $x$ tourne-t-elle ?
+answer: <h>
+hint: Elle tourne là où la pente est nulle : $<a>x - <a*h> = 0$.
+solution:
+- $<a>x = <a*h>$.
+- $x = <h>$.
+
+== ladder minimum
+title: Trouver le point le plus bas
+
+rung: Regarde le bol
+with: h = 1..4, k = 1..3
+q: Pose une bille dans le bol en dessous. En quel $x$ s'arrête-t-elle ?
+figure:
+  axes -1 6 0 8
+  xlabel x
+  ylabel y
+  curve (x-<h>)^2 + <k>
+  height 350
+answer: <h>
+hint: Elle s'arrête là où le sol est plat.
+solution:
+- Le fond est en $x = <h>$ : là, la pente est nulle.
+
+rung: La pente est donnée
+with: h = 1..9
+q: $f(x) = x^2 - <2*h>x$ et $f'(x) = 2x - <2*h>$. Où est le minimum ?
+answer: <h>
+hint: Résous $2x - <2*h> = 0$.
+solution:
+- $2x = <2*h>$.
+- $x = <h>$.
+
+rung: Trouve la pente toi-même
+with: a = 1..4, h = 1..6, c = 1..9
+q: Où est le minimum de $f(x) = <*a>x^2 - <2*a*h>x + <c>$ ?
+answer: <h>
+hint: D'abord $f'(x)$, terme à terme.
+hint: $f'(x) = <2*a>x - <2*a*h> = 0$.
+solution:
+- $f'(x) = <2*a>x - <2*a*h>$.
+- $<2*a>x = <2*a*h>$.
+- $x = <h>$.
+
+rung: Jusqu'où descend-elle ?
+with: h = 1..5, c = 1..9, m = c-h*h
+q: $f(x) = x^2 - <2*h>x + <c>$ est au plus bas en $x = <h>$. À quelle hauteur est-elle là ?
+answer: <m>
+hint: Mets $<h>$ dans $f$, pas dans $f'$.
+solution:
+- $<h>^2 - <2*h> \times <h> + <c>$
+- $= <h*h> - <2*h*h> + <c> = <m>$.
+
+rung: Le carré d'un bloc
+with: a = 2..5, h = 1..6, b = a*h
+q: Où est le minimum de $f(x) = (<b> - <a>x)^2$ ?
+answer: <h>
+hint: Un carré ne descend jamais sous $0$. Quand le bloc vaut-il $0$ ?
+solution:
+- $<b> - <a>x = 0$.
+- $x = <b> \div <a> = <h>$.
+- Avec la pente : $-<2*a>(<b> - <a>x) = 0$ dit la même chose.

@@ -19,16 +19,18 @@ title: Lire le point d'intersection
 q: Deux droites sont tracées. Quel est le $x$ de la solution ?
 figure:
   axes -1 6 -2 6
-  height 460
+  height 380
   line 5 -1
   line -1 0.5
 answer: 4
+hint: La solution est là où les droites se croisent. De là, descends tout droit jusqu'à l'axe des $x$.
 why: Elles se coupent en $(4; 1)$ : $y = 5 - x$ et $y = \frac{x}{2} - 1$ donnent toutes les deux $1$.
 
 == number e3
 title: Substitution
 q: $x = 3y$ et $x + y = 20$. Combien vaut $y$ ?
 answer: 5
+hint: Remplace $x$ par $3y$ dans la seconde ligne : $3y + y = 20$.
 why: $3y + y = 20$, donc $y = 5$ (et $x = 15$).
 
 == number e4
@@ -49,6 +51,7 @@ why: $2x = 14$, donc $x = 7$ et $y = 3 - 7 = -4$.
 title: Combiner
 q: $2x + 3y = 1$ et $-2x + y = 11$. Combien vaut $y$ ?
 answer: 3
+hint: Additionne les deux lignes : $2x$ et $-2x$ disparaissent.
 why: Les $x$ s'annulent : $4y = 12$. Puis $2x = 1 - 9$ et $x = -4$.
 
 == number e7

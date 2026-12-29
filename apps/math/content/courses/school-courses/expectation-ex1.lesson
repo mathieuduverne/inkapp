@@ -9,27 +9,32 @@ minutes: 12
 == number e1
 q: $X$ is the result of a fair six-sided die. Compute $E(X)$.
 answer: 3.5
+hint: The six faces are equally likely: it is their plain mean.
 why: $\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = \frac{21}{6} = 3.5$.
 
 == number e2
 q: $X$ takes the values $0$, $1$, $2$ with probabilities $0.5$, $0.3$, $0.2$. Compute $E(X)$.
 answer: 0.7
+hint: Each value times its probability, then add: $0 \times 0.5$, $1 \times 0.3$, $2 \times 0.2$.
 why: $0 + 0.3 + 0.4 = 0.7$.
 
 == number e3
 q: $X$ takes the values $1$, $2$, $3$ with probabilities $0.1$, $0.6$ and $p$. Find $p$.
 answer: 0.3
+hint: All the probabilities together make $1$.
 why: $1 - 0.1 - 0.6 = 0.3$.
 
 == number e4
 q: Same $X$. Compute $E(X)$.
 answer: 2.2
+hint: Each value times its probability: $1 \times 0.1$, $2 \times 0.6$, $3 \times 0.3$. Then add.
 why: $0.1 + 1.2 + 0.9 = 2.2$.
 
 == number e5
 title: Coin game
 q: Heads: you win $5$ euros. Tails: you lose $3$ euros. The coin is fair. What is the expected gain?
 answer: 1
+hint: A loss is a negative gain: $0.5 \times 5$ and $0.5 \times (-3)$.
 why: $0.5 \times 5 + 0.5 \times (-3) = 2.5 - 1.5 = 1$.
 
 == choice e6
@@ -38,25 +43,30 @@ q: A game is fair when...
 - [x] the expected gain is $0$
 - [ ] you can never lose
 - [ ] all outcomes have the same probability
+hint: Play a thousand times. In a fair game, how much richer or poorer are you?
 why: Fair: on average, nobody wins or loses money.
 
 == number e7
 q: $E(X) = 2$. Compute $E(5X + 1)$.
 answer: 11
+hint: Every value is multiplied by $5$, then $1$ is added. The mean follows.
 why: $5 \times 2 + 1 = 11$.
 
 == number e8
 q: $E(X) = 3$ and $E(Y) = -1$. Compute $E(X + Y)$.
 answer: 2
+hint: The mean of a sum is the sum of the means.
 why: $3 + (-1) = 2$.
 
 == number e9
 q: $E(X) = 7$. Compute $E(X - 7)$.
 answer: 0
+hint: Every value goes down by $7$. What does the mean do?
 why: $7 - 7 = 0$. Centring a variable (subtracting its mean) gives expectation $0$.
 
 == number e10
 title: Lottery
 q: A ticket costs $2$ euros. It wins $50$ euros with probability $0.02$, otherwise nothing. What is the expected net gain?
 answer: -1
+hint: First what you win on average, $0.02 \times 50$. Then take away the price of the ticket.
 why: $0.02 \times 50 - 2 = 1 - 2 = -1$ euro: on average you lose $1$ euro per ticket.

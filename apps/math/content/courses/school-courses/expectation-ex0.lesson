@@ -1,0 +1,72 @@
+# Written for this app.
+id: expectation-ex0
+title: Step by step: expectation
+see: school-courses/expectation
+summary: What you win on average
+minutes: 10
+
+== ladder average
+title: On average
+
+rung: Make it add up to 1
+with: a = 1..4, b = 1..4
+q: A game has three outcomes, with probabilities $<a/10>$, $<b/10>$ and $p$. What is $p$?
+answer: <1-a/10-b/10>
+hint: The three together make $1$.
+solution:
+- $1 - <a/10> - <b/10> = <1-a/10-b/10>$.
+
+rung: Play ten times
+with: k = 1..5, g = 2..9
+q: You win $<g>$ euros with probability $<k/10>$, otherwise nothing. In $10$ games you win about $<k>$ times. How much is that in all?
+answer: <k*g>
+hint: $<k>$ times $<g>$ euros.
+solution:
+- $<k> \times <g> = <k*g>$.
+- That is $<k*g/10>$ per game: this is the expectation.
+
+rung: Per game
+with: k = 1..9, g = 2..9
+q: You win $<g>$ euros with probability $<k/10>$, otherwise nothing. What is $E(X)$, the mean gain per game?
+answer: <k*g/10>
+hint: Probability times gain.
+solution:
+- $<k/10> \times <g> = <k*g/10>$.
+
+rung: Winning or losing
+with: k = 2..8, g = 2..9, l = 1..5
+q: You win $<g>$ euros with probability $<k/10>$ and lose $<l>$ euros with probability $<1-k/10>$. What is $E(X)$?
+answer: <k*g/10-l*(1-k/10)>
+tolerance: 0.004
+hint: A loss is a negative gain: $<k/10> \times <g> + <1-k/10> \times (-<l>)$.
+solution:
+- $<k/10> \times <g> = <k*g/10>$.
+- $<1-k/10> \times (-<l>) = <-l*(1-k/10)>$.
+- $<k*g/10> <+-l*(1-k/10)> = <k*g/10-l*(1-k/10)>$.
+
+== ladder linear
+title: Changing every gain
+
+rung: Add a gift
+with: m = 2..9, b = 1..5
+q: The mean gain is $<m>$ euros. Now everybody also gets $<b>$ euros at each game. New mean?
+answer: <m+b>
+hint: Every result moves up by $<b>$.
+solution:
+- $<m> + <b> = <m+b>$.
+
+rung: Double the gains
+with: m = 2..9, a = 2..5
+q: The mean gain is $<m>$ euros. All the gains are multiplied by $<a>$. New mean?
+answer: <a*m>
+hint: Every result is $<a>$ times bigger.
+solution:
+- $<a> \times <m> = <a*m>$.
+
+rung: Both, with letters
+with: m = 2..9, a = 2..5, b = 1..9
+q: $E(X) = <m>$. Compute $E(<a>X - <b>)$.
+answer: <a*m-b>
+hint: First times $<a>$, then minus $<b>$.
+solution:
+- $<a> \times <m> - <b> = <a*m-b>$.

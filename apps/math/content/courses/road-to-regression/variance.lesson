@@ -38,6 +38,7 @@ why: $\frac{4 + 1 + 0 + 1 + 4}{5} = \frac{10}{5} = 2$.
 q: What is the standard deviation of the same values? (2 decimals are enough)
 answer: sqrt(2)
 tolerance: 0.01
+hint: The square root of the variance you have just found.
 why: $\sigma = \sqrt{2} \approx 1.41$.
 
 == read 5
@@ -73,4 +74,5 @@ So big samples give precise answers. For the slope, the same kind of calculation
 == number 9
 q: Each measure has variance $\sigma^2 = 9$. What is the variance of the average of $n = 36$ measures?
 answer: 0.25
+hint: The variance of the mean is $\frac{\sigma^2}{n}$.
 why: $9 / 36 = 0.25$.
