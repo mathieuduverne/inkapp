@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 
 static SeqModel *g_math, *g_text;
@@ -25,6 +26,36 @@ static char      g_lang[8] = "en";
 static const char *g_engine = "";
 
 const char *recog_engine(void) { return g_engine; }
+
+/* ---- what was written, and what was read ---- */
+
+#define KEEP_BYTES (4 << 20) /* about 4,000 lines of writing */
+
+static char *g_keep;
+
+void recog_keep(const char *path)
+{
+	free(g_keep);
+	g_keep = path ? xstrdup(path) : NULL;
+}
+
+/* A conversion replaces the strokes with what was read: without this, a
+ * mistake could never be looked at, nor taught to a model. */
+static void keep(const char *kind, const RStroke *s, int ns, const char *read)
+{
+	if (!g_keep || ns <= 0) return;
+	struct stat st;
+	FILE       *f = fopen(g_keep, !stat(g_keep, &st) && st.st_size > KEEP_BYTES ? "w" : "a");
+	if (!f) return;
+	fprintf(f, "%s\t%s\t", kind, g_lang);
+	for (const char *c = read; *c; c++) fputc((unsigned char) *c < ' ' ? ' ' : *c, f);
+	for (int i = 0; i < ns; i++) {
+		fputc(i ? ';' : '\t', f);
+		for (int k = 0; k < s[i].n; k++) fprintf(f, "%s%.0f,%.0f", k ? " " : "", (double) s[i].pts[k].x, (double) s[i].pts[k].y);
+	}
+	fputc('\n', f);
+	fclose(f);
+}
 
 /* Models trained on the owner's own writing (tools/personal/) go in mine/,
  * beside the ones of the app: an update never touches them, and deleting the
@@ -293,7 +324,7 @@ static RStroke *reading_order(const RStroke *s, int ns)
 	return o;
 }
 
-char *recog_expression(const RStroke *s, int ns)
+static char *read_expression(const RStroke *s, int ns)
 {
 	g_engine = "symbols";
 	if (!g_math || ns <= 0) return recog_expression_symbols(s, ns);
@@ -312,7 +343,14 @@ char *recog_expression(const RStroke *s, int ns)
 	return tex;
 }
 
-int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
+char *recog_expression(const RStroke *s, int ns)
+{
+	char *tex = read_expression(s, ns);
+	keep("formula", s, ns, tex);
+	return tex;
+}
+
+static int read_text(const RStroke *s, int ns, RTextLine *out, int max)
 {
 	g_engine = "symbols";
 	if (!g_text) return recog_text_symbols(s, ns, out, max);
@@ -377,4 +415,18 @@ int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
 	free(ls);
 	free(line);
 	return written;
+}
+
+int recog_text(const RStroke *s, int ns, RTextLine *out, int max)
+{
+	int n = read_text(s, ns, out, max);
+	if (!g_keep) return n;
+	if (!n) keep("text", s, ns, "");
+	RStroke *line = xcalloc((size_t) MB_MAX(ns, 1), sizeof(RStroke));
+	for (int l = 0; l < n; l++) {
+		for (int i = 0; i < out[l].nstrokes; i++) line[i] = s[out[l].strokes[i]];
+		keep("text", line, out[l].nstrokes, out[l].text);
+	}
+	free(line);
+	return n;
 }

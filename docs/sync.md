@@ -35,7 +35,7 @@ From the inkapp list, Sync cannot turn Wi-Fi on: only Nickel does that, and we l
 
 | On the Kobo | In the repository |
 |---|---|
-| `.adds/mathlab/data/` | `mathlab/`: `ink/` (what you wrote under each card), `attempts.log`, `progress.txt`, `mastery.txt`, `runs/`, settings and logs |
+| `.adds/mathlab/data/` | `mathlab/`: `ink/` (what you wrote under each card), `attempts.log`, `progress.txt`, `mastery.txt`, `runs/`, `readings.txt` (the strokes of each conversion and what was read), settings and logs |
 | `.adds/mathbook/data/` | `mathbook/`: the same, for the old Math Workbook if it is still there |
 | `.adds/inkapp/<app>/data/` | `<app>/`: `chess/`, `playground/` and any other app |
 | `.adds/inkapp/data/` | `inkapp/` |
