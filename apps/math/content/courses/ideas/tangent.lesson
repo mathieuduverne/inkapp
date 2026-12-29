@@ -33,11 +33,12 @@ why: This is also how a program checks a gradient: a tiny step, a subtraction, a
 
 == steps algebra
 title: With the letter $h$: $f(x) = x^2$ at $3$
+- We want the slope exactly at $3$, but one point alone gives $\frac{0}{0}$. So we measure a little too far, up to $3 + h$.
 - $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
 - $f(3 + h) - f(3) = 6h + h^2$
 - Divide by $h$: $6 + h$.
 - This is the average rate over a step $h$. For $h = 0.1$, $0.01$, $0.001$ it is $6.1$, $6.01$, $6.001$.
-- The $6$ does not move, the extra melts away: the rates approach $6$. We call this number $f'(3)$, so $f'(3) = 6$.
+- The $6$ does not move. $h$ is the error, because we measured too far: it melts away with the step, and $6$ is left. We call this number $f'(3)$, so $f'(3) = 6$.
 
 == lab letters
 q: Fill in the rate as a formula in $h$, then the slope.

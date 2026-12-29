@@ -33,11 +33,12 @@ why: C'est aussi comme cela qu'un programme vérifie un gradient : un tout petit
 
 == steps algebra
 title: Avec la lettre $h$ : $f(x) = x^2$ en $3$
+- On veut la pente pile en $3$, mais un seul point donne $\frac{0}{0}$. Alors on mesure un peu trop loin, jusqu'à $3 + h$.
 - $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
 - $f(3 + h) - f(3) = 6h + h^2$
 - On divise par $h$ : $6 + h$.
 - C'est le taux moyen sur un pas $h$. Pour $h = 0.1$, $0.01$, $0.001$, il vaut $6.1$, $6.01$, $6.001$.
-- Le $6$ ne bouge pas, le petit bout en plus fond : les taux s'approchent de $6$. On appelle ce nombre $f'(3)$, donc $f'(3) = 6$.
+- Le $6$ ne bouge pas. $h$ est l'erreur, parce qu'on a mesuré trop loin : elle fond avec le pas, et il reste $6$. On appelle ce nombre $f'(3)$, donc $f'(3) = 6$.
 
 == lab letters
 q: Écris le taux comme une formule en $h$, puis la pente.

@@ -3,7 +3,7 @@
 id: derivative-number
 title: Cours : nombre dérivé et tangente
 summary: Taux de variation, f′(a) comme limite, équation de la tangente
-minutes: 28
+minutes: 30
 
 == read speed
 title: Une question de vitesse
@@ -31,7 +31,7 @@ title: On raccourcit la durée
 - De $3$ à $3.1$ s : $3.1^2 = 9.61$. Il parcourt $0.61$ m en $0.1$ s. Vitesse moyenne : $\frac{0.61}{0.1} = 6.1$.
 - De $3$ à $3.01$ s : $3.01^2 = 9.0601$. Vitesse moyenne : $\frac{0.0601}{0.01} = 6.01$.
 - Les résultats sont $7$, puis $6.1$, puis $6.01$. Ils s'approchent de $6$.
-- À l'instant $3$, le compteur affiche $6$ m/s. Ce $6$ est le **nombre dérivé** en $3$. On écrit $f'(3) = 6$.
+- À l'instant $3$, le compteur affiche donc $6$ m/s. Garde ces trois nombres en tête, $7$, $6.1$ et $6.01$ : ils vont revenir.
 
 == read not-zero
 title: Pourquoi pas une durée nulle ?
@@ -39,27 +39,42 @@ En $0$ seconde, il parcourt $0$ mètre. On devrait calculer $\frac{0}{0}$, qui n
 
 Alors on ruse. On prend une durée **petite, mais jamais nulle**, et on regarde de quel nombre les résultats s'approchent.
 
-C'est exactement ce que veut dire « $h$ tend vers $0$ » : $h$ est la durée, et on la rend aussi petite qu'on veut.
+On mesure **un peu trop loin, exprès**, parce qu'on n'a pas le choix. Puis on rend ce « trop loin » aussi petit qu'on veut.
 
 == play zoom
-title: La même chose sur un dessin
-q: Quand on monte de $A$ à $B$, la pente de la droite est la vitesse moyenne. Fais glisser $B$ vers $A$. La pente s'approche-t-elle d'un nombre ?
+title: Le cycliste sur un dessin
+q: Toujours le cycliste : le temps va vers la droite, les mètres vers le haut. $A$ est l'instant $3$. La pente de $A$ à $B$ est la vitesse moyenne. Son calcul est écrit sur le dessin : $f(4)$ veut dire « les mètres parcourus à l'instant $4$ ». Fais glisser $B$ vers $A$ : de quel nombre s'approche-t-elle ?
 lab: secant
+
+== read why-h
+title: Pourquoi une lettre, $h$ ?
+- **Ce qu'on veut** : la vitesse pile à $3$.
+- **Le problème** : un instant tout seul n'a ni distance ni durée. Il n'y a rien à diviser.
+- **La ruse** : mesurer de $3$ jusqu'à un peu plus loin, $3 + h$. La lettre $h$, c'est ce « un peu plus loin ».
+
+On l'a déjà fait avec $h = 1$, puis $0.1$, puis $0.01$, et on a refait tout le calcul à chaque fois.
+
+Avec la lettre, on fait le calcul **une seule fois**, et il marche pour tous les pas. $h$ ne sert qu'à ça.
+figure:
+  boxes 1.5 1 1 1 1 | 1 1
+  left pas $h$ | vitesse
+  cells 1 | 0.1 | 0.01 | 0.001 | *$h$ | 7 | 6.1 | 6.01 | ? | *?
+  height 240
 
 == read 1
 title: Avec des lettres : le taux de variation
 On part de $a$, on avance d'un petit pas $h$.
-- $f(a)$ est la hauteur au départ, $f(a + h)$ la hauteur à l'arrivée.
+- $f(a)$ est la hauteur au départ (les mètres), $f(a + h)$ la hauteur à l'arrivée.
 - $f(a + h) - f(a)$ : de combien on a **monté**.
 - $h$ : de combien on a **avancé**.
 $$\frac{f(a + h) - f(a)}{h} = \frac{\text{monté}}{\text{avancé}}$$
-C'est une pente, tout simplement : celle de la droite qui passe par les deux points. On l'appelle le **taux de variation**.
+C'est tout simplement la pente de la droite de $A$ à $B$, notre vitesse moyenne. On l'appelle le **taux de variation**.
 figure:
-  axes 0 2.6 0 5
+  axes 0 5 0 20
   curve x^2
-  line -2 3
-  point 1 1 départ
-  point 2 4 arrivée
+  line -12 7
+  point 3 9 A
+  point 4 16 B
   height 380
 
 == steps 2
@@ -69,18 +84,20 @@ title: Méthode : $f(x) = x^2$ en $a = 3$, avec $h$
 - Arrivée : $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$. C'est le carré d'une somme : le $6h$ vient de $2 \times 3 \times h$.
 - On a monté de $9 + 6h + h^2 - 9 = 6h + h^2$.
 - On divise chaque morceau par $h$ : $\frac{6h}{h} + \frac{h^2}{h} = 6 + h$.
-- On s'arrête là. $6 + h$ est la **vitesse moyenne** entre $3$ et $3 + h$. Ce n'est pas encore $f'(3)$. Les deux cartes suivantes passent de l'une à l'autre.
+- Vérifie : $h = 1$ donne $7$, $h = 0.1$ donne $6.1$, $h = 0.01$ donne $6.01$. Ce sont les nombres du début ! $6 + h$ contient **toutes les vitesses moyennes d'un coup**. Ce n'est pas encore la vitesse pile à $3$.
 
 == read shrink-h
-title: Que devient $6 + h$ quand le pas rétrécit ?
-$h$ est la longueur du pas, et c'est nous qui la choisissons. On la prend de plus en plus courte, et on calcule $6 + h$ à chaque fois. C'est le tableau en dessous.
+title: Pourquoi faire ensuite rétrécir $h$ ?
+Parce que $6 + h$ n'est pas tout à fait la vitesse qu'on veut. On a mesuré trop loin, jusqu'à $3 + h$, et entre-temps le cycliste a accéléré.
+- $6$ : la vitesse **pile à** $3$, celle qu'on cherche.
+- $h$ : l'**erreur**, parce qu'on a mesuré trop loin.
 
-Le $6$ ne bouge jamais. La seule chose qui change, c'est le petit bout en plus, $h$, et il fond : $1$, puis $0.1$, puis $0.01$...
+Plus le pas est court, plus l'erreur est petite. Regarde le tableau : le $6$ ne bouge jamais, l'erreur fond.
 
-Les vitesses moyennes s'approchent donc de $6$, autant qu'on veut. « $h$ tend vers $0$ » ne veut rien dire d'autre : **regarder de quel nombre les résultats s'approchent**.
+« $h$ tend vers $0$ » ne veut rien dire d'autre : **on enlève l'erreur petit à petit**, et on regarde quel nombre reste.
 figure:
-  boxes 1.4 1 1 1 1 | 1 1
-  left pas $h$ | $6 + h$
+  boxes 1.5 1 1 1 1 | 1 1
+  left erreur $h$ | $6 + h$
   cells 1 | 0.1 | 0.01 | 0.001 | 0.0001 | *7 | *6.1 | *6.01 | *6.001 | *6.0001
   height 240
 
@@ -173,14 +190,14 @@ Regarde une courbe lisse de tout près : elle ressemble à une droite. Cette dro
 - Elle passe par le point $A$ de la courbe, à la hauteur $f(a)$.
 - Sa pente est $f'(a)$.
 
-Sur le dessin, $a = 3$ et la tangente monte de $2$ quand on avance de $1$ : $f'(3) = 2$.
+Sur le dessin, toujours le cycliste : en $3$, la tangente monte de $6$ quand on avance de $1$, car $f'(3) = 6$.
 figure:
-  axes 0 5 0 6
+  axes 0 5 0 20
   xlabel x
   ylabel y
-  curve (x-2)^2 + 1
-  tangent (x-2)^2 + 1 at 3
-  point 3 2 A
+  curve x^2
+  tangent x^2 at 3
+  point 3 9 A
   height 400
 
 == lab touch

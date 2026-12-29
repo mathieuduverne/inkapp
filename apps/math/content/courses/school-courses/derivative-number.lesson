@@ -3,7 +3,7 @@
 id: derivative-number
 title: Lesson: the derivative at a point and the tangent
 summary: Rate of change, f′(a) as a limit, equation of the tangent
-minutes: 28
+minutes: 30
 
 == read speed
 title: A question of speed
@@ -31,7 +31,7 @@ title: Make the time shorter
 - From $3$ to $3.1$ s: $3.1^2 = 9.61$. They cover $0.61$ m in $0.1$ s. Average speed: $\frac{0.61}{0.1} = 6.1$.
 - From $3$ to $3.01$ s: $3.01^2 = 9.0601$. Average speed: $\frac{0.0601}{0.01} = 6.01$.
 - The results are $7$, then $6.1$, then $6.01$. They get closer to $6$.
-- At the instant $3$, the speedometer shows $6$ m/s. This $6$ is the **derivative** at $3$. We write $f'(3) = 6$.
+- So at the instant $3$, the speedometer shows $6$ m/s. Keep these three numbers in mind, $7$, $6.1$ and $6.01$: they come back in a moment.
 
 == read not-zero
 title: Why not a time of zero?
@@ -39,27 +39,42 @@ In $0$ seconds, they cover $0$ metres. We would have to compute $\frac{0}{0}$, w
 
 So we use a trick. We take a time that is **small, but never zero**, and we look at which number the results get close to.
 
-This is exactly what "$h$ tends to $0$" means: $h$ is the time taken, and we make it as small as we like.
+We measure **a little too far on purpose**, because we have no choice. Then we make this "too far" as small as we like.
 
 == play zoom
-title: The same thing on a drawing
-q: When you climb from $A$ to $B$, the slope of the line is the average speed. Drag $B$ towards $A$. Does the slope get close to a number?
+title: The cyclist on a drawing
+q: Still the cyclist: time goes to the right, metres go up. $A$ is the instant $3$. The slope from $A$ to $B$ is the average speed. Its calculation is written on the drawing: $f(4)$ means "the metres covered at the instant $4$". Drag $B$ towards $A$: which number does it approach?
 lab: secant
+
+== read why-h
+title: Why do we use a letter, $h$?
+- **What we want**: the speed exactly at $3$.
+- **The problem**: a single instant has no distance and no time. There is nothing to divide.
+- **The way round**: measure from $3$ to a bit further, $3 + h$. The letter $h$ is this "bit further".
+
+We have already done it with $h = 1$, then $0.1$, then $0.01$, and each time we did the whole calculation again.
+
+With the letter, we do the calculation **only once**, and it works for every step. That is all $h$ is for.
+figure:
+  boxes 1.5 1 1 1 1 | 1 1
+  left step $h$ | speed
+  cells 1 | 0.1 | 0.01 | 0.001 | *$h$ | 7 | 6.1 | 6.01 | ? | *?
+  height 240
 
 == read 1
 title: With letters: the rate of change
 We start at $a$ and move forward by a small step $h$.
-- $f(a)$ is the height at the start, $f(a + h)$ the height at the end.
+- $f(a)$ is the height at the start (the metres), $f(a + h)$ the height at the end.
 - $f(a + h) - f(a)$: how much we went **up**.
 - $h$: how much we went **forward**.
 $$\frac{f(a + h) - f(a)}{h} = \frac{\text{up}}{\text{forward}}$$
-It is simply a slope: that of the line through the two points. We call it the **rate of change**.
+It is simply the slope of the line from $A$ to $B$, our average speed. We call it the **rate of change**.
 figure:
-  axes 0 2.6 0 5
+  axes 0 5 0 20
   curve x^2
-  line -2 3
-  point 1 1 start
-  point 2 4 end
+  line -12 7
+  point 3 9 A
+  point 4 16 B
   height 380
 
 == steps 2
@@ -69,18 +84,20 @@ title: Method: $f(x) = x^2$ at $a = 3$, with $h$
 - End: $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$. This is the square of a sum: the $6h$ comes from $2 \times 3 \times h$.
 - We went up by $9 + 6h + h^2 - 9 = 6h + h^2$.
 - We divide each piece by $h$: $\frac{6h}{h} + \frac{h^2}{h} = 6 + h$.
-- Let us stop here. $6 + h$ is the **average speed** between $3$ and $3 + h$. It is not $f'(3)$ yet. The next two cards go from one to the other.
+- Check: $h = 1$ gives $7$, $h = 0.1$ gives $6.1$, $h = 0.01$ gives $6.01$. These are the numbers from the beginning! $6 + h$ holds **all the average speeds at once**. It is not yet the speed exactly at $3$.
 
 == read shrink-h
-title: What happens to $6 + h$ when the step shrinks?
-$h$ is the length of the step, and we choose it. Take it shorter and shorter, and calculate $6 + h$ each time. The table below does it.
+title: Why do we then make $h$ shrink?
+Because $6 + h$ is not quite the speed we want. We measured too far, up to $3 + h$, and meanwhile the cyclist sped up.
+- $6$: the speed **exactly at** $3$, the one we want.
+- $h$: the **error**, because we measured too far.
 
-The $6$ never moves. The only thing that changes is the little extra, $h$, and it melts away: $1$, then $0.1$, then $0.01$...
+The shorter the step, the smaller the error. Look at the table: the $6$ never moves, the error melts away.
 
-So the average speeds get as close to $6$ as we like. That is all that "$h$ tends to $0$" means: **look at which number the results approach**.
+"$h$ tends to $0$" means just that: **we remove the error little by little**, and we look at which number is left.
 figure:
-  boxes 1.4 1 1 1 1 | 1 1
-  left step $h$ | $6 + h$
+  boxes 1.5 1 1 1 1 | 1 1
+  left error $h$ | $6 + h$
   cells 1 | 0.1 | 0.01 | 0.001 | 0.0001 | *7 | *6.1 | *6.01 | *6.001 | *6.0001
   height 240
 
@@ -173,14 +190,14 @@ Look at a smooth curve from very close: it looks like a straight line. This line
 - It goes through the point $A$ of the curve, at height $f(a)$.
 - Its slope is $f'(a)$.
 
-On the drawing, $a = 3$ and the tangent climbs by $2$ when we move forward by $1$: $f'(3) = 2$.
+On the drawing, still the cyclist: at $3$, the tangent climbs by $6$ when we move forward by $1$, because $f'(3) = 6$.
 figure:
-  axes 0 5 0 6
+  axes 0 5 0 20
   xlabel x
   ylabel y
-  curve (x-2)^2 + 1
-  tangent (x-2)^2 + 1 at 3
-  point 3 2 A
+  curve x^2
+  tangent x^2 at 3
+  point 3 9 A
   height 400
 
 == lab touch
