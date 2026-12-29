@@ -11,7 +11,7 @@ This picture was made with the symbol engine. The line model, used today when th
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
 
 - **Line models** (`core/src/recog/seq.c`, `lines.c`), used when the package `handwriting` (`core/models/`) is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
-- **Readers of pictures** (`core/src/ml/line_et.cpp`, `core/src/recog/picture.c`), text only, in builds with ExecuTorch. Two networks other people trained on scans and photos of real handwriting. They replace the text line model when their files are installed.
+- **Reader of text** (`core/src/ml/line_et.cpp`, `core/src/recog/picture.c`), in builds with ExecuTorch. A network that looks at the picture of a line, trained by us on real handwriting. It replaces the text line model when its file is installed.
 - **Symbol engine** (`features.c`, `classify.c`, `segment.c`, `layout.c`, `text.c`), compiled into the binary. It is the fallback when the models are missing, or when the formula model writes something the formula engine cannot typeset (a matrix, for example).
 
 ## Line models
@@ -44,37 +44,29 @@ The first four lines of text are assembled by a script, from letters written by 
 
 The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
 
-## Readers of pictures
+## The reader of text
 
-The text line model learnt from lines that a script put together from single letters. On lines people really wrote it falls to 7% exactly right. No set of real French lines with pen strokes exists, but networks that read *pictures* of handwriting do, already trained, small enough for the Kobo, and free to use:
-
-| File | Network | Learnt from | Weights |
-|---|---|---|---|
-| `line.pte` | [PP-OCRv6 small](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors) (PaddlePaddle, Apache 2.0), a small convolution + attention network | Print and handwriting in 50 languages | 3.0 M, once its 18,709 characters are cut down to our 131 |
-| `line-fr.pte` | [PyLaia RIMES](https://huggingface.co/Teklia/pylaia-rimes) (Teklia, MIT), convolutions + LSTM | French letters written by 1,300 people | 5.3 M |
-| `line-en.pte` | [PyLaia IAM](https://huggingface.co/Teklia/pylaia-iam) (Teklia, MIT), the same | English text written by 657 people | 5.3 M |
+The text line model learnt from lines that a script put together from single letters. On lines people really wrote it falls to 7% exactly right. `reader.pte` reads the *picture* of a line instead, French or English alike. It is PP-OCRv6 @SIZE@ (PaddlePaddle, Apache 2.0), which knew print best, trained further on 625,000 lines that look like the ink of the Kobo: [tools/reader](../tools/reader/README.md) lists where they come from and how to do it again.
 
 For each line of writing (`lines.c`):
 
-1. **Drawing** (`recog_picture`). The strokes are drawn as each network likes them: 48 pixels high for PP-OCR, 128 for PyLaia, always with a pen 4% as wide as the line is high, whatever pen was used.
-2. **Two opinions.** `line.pte` and the reader of the app's language give their scores for every character at every step.
-3. **Vote** (`ctc_agree`). Each network proposes its ten best readings, eight with the word lists and two without. Both score every proposal, the word lists add their word, and the best total wins. They learnt from different people, so they often make different mistakes.
+1. **Drawing** (`recog_picture`). The strokes are drawn 48 pixels high and a fifth wider than they are, with a pen 4% as wide as the line is high, whatever pen was used.
+2. **Reading**. The network gives a score to every character at every step.
+3. **Words** (`ctc_agree`). It proposes its ten best readings, eight with the word lists and two without. The word lists add their word, and the best total wins. Both languages are in the lists: the language of the app only breaks ties ("a", "à").
 
-Formulas stay with `math.seq`. Without the files, or without ExecuTorch, text goes to `text.seq` as before.
+Formulas stay with `math.seq`. Without the file, or without ExecuTorch, text goes to `text.seq` as before.
 
 ### Accuracy
 
-Lines real people wrote, by writers who are in no set used to tune the drawing or the vote. English: 240 lines written with a pen on a screen (BRUSH, IAM-OnDB, IAMonDo), drawn by the app's own code. French: 190 lines cut from scans (CREMMA, volunteers who copied Wikipedia: many names and dates), because there are no strokes to be had.
+Lines by people who are in no training set, drawn by the app's own code, read with the word lists. Before: the two ready-made networks of the versions up to handwriting v0.1.0, which voted.
 
-| | English: lines exact | characters | words | French: lines exact | characters | words |
-|---|---|---|---|---|---|---|
-| `text.seq` | 7% | 72% | 37% | needs strokes | | |
-| `line.pte` alone | 32% | 91% | 71% | 5% | 85% | 50% |
-| **Both, with the vote** | **41%** | **92%** | **75%** | **9%** | **87%** | **60%** |
+@TABLE@
 
-So: usable for notes one is ready to correct, not a transcription to trust. A word that is in neither list (a name) is the usual mistake.
+The short sentences are made of pieces that those people wrote, because no French with pen strokes exists: real quick notes can be harder. A word that is in neither list (a name) is the usual mistake.
 
 To score the binary of the Kobo itself, `make models-test` builds `tests/models_test.c`, which prints what it reads on a file of lines, on the Kobo or under `qemu-arm-static`.
+
+A conversion replaces the strokes, so `readings.txt` in the data folder of the app keeps them beside what was read (`recog_keep`): a mistake can then be looked at, and taught.
 
 ## Your own hand
 

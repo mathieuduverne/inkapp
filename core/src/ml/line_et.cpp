@@ -5,7 +5,6 @@
 #include <executorch/extension/module/module.h>
 #include <executorch/extension/tensor/tensor.h>
 
-#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -39,7 +38,6 @@ struct LineEt {
 	RFrame                    frame {};
 	std::vector<std::string>  chars;
 	std::vector<const char *> tokens;
-	int                       layers = 0, steps = 0; /* LSTM, 0 without */
 	explicit LineEt(const char *p) : mod(p, Module::LoadMode::Mmap) {}
 
 	/* Runs a method on 2-D grids (the picture: 4-D) and copies its outputs. */
@@ -63,50 +61,13 @@ struct LineEt {
 		return !out.empty() || fail(name, "no output");
 	}
 
-	/* y through a method that takes `steps` rows at a time; state: h and c,
-	 * handed from one call to the next (LSTM), or none. */
-	bool in_steps(const std::string &name, Grid &y, bool backward, std::vector<Grid> state, Grid &z)
-	{
-		std::vector<Grid> out;
-		for (int at = 0; at < y.rows; at += steps) {
-			Grid part(steps, y.cols);
-			int  n = std::min(steps, y.rows - at);
-			for (int i = 0; i < n; i++) std::memcpy(part.row(i), y.row(backward ? y.rows - 1 - at - i : at + i), (size_t) y.cols * sizeof(float));
-			std::vector<Grid *> in = { &part };
-			for (Grid &s : state) in.push_back(&s);
-			if (!run(name, in, false, out)) return false;
-			if (out.size() != 1 + state.size() || out[0].rows != steps) return fail(name, "unexpected output");
-			if (z.rows == 0) z = Grid(y.rows, out[0].cols);
-			for (int i = 0; i < n; i++) std::memcpy(z.row(backward ? y.rows - 1 - at - i : at + i), out[0].row(i), (size_t) z.cols * sizeof(float));
-			for (size_t k = 0; k < state.size(); k++) state[k] = std::move(out[1 + k]);
-		}
-		return true;
-	}
-
 	bool read(Grid &picture, Grid &lp)
 	{
 		std::vector<Grid> out;
-		if (!layers) {
-			if (!run("forward", { &picture }, true, out)) return false;
-			lp = std::move(out[0]);
-			return true;
-		}
-		if (!run("conv", { &picture }, true, out)) return false;
-		Grid y = std::move(out[0]);
-		for (int l = 0; l < layers; l++) {
-			Grid half[2];
-			for (int d = 0; d < 2; d++) {
-				std::string name = "lstm_" + std::to_string(l) + "_" + std::to_string(d);
-				if (!in_steps(name, y, d == 1, { Grid(1, hidden), Grid(1, hidden) }, half[d])) return false;
-			}
-			y = Grid(half[0].rows, 2 * half[0].cols);
-			for (int i = 0; i < y.rows; i++)
-				for (int d = 0; d < 2; d++)
-					std::memcpy(y.row(i) + d * half[d].cols, half[d].row(i), (size_t) half[d].cols * sizeof(float));
-		}
-		return in_steps("out", y, false, {}, lp);
+		if (!run("forward", { &picture }, true, out)) return false;
+		lp = std::move(out[0]);
+		return true;
 	}
-	int hidden = 0;
 
 	bool ints(const char *name, std::vector<int64_t> &v)
 	{
@@ -123,10 +84,9 @@ struct LineEt {
 	{
 		std::vector<int64_t> a, s;
 		if (!ints("alphabet", a) || !ints("shape", s)) return false;
-		if (s.size() != 8) return fail("shape", "another version of convert_line.py");
-		frame  = { (int) s[0], (int) s[1], (int) s[2], (float) s[3] / 100, (float) s[4] / 100 };
-		layers = (int) s[5], hidden = (int) s[6], steps = (int) s[7];
-		if (frame.height <= 0 || frame.max_width <= frame.grey || (layers && (hidden <= 0 || steps <= 0))) return fail("shape", "bad numbers");
+		if (s.size() < 5 || (s.size() > 5 && s[5])) return fail("shape", "another version of convert_line.py");
+		frame = { (int) s[0], (int) s[1], (int) s[2], (float) s[3] / 100, (float) s[4] / 100 };
+		if (frame.height <= 0 || frame.max_width <= frame.grey) return fail("shape", "bad numbers");
 		chars.emplace_back();
 		for (int64_t cp : a) { /* Latin and a few signs: at most 3 bytes */
 			std::string u;

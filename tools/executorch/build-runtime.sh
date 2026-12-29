@@ -8,7 +8,7 @@
 #                 submodules; executorch-musl-assert.patch is applied if needed
 # OUT_DIR         build folder; pass it to the app build: make kobo ML=executorch ET_BUILD=OUT_DIR
 # MODEL.pte...    the programs made by convert_seq.py (one is enough) and by
-#                 convert_line.py (line.pte and one line-*.pte): Math Lab gets
+#                 convert_line.py (reader.pte): Math Lab gets
 #                 the operators they use and no others (selective build). The
 #                 Playground gets them all: MAX_KERNEL_NUM makes room for them
 # Needs: cmake, ninja, Python 3 with PyYAML (ExecuTorch's code generators) and the

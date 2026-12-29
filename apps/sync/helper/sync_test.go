@@ -227,11 +227,11 @@ func TestModels(t *testing.T) {
 	get(0) // no such folder in the repository: nothing is touched
 	want(t, adds, "inkapp/handwriting/mine/math.seq", "copied by hand")
 
-	f.models = map[string]string{"math.seq": "mine 1", "line-fr.pte": strings.Repeat("x", 5000), "README.md": "no", "..seq": "no"}
+	f.models = map[string]string{"math.seq": "mine 1", "reader.pte": strings.Repeat("x", 5000), "README.md": "no", "..seq": "no"}
 	f.cut = 1000 // a lost connection
 	get(2)
 	want(t, adds, "inkapp/handwriting/mine/math.seq", "mine 1")
-	want(t, adds, "inkapp/handwriting/mine/line-fr.pte", f.models["line-fr.pte"])
+	want(t, adds, "inkapp/handwriting/mine/reader.pte", f.models["reader.pte"])
 	want(t, adds, "inkapp/handwriting/math.seq", "general")
 	entries, _ := os.ReadDir(filepath.Join(adds, "inkapp/handwriting/mine"))
 	if len(entries) != 2 {

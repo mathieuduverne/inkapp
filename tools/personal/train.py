@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Teach the readers of the app one person's hand (README.md).
+"""Teach the app one person's hand (README.md).
 
     train.py general MATHWRITING CROHME               once: formulas of other people, kept in build/personal/
     train.py math cross INK ANNOTATIONS [FOLD]        trains without some pages, reads them, for each fold
     train.py math score INK ANNOTATIONS               reads them again with the models of cross
     train.py math final INK ANNOTATIONS OUT.seq       trains on every page
-    train.py ppocr|pylaia cross INK ANNOTATIONS [FOLD]
-    train.py ppocr|pylaia final INK ANNOTATIONS OUT.pt    weights for tools/executorch/convert_line.py
-    train.py text score INK ANNOTATIONS               the vote of both, once their folds are trained
+    train.py text cross INK ANNOTATIONS [FOLD]        the same for text
+    train.py text score INK ANNOTATIONS
+    train.py text final INK ANNOTATIONS OUT.pt        weights for tools/executorch/convert_line.py
 
-Text needs, in build/personal/: ppocr/ and pylaia/, the folders convert_line.py names, and rimes-train.parquet
-and rimes-validation.parquet (huggingface.co/datasets/Teklia/RIMES-2011-line)."""
+Text needs the lines of other people that tools/reader/make.py writes, in build/personal/lines/."""
 import ctypes as C
 import io
 import math
@@ -42,9 +41,9 @@ import pages
 import synth
 from score import norm as same_formula
 
-FOLDS = {"math": 5, "ppocr": 4, "pylaia": 4}
-SHAPE = {"ppocr": convert_line.PPOCR_SHAPE, "pylaia": convert_line.PYLAIA_SHAPE}
-NET = {"ppocr": convert_line.PPOCR, "pylaia": convert_line.PyLaia}
+FOLDS = {"math": 5, "text": 4}
+SHAPE = convert_line.SHAPE
+READER = MODELS / "reader.pt"
 
 
 # ---- the C code of the app -----------------------------------------------------------------------
@@ -57,7 +56,7 @@ def library():
     subprocess.run(["cc", "-O2", "-std=c11", "-D_GNU_SOURCE", "-shared", "-fPIC", "-o", so, HERE / "reader.c", *files, "-lm"], check=True)
     lib = C.CDLL(str(so))
     so.unlink()
-    lib.reader_picture.restype = lib.reader_agree.restype = lib.lex_new.restype = C.c_void_p
+    lib.reader_picture.restype = lib.reader_words.restype = lib.lex_new.restype = C.c_void_p
     lib.lex_add_file.argtypes = [C.c_void_p, C.c_char_p, C.c_float]
     return lib
 
@@ -72,8 +71,8 @@ def flat(strokes):
     return np.concatenate(strokes).astype("<f4"), np.array([len(s) for s in strokes], np.int32)
 
 
-def picture(strokes, shape):
-    """What a reader of pictures gets: bytes, 0 paper, 255 ink."""
+def picture(strokes, shape=SHAPE):
+    """What the reader gets: bytes, 0 paper, 255 ink."""
     (xy, n), width, s = flat(strokes), C.c_int(), np.array(shape, np.int32)
     p = LIB.reader_picture(address(xy), address(n), len(n), address(s), C.byref(width))
     out = np.ctypeslib.as_array(C.cast(p, C.POINTER(C.c_float)), (shape[0], width.value))
@@ -96,10 +95,11 @@ def words_list():
     return lx
 
 
-def agree(a, b, lexicon):
+def words(answer, lexicon):
+    """The text the app makes of the answers of the reader, with its word lists."""
     tok = (C.c_char_p * (len(convert_line.ALPHABET) + 1))(b"", *(c.encode() for c in convert_line.ALPHABET))
-    a, b = (np.ascontiguousarray(x, np.float32) for x in (a, b))
-    p = LIB.reader_agree(tok, len(tok), address(a), len(a), address(b), len(b), C.c_void_p(lexicon))
+    lp = np.ascontiguousarray(answer, np.float32)
+    p = LIB.reader_words(tok, len(tok), address(lp), len(lp), C.c_void_p(lexicon))
     text = C.string_at(p).decode("utf-8", "replace")
     LIBC.free(p)
     return text
@@ -185,65 +185,52 @@ NUMBER = {c: i + 1 for i, c in enumerate(convert_line.ALPHABET)}
 tokens = lambda text: [NUMBER[c] for c in text] if all(c in NUMBER for c in text) else None
 
 
-def scan(png, shape):
-    """A scanned line as our own pictures: ink on black, at the height of the reader."""
+def unpack(png):
+    """A line of tools/reader/make.py, with the grey end the app draws."""
     from PIL import Image
-    im = Image.open(io.BytesIO(png)).convert("L")
-    height, widest, grey, _, stretch = shape[:5]
-    width = max(32, min(widest - grey, round(im.width * height / im.height * stretch / 100)))
-    a = 255 - np.asarray(im.resize((width, height), Image.BILINEAR), np.float32)
-    paper = np.median(a)
-    a = np.clip((a - paper) / max(np.percentile(a, 99.5) - paper, 38), 0, 1)
-    out = np.full((height, (width + grey + 7) // 8 * 8), 128 if grey else 0, np.uint8)
-    out[:, :width] = a * 255
-    return out
+    return np.pad(np.asarray(Image.open(io.BytesIO(png))), ((0, 0), (0, SHAPE[2])), constant_values=128)
 
 
-def rimes(part, n, seed, shape):
-    import pyarrow.parquet as pq
-    t = pq.read_table(WORK / f"rimes-{part}.parquet")
-    return [(scan(t["image"][i].as_py()["bytes"], shape), t["text"][i].as_py())
-            for i in random.Random(seed).sample(range(t.num_rows), n)]
+def others(n, r):
+    """Lines other people wrote, as many of each set: the reader must not forget them."""
+    sets = {}
+    for path in sorted((WORK / "lines").glob("*.pkl")):
+        if path.stem != "tests":
+            with open(path, "rb") as f:
+                for png, text, name in pickle.load(f):
+                    sets.setdefault(name, []).append((png, text))
+    return [(unpack(png), text) for lines in sets.values() for png, text in r.sample(lines, min(len(lines), n // len(sets)))]
 
 
-def scores(kind, net, x):
-    """(lines, steps, characters), log-probabilities"""
-    if kind == "ppocr":
-        h = net.head(net.body((1 - 2 * x).repeat(1, 3, 1, 1)).last_hidden_state).last_hidden_state
-    else:
-        h = net.rnn(net.cnn(x).permute(0, 3, 1, 2).flatten(2))[0]
-    return torch.log_softmax(net.out(h), -1)
-
-
-def train_text(kind, annotated, seed, out, made=1000, lr=3e-4, widest=1500):
+def train_text(annotated, seed, out, made=1500, repeat=12, rest=3000, lr=1e-4, widest=1000):
     random.seed(seed), np.random.seed(seed), torch.manual_seed(seed)
     torch.set_flush_denormal(True)
-    r, shape = random.Random(seed), SHAPE[kind]
-    own, others = synth.own_letters(annotated), synth.other_letters()
-    words = {l: [w.split()[0] for w in open(MODELS / f"lexicon-{l}.txt", encoding="utf-8")][:4000] for l in ("fr", "en")}
+    r = random.Random(seed)
+    own, letters = synth.own_letters(annotated), synth.other_letters()
+    common = {l: [w.split()[0] for w in open(MODELS / f"lexicon-{l}.txt", encoding="utf-8")][:4000] for l in ("fr", "en")}
     samples = []
     for _ in range(made):
-        text, strokes = synth.make_text(words, own, others, r)
-        samples.append((picture(strokes, shape), text))
-    for _ in range(max(1, made // 160)):
-        samples += [(picture(synth.jitter(l["strokes"], r), shape), l["text"]) for l in annotated if l["kind"] == "text"]
-    samples += rimes("train", made // 2, seed, shape)
-    samples = [(p, tokens(t)) for p, t in samples if tokens(t) and len(t) * 10 < p.shape[1] <= widest]
+        text, strokes = synth.make_text(common, own, letters, r)
+        samples.append((picture(strokes), text))
+    for _ in range(repeat):
+        samples += [(picture(synth.jitter(l["strokes"], r)), l["text"]) for l in annotated if l["kind"] == "text"]
+    samples += others(rest, r)
+    samples = [(p, tokens(t)) for p, t in samples if tokens(t) and p.shape[1] <= widest]
     samples.sort(key=lambda s: s[0].shape[1] + r.random() * 60)
-    batches = [samples[i:i + 6] for i in range(0, len(samples), 6)]
+    batches = [samples[i:i + 12] for i in range(0, len(samples), 12)]
     r.shuffle(batches)
-    net = NET[kind](str(WORK / kind)).eval()  # the batch norms stay as they are
+    net = convert_line.Reader(READER)  # not .train(): the batch norms stay as they are
     opt, start, losses = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4), time.time(), []
     for i, batch in enumerate(batches):
         done = (i + 1) / len(batches)
         opt.param_groups[0]["lr"] = lr * min(1, done / 0.08) * (1 + math.cos(math.pi * done)) / 2
-        x = np.full((len(batch), 1, shape[0], max(p.shape[1] for p, _ in batch)), 0.5 if shape[2] else 0, np.float32)
+        x = np.full((len(batch), 1, SHAPE[0], (max(p.shape[1] for p, _ in batch) + 63) // 64 * 64), 128 / 255, np.float32)
         for k, (p, _) in enumerate(batch):
             x[k, 0, :, :p.shape[1]] = p.astype(np.float32) / 255
-        lp = scores(kind, net, torch.from_numpy(x))
-        steps = torch.tensor([min(lp.shape[1], p.shape[1] // 8) for p, _ in batch])
-        loss = F.ctc_loss(lp.transpose(0, 1), torch.tensor([c for _, y in batch for c in y]), steps,
-                          torch.tensor([len(y) for _, y in batch]), zero_infinity=True)
+        with torch.autocast("cpu", dtype=torch.bfloat16):
+            answer = net.logits(torch.from_numpy(x))
+        loss = F.ctc_loss(torch.log_softmax(answer.float(), -1).transpose(0, 1), torch.tensor([c for _, y in batch for c in y]),
+                          torch.tensor([(p.shape[1] + 7) // 8 for p, _ in batch]), torch.tensor([len(y) for _, y in batch]), zero_infinity=True)
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
@@ -251,40 +238,36 @@ def train_text(kind, annotated, seed, out, made=1000, lr=3e-4, widest=1500):
         losses.append(loss.item())
         if i % 50 == 49:
             print(f"{i + 1}/{len(batches)}, loss {np.mean(losses[-50:]):.3f}, {time.time() - start:.0f} s", flush=True)
-    torch.save(net.state_dict(), out)
+    torch.save({k: v.half() if v.is_floating_point() else v for k, v in net.state_dict().items()}, out)
 
 
 @torch.no_grad()
-def read_with(kind, weights, pictures):
-    net = NET[kind](str(WORK / kind)).eval()
-    if weights:
-        net.load_state_dict(torch.load(weights))
-    return [scores(kind, net, torch.from_numpy(p.astype(np.float32) / 255)[None, None])[0].numpy() for p in pictures]
+def read_with(weights, lines, lexicon):
+    """[(text, what the app makes of its picture)]"""
+    net, out = convert_line.Reader(weights), []
+    for p, text in lines:
+        out.append((text, words(net(torch.from_numpy(p.astype(np.float32) / 255)[None, None]).numpy(), lexicon)))
+    return out
 
 
-def score_text(annotated, others=150):
+def score_text(annotated, each=100):
     mine = [l for l in annotated if l["kind"] == "text"]
-    fold, lexicon = folds(mine, FOLDS["ppocr"]), words_list()
-    before, after, rest = {}, {}, {}
-    for kind in NET:
-        pics = [picture(l["strokes"], SHAPE[kind]) for l in mine]
-        before[kind], after[kind] = read_with(kind, None, pics), [None] * len(mine)
-        for k in range(FOLDS[kind]):
-            at = [i for i, l in enumerate(mine) if fold[l["page"]] == k]
-            for i, lp in zip(at, read_with(kind, WORK / f"{kind}-{k}.pt", [pics[i] for i in at])):
-                after[kind][i] = lp
-        test = rimes("validation", others, 9, SHAPE[kind])
-        rest[kind] = [read_with(kind, w, [p for p, _ in test]) for w in (None, WORK / f"{kind}-0.pt")]
-    vote = lambda s, truth: [(t, agree(a, b, lexicon)) for t, a, b in zip(truth, s["ppocr"], s["pylaia"])]
-    truth = [l["text"] for l in mine]
-    a, b = vote(before, truth), vote(after, truth)
+    fold, lexicon = folds(mine, FOLDS["text"]), words_list()
+    lines = [(picture(l["strokes"]), l["text"]) for l in mine]
+    before, after = read_with(READER, lines, lexicon), [None] * len(mine)
+    for k in range(FOLDS["text"]):
+        at = [i for i, l in enumerate(mine) if fold[l["page"]] == k]
+        for i, read in zip(at, read_with(WORK / f"text-{k}.pt", [lines[i] for i in at], lexicon)):
+            after[i] = read
     plain = lambda s: "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))
-    show("Your lines, on pages never seen", a, b, lambda s: s)
-    show("the same, accents and capitals aside", a, b, plain)
-    for (t, x), (_, y) in zip(a, b):
+    show("Your lines, on pages never seen", before, after, lambda s: s)
+    show("the same, accents and capitals aside", before, after, plain)
+    for (t, x), (_, y) in zip(before, after):
         print(f"  {t}   before {x}   now {y}")
-    truth = [t for _, t in test]
-    show("Other people, RIMES", *(vote({k: rest[k][i] for k in rest}, truth) for i in (0, 1)), lambda s: s)
+    with open(WORK / "lines" / "tests.pkl", "rb") as f:
+        for name, test in pickle.load(f).items():
+            test = [(unpack(png), t) for png, t in test[:each]]
+            show(f"Other people, {name}", *(read_with(w, test, lexicon) for w in (READER, WORK / "text-0.pt")), lambda s: s)
 
 
 def main(what, how, *args):
@@ -293,20 +276,19 @@ def main(what, how, *args):
     annotated = pages.load(args[0], args[1])
     if how == "score":
         return score_math(annotated) if what == "math" else score_text(annotated)
-    teach = train_math if what == "math" else lambda a, seed, out: train_text(what, a, seed, out)
+    teach = train_math if what == "math" else train_text
     if how == "final":
         return teach(annotated, 99, args[2])
-    kind = "math" if what == "math" else "text"
-    fold = folds([l for l in annotated if l["kind"] == kind], FOLDS[what])
+    fold = folds([l for l in annotated if l["kind"] == what], FOLDS[what])
     for k in [int(args[2])] if len(args) > 2 else range(FOLDS[what]):
         out = WORK / f"{what}-{k}.{'seq' if what == 'math' else 'pt'}"
         teach([l for l in annotated if fold.get(l["page"]) != k], k, out)
-    if what == "math" and len(args) < 3:
-        score_math(annotated)
+    if len(args) < 3:
+        (score_math if what == "math" else score_text)(annotated)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4 or sys.argv[1] not in ("general", "math", "text", *NET):
+    if len(sys.argv) < 4 or sys.argv[1] not in ("general", "math", "text"):
         sys.exit(__doc__)
     torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count())))
     main(*sys.argv[1:])

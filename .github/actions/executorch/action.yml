@@ -10,7 +10,7 @@ runs:
       id: cache
       with:
         path: build/ml
-        key: ml-${{ hashFiles('tools/executorch/**', 'core/models/*.seq', 'core/models/*.golden', '.github/actions/executorch/action.yml') }}
+        key: ml-${{ hashFiles('tools/executorch/**', 'core/models/*.seq', 'core/models/reader.pt', 'core/models/*.golden', '.github/actions/executorch/action.yml') }}
     - name: Build the models and the runtime
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
@@ -22,7 +22,7 @@ runs:
         pip install -q -r tools/executorch/requirements.txt
         PYTHON=python tools/executorch/build-all.sh build/ml
         # what the app's build reads: headers and libraries
-        rm -rf build/ml/hf build/ml/executorch/.git
+        rm -rf build/ml/executorch/.git
         find build/ml/executorch build/ml/et ! -type d ! -name '*.h' ! -name '*.hpp' ! -name '*.inc' ! -name '*.a' -delete
         find build/ml -type d -empty -delete
         du -sh build/ml build/ml/pte/*

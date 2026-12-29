@@ -1,6 +1,6 @@
 /*
  * picture.c - turns ink into the pictures that networks look at: a line of
- * writing for the readers (ml/line_et.h), a square for a network that names
+ * writing for the reader (ml/line_et.h), a square for a network that names
  * what is drawn (ml/net_et.h).
  */
 #include "recog.h"
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The readers learnt from scans and photos: the pen gets the width of a
+/* The reader learnt from lines like these: the pen gets the width of a
  * ballpoint next to the writing, whatever it is on the page. */
 #define PEN    0.038f /* for writing 1 high */
 #define MARGIN 0.16f  /* paper left and right, same unit */
