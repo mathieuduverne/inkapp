@@ -28,7 +28,7 @@ figure:
 title: Why the slope of $a^2$ is $2a$
 Take a square of side $a$, and lengthen the side by a tiny $h$. The area grows by two strips and a corner, in gray:
 $$(a + h)^2 - a^2 = 2ah + h^2$$
-The slope is this change divided by $h$: $\frac{2ah + h^2}{h} = 2a + h$. Now let $h$ shrink to almost nothing: $2a$ is left.
+The slope is this change divided by $h$: $\frac{2ah + h^2}{h} = 2a + h$. This is the average slope over the step $h$. The shorter the step, the closer to $2a$: that is the slope exactly at $a$.
 
 Example: at $a = 5$ with $h = 0.01$, the area goes from $25$ to $25.1001$. The change divided by $h$ is $10.01$, close to $2 \times 5$.
 figure:

@@ -88,7 +88,7 @@ answer: <2*a>
 hint: Divide each piece by $h$: $\frac{<2*a>h}{h}$ and $\frac{h^2}{h}$.
 solution:
 - $\frac{<2*a>h}{h} = <2*a>$, $\frac{h^2}{h} = h$.
-- With $h = 0.1$ you find $<2*a+0.1>$ again. When $h$ goes to $0$, $<2*a>$ is left.
+- With $h = 0.1$ you find $<2*a+0.1>$ again. The shorter the step, the closer to $<2*a>$. That number is called $f'(<a>)$.
 
 == ladder tangent
 title: Reading the slope on a curve

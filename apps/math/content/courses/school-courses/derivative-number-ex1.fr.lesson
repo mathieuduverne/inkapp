@@ -23,7 +23,8 @@ q: $f(x) = x^2$. Simplifie $\frac{f(2 + h) - f(2)}{h}$ et déduis-en $f'(2)$.
 solution:
 - $f(2 + h) = 4 + 4h + h^2$.
 - $\frac{4 + 4h + h^2 - 4}{h} = \frac{4h + h^2}{h} = 4 + h$.
-- Quand $h$ tend vers $0$ : $f'(2) = 4$.
+- C'est le rythme moyen sur un pas $h$. Plus le pas est court, plus on est près de $4$.
+- Ce nombre s'appelle $f'(2)$ : $f'(2) = 4$.
 
 == number e4
 q: $f(x) = 5x - 2$. Combien vaut $f'(a)$, pour tout $a$ ?

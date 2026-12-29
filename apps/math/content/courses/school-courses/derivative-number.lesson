@@ -3,7 +3,7 @@
 id: derivative-number
 title: Lesson: the derivative at a point and the tangent
 summary: Rate of change, f′(a) as a limit, equation of the tangent
-minutes: 22
+minutes: 28
 
 == read speed
 title: A question of speed
@@ -64,12 +64,90 @@ figure:
 
 == steps 2
 title: Method: $f(x) = x^2$ at $a = 3$, with $h$
+- We leave from $3$ and take a step $h$. So we arrive at $3 + h$.
 - Start: $f(3) = 9$.
 - End: $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$. This is the square of a sum: the $6h$ comes from $2 \times 3 \times h$.
 - We went up by $9 + 6h + h^2 - 9 = 6h + h^2$.
 - We divide each piece by $h$: $\frac{6h}{h} + \frac{h^2}{h} = 6 + h$.
-- We check: $h = 1$ gives $7$, $h = 0.1$ gives $6.1$. These are the speeds of the cyclist.
-- When $h$ tends to $0$, $6$ is left. So $f'(3) = 6$.
+- Let us stop here. $6 + h$ is the **average speed** between $3$ and $3 + h$. It is not $f'(3)$ yet. The next two cards go from one to the other.
+
+== read shrink-h
+title: What happens to $6 + h$ when the step shrinks?
+$h$ is the length of the step, and we choose it. Take it shorter and shorter, and calculate $6 + h$ each time. The table below does it.
+
+The $6$ never moves. The only thing that changes is the little extra, $h$, and it melts away: $1$, then $0.1$, then $0.01$...
+
+So the average speeds get as close to $6$ as we like. That is all that "$h$ tends to $0$" means: **look at which number the results approach**.
+figure:
+  boxes 1.4 1 1 1 1 | 1 1
+  left step $h$ | $6 + h$
+  cells 1 | 0.1 | 0.01 | 0.001 | 0.0001 | *7 | *6.1 | *6.01 | *6.001 | *6.0001
+  height 240
+
+== read just-a-name
+title: $f'(3)$ is only a name
+There is no calculation left to do. We only **give a name** to the number we have found.
+- $6 + h$: the average speed over a small piece, from $3$ to $3 + h$.
+- $6$: the number these speeds approach. It is the speed **exactly at** $3$, the one on the speedometer.
+- We write it $f'(3)$. The little mark says "speed of $f$", and $(3)$ says where.
+
+So "$f'(3) = 6$" is a sentence: *at $3$, the speed is $6$*.
+
+Why not put $h = 0$ at the very start? Because the step would be zero: we would get $\frac{0}{0}$. We first simplify, with a real step, and only then do we look at where it leads.
+
+== ladder to-prime
+title: From $6 + h$ to $f'(3)$
+
+rung: Put a step in
+with: a = 2..9, k = 1 | 2 | 3, u = 10^(-k)
+q: The average speed between $<a>$ and $<a>+h$ is $<2*a> + h$. How much is it for a step $h = <u>$?
+answer: <2*a+u>
+tolerance: 0.00001
+hint: Put $<u>$ in place of $h$.
+solution:
+- $<2*a> + <u> = <2*a+u>$.
+
+rung: Look where it leads
+with: m = 4..19
+q: For $h = 0.1$, $0.01$, $0.001$ you find $<m+0.1>$, $<m+0.01>$, $<m+0.001>$. Which number do you approach?
+answer: <m>
+tolerance: 0.00001
+hint: Which part never moves? Which part melts away?
+solution:
+- $<m>$ never moves. The extra is $0.1$, $0.01$, $0.001$: it melts away.
+- We approach $<m>$.
+
+rung: Give it its name
+with: a = 2..9
+q: Between $<a>$ and $<a>+h$, the average speed of $f$ is $<2*a> + h$. What is $f'(<a>)$?
+answer: <2*a>
+tolerance: 0.00001
+hint: $f'(<a>)$ is the name of the number that $<2*a> + h$ approaches when the step shrinks.
+solution:
+- With $h = 0.01$: $<2*a+0.01>$. With $h = 0.001$: $<2*a+0.001>$.
+- They approach $<2*a>$. We write $f'(<a>) = <2*a>$.
+
+rung: Another extra
+with: m = -9..9, m != 0, k = 2..5
+q: This time the average speed between $1$ and $1+h$ is $<m> + <k>h$. What is $f'(1)$?
+answer: <m>
+tolerance: 0.00001
+hint: Try $h = 0.001$: $<k>h$ is only worth $<k*0.001>$.
+solution:
+- $<k>h$ melts away with $h$: $<k*0.1>$, $<k*0.01>$, $<k*0.001>$...
+- What does not move is left: $f'(1) = <m>$.
+
+rung: The whole path
+with: a = 2..9
+q: $f(x) = x^2$. From $<a>$ to $<a>+h$, we go up by $<2*a>h + h^2$. What is $f'(<a>)$?
+answer: <2*a>
+tolerance: 0.00001
+hint: First divide by the step: $\frac{<2*a>h}{h} + \frac{h^2}{h}$.
+hint: The average speed is $<2*a> + h$. Which number does it approach?
+solution:
+- Average speed: $\frac{<2*a>h + h^2}{h} = <2*a> + h$.
+- When the step shrinks, it approaches $<2*a>$.
+- The name of this number: $f'(<a>) = <2*a>$.
 
 == read 3
 title: Reading the definition

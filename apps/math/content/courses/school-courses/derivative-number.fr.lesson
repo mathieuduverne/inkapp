@@ -3,7 +3,7 @@
 id: derivative-number
 title: Cours : nombre dérivé et tangente
 summary: Taux de variation, f′(a) comme limite, équation de la tangente
-minutes: 22
+minutes: 28
 
 == read speed
 title: Une question de vitesse
@@ -64,12 +64,90 @@ figure:
 
 == steps 2
 title: Méthode : $f(x) = x^2$ en $a = 3$, avec $h$
+- On part de $3$ et on fait un pas $h$. On arrive donc à $3 + h$.
 - Départ : $f(3) = 9$.
 - Arrivée : $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$. C'est le carré d'une somme : le $6h$ vient de $2 \times 3 \times h$.
 - On a monté de $9 + 6h + h^2 - 9 = 6h + h^2$.
 - On divise chaque morceau par $h$ : $\frac{6h}{h} + \frac{h^2}{h} = 6 + h$.
-- On vérifie : $h = 1$ donne $7$, $h = 0.1$ donne $6.1$. Ce sont les vitesses du cycliste.
-- Quand $h$ tend vers $0$, il reste $6$. Donc $f'(3) = 6$.
+- On s'arrête là. $6 + h$ est la **vitesse moyenne** entre $3$ et $3 + h$. Ce n'est pas encore $f'(3)$. Les deux cartes suivantes passent de l'une à l'autre.
+
+== read shrink-h
+title: Que devient $6 + h$ quand le pas rétrécit ?
+$h$ est la longueur du pas, et c'est nous qui la choisissons. On la prend de plus en plus courte, et on calcule $6 + h$ à chaque fois. C'est le tableau en dessous.
+
+Le $6$ ne bouge jamais. La seule chose qui change, c'est le petit bout en plus, $h$, et il fond : $1$, puis $0.1$, puis $0.01$...
+
+Les vitesses moyennes s'approchent donc de $6$, autant qu'on veut. « $h$ tend vers $0$ » ne veut rien dire d'autre : **regarder de quel nombre les résultats s'approchent**.
+figure:
+  boxes 1.4 1 1 1 1 | 1 1
+  left pas $h$ | $6 + h$
+  cells 1 | 0.1 | 0.01 | 0.001 | 0.0001 | *7 | *6.1 | *6.01 | *6.001 | *6.0001
+  height 240
+
+== read just-a-name
+title: $f'(3)$, c'est juste un nom
+Il n'y a plus aucun calcul à faire. On **donne un nom** au nombre qu'on a trouvé.
+- $6 + h$ : la vitesse moyenne sur un petit bout, de $3$ à $3 + h$.
+- $6$ : le nombre dont ces vitesses s'approchent. C'est la vitesse **pile à** $3$, celle du compteur.
+- On l'écrit $f'(3)$. La petite marque dit « vitesse de $f$ », et $(3)$ dit à quel endroit.
+
+« $f'(3) = 6$ » est donc une phrase : *en $3$, la vitesse est $6$*.
+
+Pourquoi ne pas mettre $h = 0$ dès le début ? Parce que le pas serait nul : on aurait $\frac{0}{0}$. On simplifie d'abord, avec un vrai pas, et on regarde ensuite où cela mène.
+
+== ladder to-prime
+title: De $6 + h$ à $f'(3)$
+
+rung: Mets un pas dedans
+with: a = 2..9, k = 1 | 2 | 3, u = 10^(-k)
+q: La vitesse moyenne entre $<a>$ et $<a>+h$ est $<2*a> + h$. Combien vaut-elle pour un pas $h = <u>$ ?
+answer: <2*a+u>
+tolerance: 0.00001
+hint: Mets $<u>$ à la place de $h$.
+solution:
+- $<2*a> + <u> = <2*a+u>$.
+
+rung: Regarde où ça mène
+with: m = 4..19
+q: Pour $h = 0.1$, $0.01$, $0.001$, on trouve $<m+0.1>$, $<m+0.01>$, $<m+0.001>$. De quel nombre s'approche-t-on ?
+answer: <m>
+tolerance: 0.00001
+hint: Quelle partie ne bouge jamais ? Quelle partie fond ?
+solution:
+- $<m>$ ne bouge jamais. Le petit bout en plus vaut $0.1$, $0.01$, $0.001$ : il fond.
+- On s'approche de $<m>$.
+
+rung: Donne-lui son nom
+with: a = 2..9
+q: Entre $<a>$ et $<a>+h$, la vitesse moyenne de $f$ est $<2*a> + h$. Combien vaut $f'(<a>)$ ?
+answer: <2*a>
+tolerance: 0.00001
+hint: $f'(<a>)$ est le nom du nombre dont $<2*a> + h$ s'approche quand le pas rétrécit.
+solution:
+- Avec $h = 0.01$ : $<2*a+0.01>$. Avec $h = 0.001$ : $<2*a+0.001>$.
+- On s'approche de $<2*a>$. On écrit $f'(<a>) = <2*a>$.
+
+rung: Un autre petit bout
+with: m = -9..9, m != 0, k = 2..5
+q: Cette fois, la vitesse moyenne entre $1$ et $1+h$ est $<m> + <k>h$. Combien vaut $f'(1)$ ?
+answer: <m>
+tolerance: 0.00001
+hint: Essaie $h = 0.001$ : $<k>h$ ne vaut que $<k*0.001>$.
+solution:
+- $<k>h$ fond avec $h$ : $<k*0.1>$, $<k*0.01>$, $<k*0.001>$...
+- Il reste ce qui ne bouge pas : $f'(1) = <m>$.
+
+rung: Tout le chemin
+with: a = 2..9
+q: $f(x) = x^2$. De $<a>$ à $<a>+h$, on monte de $<2*a>h + h^2$. Combien vaut $f'(<a>)$ ?
+answer: <2*a>
+tolerance: 0.00001
+hint: D'abord, divise par le pas : $\frac{<2*a>h}{h} + \frac{h^2}{h}$.
+hint: La vitesse moyenne est $<2*a> + h$. De quel nombre s'approche-t-elle ?
+solution:
+- Vitesse moyenne : $\frac{<2*a>h + h^2}{h} = <2*a> + h$.
+- Quand le pas rétrécit, elle s'approche de $<2*a>$.
+- Le nom de ce nombre : $f'(<a>) = <2*a>$.
 
 == read 3
 title: Lire la définition

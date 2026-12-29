@@ -29,7 +29,7 @@ $x^2$ est l'aire d'un carré de côté $x$. On allonge le côté d'un tout petit
 - deux bandes, chacune d'aire $x \times h$ ;
 - un coin minuscule, $h \times h$.
 
-On a gagné $2xh + h^2$. On divise par le pas $h$ : $2x + h$. Quand $h$ tend vers $0$, il reste $2x$ : **les deux bandes**.
+On a gagné $2xh + h^2$. On divise par le pas $h$ : $2x + h$. Plus $h$ est petit, plus on est près de $2x$ : le coin fond, il reste **les deux bandes**.
 figure:
   boxes 4 0.8 | 4 0.8
   top $x$ | $h$
