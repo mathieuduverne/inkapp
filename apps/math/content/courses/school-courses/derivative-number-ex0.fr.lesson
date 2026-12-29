@@ -77,7 +77,7 @@ rung: De quel nombre s'approche-t-on ?
 with: a = 1..9
 q: Avec des pas de $1$, $0.1$, $0.01$, les rythmes sont $<2*a+1>$, $<2*a+0.1>$, $<2*a+0.01>$. De quel nombre s'approchent-ils ?
 answer: <2*a>
-hint: Que restera-t-il quand le petit bout aura fondu ?
+hint: Que restera-t-il quand le petit bout sera devenu minuscule ?
 solution:
 - Ils s'approchent de $<2*a>$. C'est le nombre dérivé : $f'(<a>) = <2*a>$.
 

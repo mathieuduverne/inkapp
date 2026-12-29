@@ -288,6 +288,14 @@ figure:
   bar 5 2                                  # one bar under the other
 ```
 
+or lengths to the same scale, for a part that stays and what comes on top of it:
+
+```
+figure:
+  stack 6 1 $h = 1$                        # shaded length, black extra, optional label
+  stack 6 0.1 $h = 0.1$                    # one under the other
+```
+
 or a number line, with arrows drawn one above the other:
 
 ```

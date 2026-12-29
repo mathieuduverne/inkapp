@@ -129,7 +129,7 @@ bool lab_load(Lab *l, const char *text)
 		if (end == text + used) return false;
 		/* wild numbers come from a damaged file; NaN is an empty cell */
 		if (isnan(v) ? i >= lab_cells(l) : fabs(v) > 1e6) return false;
-		if (q->max > q->min) v = MB_CLAMP(v, q->min, q->max);
+		if (q->max > q->min && i >= lab_cells(l)) v = MB_CLAMP(v, q->min, q->max); /* a cell holds an answer, not params[i] */
 		l->p[i] = v;
 		used    = (int) (end - text);
 	}

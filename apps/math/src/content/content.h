@@ -43,6 +43,7 @@ typedef enum {
 	FIG_HLINE,     /* dashed horizontal guide */
 	FIG_HOP,       /* number line: an arrow from a to b */
 	FIG_BAR,       /* bars: a bar cut in a equal parts, b of them shaded */
+	FIG_STACK,     /* bars: a length a, shaded, then a length b, all to the same scale */
 } FigCmdKind;
 
 typedef struct {

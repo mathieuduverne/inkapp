@@ -194,17 +194,19 @@ static void test_ask(void)
 static void test_box_figures(void)
 {
 	const char *src = "id: s\ntitle: T\n\n== read\na\nfigure:\n  boxes 3 2 | 3 2\n  top $a$ | $b$\n  left $a$ | $b$\n  cells $a^2$ | *$ab$ | *$ab$ | $b^2$\n\n"
-	                  "== read\na\nfigure:\n  numberline -7 7\n  hop 0 6 $+6$\n  hop 6 -3\n";
+	                  "== read\na\nfigure:\n  numberline -7 7\n  hop 0 6 $+6$\n  hop 6 -3\n\n"
+	                  "== read\na\nfigure:\n  stack 6 1 $h = 1$\n  stack 6 0.1\n";
 	Lesson        L;
 	ContentErrors errs = { 0 };
-	CHECK(lesson_parse(&L, src, "boxes.lesson", &errs) && errs.n == 0 && L.nitems == 2);
+	CHECK(lesson_parse(&L, src, "boxes.lesson", &errs) && errs.n == 0 && L.nitems == 3);
 	CHECK(L.items[0].figure && L.items[0].figure->type == FIGURE_BOXES);
 	CHECK(L.items[1].figure && L.items[1].figure->type == FIGURE_NUMBERS);
+	CHECK(L.items[2].figure && L.items[2].figure->type == FIGURE_BARS && L.items[2].figure->ncmds == 2);
 	lesson_free(&L);
-	/* three texts for four boxes, a box of no width, an arrow without its line */
+	/* three texts for four boxes, a box of no width, an arrow without its line, a stack with a bar */
 	const char *bad = "id: s\ntitle: T\n\n== read\na\nfigure:\n  boxes 3 2 | 3 2\n  cells a | b | c\n\n"
-	                  "== read\na\nfigure:\n  boxes 0 2 | 1\n  cells a | b\n\n== read\na\nfigure:\n  axes 0 1 0 1\n  hop 0 1\n";
-	CHECK(!lesson_parse(&L, bad, "boxes.lesson", &errs) && errs.n == 3);
+	                  "== read\na\nfigure:\n  boxes 0 2 | 1\n  cells a | b\n\n== read\na\nfigure:\n  axes 0 1 0 1\n  hop 0 1\n\n== read\na\nfigure:\n  stack 6 1\n  bar 5 2\n";
+	CHECK(!lesson_parse(&L, bad, "boxes.lesson", &errs) && errs.n == 4);
 	lesson_free(&L);
 	content_errors_free(&errs);
 }
@@ -1372,6 +1374,12 @@ static void test_labs(void)
 	Lab  back;
 	lab_save(&l, half, sizeof half);
 	CHECK(lab_load(&back, half) && isnan(back.p[0]) && near(back.p[1], right[1]) && lab_wrong_cells(&back) == lab_wrong_cells(&l));
+	/* an answer is not held in the range of the handle of the same lab */
+	Lab big;
+	lab_new(&big, lab_find("secant"), 1, 1, false);
+	big.p[0] = -37;
+	lab_save(&big, half, sizeof half);
+	CHECK(lab_load(&back, half) && near(back.p[0], -37));
 	l.p[0] = right[0];
 	CHECK(lab_blank(&l) == -1 && lab_wrong_cells(&l) == 1u << 3 && !lab_right(&l));
 	l.p[3] = right[3];

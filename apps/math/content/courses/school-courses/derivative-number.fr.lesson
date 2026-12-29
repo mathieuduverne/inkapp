@@ -3,7 +3,7 @@
 id: derivative-number
 title: Cours : nombre dérivé et tangente
 summary: Taux de variation, f′(a) comme limite, équation de la tangente
-minutes: 30
+minutes: 34
 
 == read speed
 title: Une question de vitesse
@@ -25,40 +25,83 @@ hint: Vitesse = distance parcourue divisée par la durée.
 hint: Il a parcouru $16 - 9$ mètres, en $1$ seconde.
 why: $\frac{16 - 9}{4 - 3} = 7$ m/s. Mais c'est une moyenne : il roulait un peu moins vite au début de cette seconde, un peu plus vite à la fin.
 
+== read too-long
+title: Est-ce que $7$, c'est ce que montre le compteur à $3$ ?
+Non. Le cycliste accélère sans arrêt. Coupe cette seconde en cinq morceaux de $0.2$ s : le dessin donne la vitesse sur chaque morceau.
+
+Seul le **premier morceau** parle de l'instant $3$. Dans tous les autres, il roule déjà plus vite. La moyenne $7$ mélange tout : elle est trop grande.
+
+Vérifie la première barre : $3.2^2 = 10.24$, donc $\frac{10.24 - 9}{0.2} = 6.2$. C'est $6 + 0.2$.
+figure:
+  stack 6 0.2 3 à 3.2 s
+  stack 6 0.6 3.2 à 3.4 s
+  stack 6 1 3.4 à 3.6 s
+  stack 6 1.4 3.6 à 3.8 s
+  stack 6 1.8 3.8 à 4 s
+  height 420
+
 == steps closer
-title: On raccourcit la durée
+title: Alors on mesure moins longtemps
 - De $3$ à $4$ s : il parcourt $7$ m en $1$ s. Vitesse moyenne : $7$.
 - De $3$ à $3.1$ s : $3.1^2 = 9.61$. Il parcourt $0.61$ m en $0.1$ s. Vitesse moyenne : $\frac{0.61}{0.1} = 6.1$.
 - De $3$ à $3.01$ s : $3.01^2 = 9.0601$. Vitesse moyenne : $\frac{0.0601}{0.01} = 6.01$.
 - Les résultats sont $7$, puis $6.1$, puis $6.01$. Ils s'approchent de $6$.
 - À l'instant $3$, le compteur affiche donc $6$ m/s. Garde ces trois nombres en tête, $7$, $6.1$ et $6.01$ : ils vont revenir.
 
+== read why-shorter
+title: À quoi sert de raccourcir ?
+À **enlever les moments où il roule déjà plus vite**. En noir sur le dessin : ce que ces moments ajoutent à la moyenne.
+
+- Sur $1$ s, il y en a beaucoup : ils ajoutent $1$.
+- Sur $0.1$ s, il y en a peu : ils ajoutent $0.1$.
+- Sur $0.01$ s, il n'y en a presque plus : $0.01$.
+
+Le gris ne change jamais : c'est la vitesse à l'instant $3$.
+
+Le compteur d'un vélo fait pareil : il mesure une toute petite distance sur une toute petite durée.
+figure:
+  stack 6 1 3 à 4 s
+  stack 6 0.1 3 à 3.1 s
+  stack 6 0.01 3 à 3.01 s
+  height 280
+
 == read not-zero
 title: Pourquoi pas une durée nulle ?
-En $0$ seconde, il parcourt $0$ mètre. On devrait calculer $\frac{0}{0}$, qui ne veut rien dire.
+Il ne resterait plus rien à mesurer. En $0$ seconde, il parcourt $0$ mètre : $\frac{0}{0}$ ne donne aucune vitesse.
 
-Alors on ruse. On prend une durée **petite, mais jamais nulle**, et on regarde de quel nombre les résultats s'approchent.
+C'est comme une photo du cycliste : sur une seule photo, rien ne dit à quelle vitesse il roule. Il en faut **deux**, prises très près l'une de l'autre.
 
-On mesure **un peu trop loin, exprès**, parce qu'on n'a pas le choix. Puis on rend ce « trop loin » aussi petit qu'on veut.
+La durée est donc toujours petite, mais jamais nulle.
 
 == play zoom
 title: Le cycliste sur un dessin
-q: Toujours le cycliste : le temps va vers la droite, les mètres vers le haut. $A$ est l'instant $3$. La pente de $A$ à $B$ est la vitesse moyenne. Son calcul est écrit sur le dessin : $f(4)$ veut dire « les mètres parcourus à l'instant $4$ ». Fais glisser $B$ vers $A$ : de quel nombre s'approche-t-elle ?
+q: À gauche, le temps va vers la droite et les mètres vers le haut. Après $4$ s, il est à $f(4) = 16$ m : c'est $B(4; 16)$. À droite, une loupe montre le morceau de $A$ à $B$ : combien de temps, combien de mètres. Fais glisser $B$ vers $A$ et refais la division à la main. Dans la loupe, que devient la courbe ?
 lab: secant
+
+== read seen
+title: Ce que tu viens de voir
+Dans la loupe, le morceau de courbe était courbé. Avec $B$ tout près de $A$, il est devenu **presque droit**.
+
+Courbé : la vitesse change en route. Droit : la vitesse est la même tout du long, et alors la vitesse moyenne est la vraie vitesse.
+
+Voici les divisions, à vérifier à la main :
+figure:
+  boxes 1.3 1 1 1 | 1 1 1
+  left durée | mètres | vitesse
+  cells 1 | 0.5 | 0.2 | 0.1 | 7 | 3.25 | 1.24 | 0.61 | *7 | *6.5 | *6.2 | *6.1
+  height 320
 
 == read why-h
 title: Pourquoi une lettre, $h$ ?
-- **Ce qu'on veut** : la vitesse pile à $3$.
-- **Le problème** : un instant tout seul n'a ni distance ni durée. Il n'y a rien à diviser.
-- **La ruse** : mesurer de $3$ jusqu'à un peu plus loin, $3 + h$. La lettre $h$, c'est ce « un peu plus loin ».
+$h$ est simplement **la durée de la mesure**. On a commencé à $3$, donc on s'arrête à $3 + h$.
 
-On l'a déjà fait avec $h = 1$, puis $0.1$, puis $0.01$, et on a refait tout le calcul à chaque fois.
+On a essayé $1$, puis $0.5$, puis $0.1$. À chaque fois, il a fallu refaire tout le calcul.
 
-Avec la lettre, on fait le calcul **une seule fois**, et il marche pour tous les pas. $h$ ne sert qu'à ça.
+Avec une lettre à la place, on fait le calcul **une seule fois**. Ensuite, on met le nombre qu'on veut à la place de $h$. Les cartes suivantes trouvent ce qui va dans la dernière case.
 figure:
-  boxes 1.5 1 1 1 1 | 1 1
-  left pas $h$ | vitesse
-  cells 1 | 0.1 | 0.01 | 0.001 | *$h$ | 7 | 6.1 | 6.01 | ? | *?
+  boxes 1 1 1 1 1 | 1 1
+  left durée $h$ | vitesse
+  cells 1 | 0.5 | 0.1 | 0.01 | *$h$ | 7 | 6.5 | 6.1 | 6.01 | *?
   height 240
 
 == read 1
@@ -87,19 +130,20 @@ title: Méthode : $f(x) = x^2$ en $a = 3$, avec $h$
 - Vérifie : $h = 1$ donne $7$, $h = 0.1$ donne $6.1$, $h = 0.01$ donne $6.01$. Ce sont les nombres du début ! $6 + h$ contient **toutes les vitesses moyennes d'un coup**. Ce n'est pas encore la vitesse pile à $3$.
 
 == read shrink-h
-title: Pourquoi faire ensuite rétrécir $h$ ?
-Parce que $6 + h$ n'est pas tout à fait la vitesse qu'on veut. On a mesuré trop loin, jusqu'à $3 + h$, et entre-temps le cycliste a accéléré.
-- $6$ : la vitesse **pile à** $3$, celle qu'on cherche.
-- $h$ : l'**erreur**, parce qu'on a mesuré trop loin.
+title: Pourquoi prendre ensuite $h$ plus petit ?
+C'est le même dessin qu'au début. Dans $6 + h$ :
+- $6$, en gris, c'est la vitesse à l'instant $3$, celle qu'on cherche ;
+- $h$, en noir, c'est ce qu'ajoutent les moments d'après, où il roule déjà plus vite.
 
-Plus le pas est court, plus l'erreur est petite. Regarde le tableau : le $6$ ne bouge jamais, l'erreur fond.
+On ne veut que le gris. Alors on prend $h$ de plus en plus petit : le noir disparaît, le gris reste.
 
-« $h$ tend vers $0$ » ne veut rien dire d'autre : **on enlève l'erreur petit à petit**, et on regarde quel nombre reste.
+Cela s'écrit « $h$ tend vers $0$ ». Quel nombre reste-t-il ? $6$.
 figure:
-  boxes 1.5 1 1 1 1 | 1 1
-  left erreur $h$ | $6 + h$
-  cells 1 | 0.1 | 0.01 | 0.001 | 0.0001 | *7 | *6.1 | *6.01 | *6.001 | *6.0001
-  height 240
+  stack 6 1 $h = 1$
+  stack 6 0.5 $h = 0.5$
+  stack 6 0.1 $h = 0.1$
+  stack 6 0.01 $h = 0.01$
+  height 360
 
 == read just-a-name
 title: $f'(3)$, c'est juste un nom
@@ -129,9 +173,9 @@ with: m = 4..19
 q: Pour $h = 0.1$, $0.01$, $0.001$, on trouve $<m+0.1>$, $<m+0.01>$, $<m+0.001>$. De quel nombre s'approche-t-on ?
 answer: <m>
 tolerance: 0.00001
-hint: Quelle partie ne bouge jamais ? Quelle partie fond ?
+hint: Quelle partie ne bouge jamais ? Quelle partie devient toute petite ?
 solution:
-- $<m>$ ne bouge jamais. Le petit bout en plus vaut $0.1$, $0.01$, $0.001$ : il fond.
+- $<m>$ ne bouge jamais. Le petit bout en plus vaut $0.1$, $0.01$, $0.001$ : il devient tout petit.
 - On s'approche de $<m>$.
 
 rung: Donne-lui son nom
@@ -151,7 +195,7 @@ answer: <m>
 tolerance: 0.00001
 hint: Essaie $h = 0.001$ : $<k>h$ ne vaut que $<k*0.001>$.
 solution:
-- $<k>h$ fond avec $h$ : $<k*0.1>$, $<k*0.01>$, $<k*0.001>$...
+- $<k>h$ devient tout petit avec $h$ : $<k*0.1>$, $<k*0.01>$, $<k*0.001>$...
 - Il reste ce qui ne bouge pas : $f'(1) = <m>$.
 
 rung: Tout le chemin

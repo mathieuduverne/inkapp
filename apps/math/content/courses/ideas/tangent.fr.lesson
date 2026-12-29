@@ -6,7 +6,7 @@ see: school-courses/derivative-number
 
 == play explore
 title: De plus en plus près
-q: Fais glisser $B$ vers $A$. Que devient la pente de la droite ? Puis mets $B$ exactement sur $A$.
+q: La loupe, à droite, montre le morceau de courbe de $A$ à $B$. Fais glisser $B$ vers $A$. Que devient la courbe dans la loupe ? De quel nombre la pente s'approche-t-elle ? Puis mets $B$ exactement sur $A$ : pourquoi n'y a-t-il plus de réponse ?
 lab: secant
 
 == read rule
@@ -33,12 +33,12 @@ why: C'est aussi comme cela qu'un programme vérifie un gradient : un tout petit
 
 == steps algebra
 title: Avec la lettre $h$ : $f(x) = x^2$ en $3$
-- On veut la pente pile en $3$, mais un seul point donne $\frac{0}{0}$. Alors on mesure un peu trop loin, jusqu'à $3 + h$.
+- On veut la pente pile en $3$, mais un seul point donne $\frac{0}{0}$. Alors on prend un deuxième point tout près, en $3 + h$.
 - $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$
 - $f(3 + h) - f(3) = 6h + h^2$
 - On divise par $h$ : $6 + h$.
 - C'est le taux moyen sur un pas $h$. Pour $h = 0.1$, $0.01$, $0.001$, il vaut $6.1$, $6.01$, $6.001$.
-- Le $6$ ne bouge pas. $h$ est l'erreur, parce qu'on a mesuré trop loin : elle fond avec le pas, et il reste $6$. On appelle ce nombre $f'(3)$, donc $f'(3) = 6$.
+- Le $6$ ne bouge pas. $h$ vient de ce que la courbe tourne entre les deux points : plus ils sont proches, plus il est petit, et il reste $6$. On appelle ce nombre $f'(3)$, donc $f'(3) = 6$.
 
 == lab letters
 q: Écris le taux comme une formule en $h$, puis la pente.

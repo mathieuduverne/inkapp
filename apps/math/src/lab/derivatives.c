@@ -2,8 +2,8 @@
  * derivatives.c - labs on the slope of a curve y = f(x). f is a polynomial.
  *
  * secant: 1: the rate over a step of 1, of 0.1, then the slope, three cells;
- *   2: the rate as a formula in h. Exploring: drag B towards A, the rate is
- *   worked out with its numbers.
+ *   2: the rate as a formula in h. Exploring: drag B towards A. The rate is
+ *   worked out with its numbers, and a magnifier shows the piece from A to B.
  * tangent: turn the line until it touches the curve at A.
  *   1: a parabola; 2: a cubic, quarter slopes.
  * slope-curve: tap the curve of the slopes, among four.
@@ -118,6 +118,32 @@ static void se_solve(const Lab *l, double *p)
 
 static double se_error(const Lab *l) { return l->play ? 2 : lab_cells_error(l); }
 
+/* The piece of the curve from A to B, always as big: what goes forward, what
+ * goes up, and the straight line that the curve looks more and more like. */
+static void se_magnifier(LabView *v, const double *t, double a, double h, Rect r)
+{
+	UI    *ui = v->ui;
+	double b = a + h, lo = poly(t, a), up = poly(t, b) - lo;
+	Plot   whole = v->plot;
+	char   buf[32];
+	canvas_round_rect(ui->c, r, dp(ui, 16), GRAY_WHITE, dp(ui, 3), GRAY_MID);
+	v->plot = (Plot) { rect_make(r.x + dp(ui, 40), r.y + dp(ui, 70), r.w - dp(ui, 190), r.h - dp(ui, 160)), a, b, lo, lo + up };
+	float X[2] = { plot_x(&v->plot, a), plot_x(&v->plot, b) }, Y[2] = { plot_y(&v->plot, lo), plot_y(&v->plot, lo + up) };
+	canvas_dashed_line(ui->c, X[0], Y[0], X[1], Y[0], (float) dp(ui, 3), (float) dp(ui, 10), GRAY_DARK);
+	canvas_dashed_line(ui->c, X[1], Y[0], X[1], Y[1], (float) dp(ui, 3), (float) dp(ui, 10), GRAY_DARK);
+	canvas_line(ui->c, X[0], Y[0], X[1], Y[1], (float) dp(ui, 4), GRAY_MID);
+	plot_curve(ui, &v->plot, poly, t, dp(ui, 6), 0, GRAY_BLACK);
+	canvas_disc(ui->c, X[0], Y[0], (float) dp(ui, 12), GRAY_BLACK);
+	canvas_disc(ui->c, X[1], Y[1], (float) dp(ui, 12), GRAY_BLACK);
+	draw_text(ui->c, FONT_SERIF_ITALIC, dp(ui, FS_LABEL), X[0] - (float) dp(ui, 12), (int) Y[0] - dp(ui, 26), "A", GRAY_BLACK);
+	draw_text(ui->c, FONT_SERIF_ITALIC, dp(ui, FS_LABEL), X[1] - (float) dp(ui, 12), (int) Y[1] - dp(ui, 22), "B", GRAY_BLACK);
+	plot_number(buf, sizeof buf, h);
+	draw_text(ui->c, FONT_SANS_BOLD, dp(ui, FS_LABEL), (X[0] + X[1]) / 2 - text_width(FONT_SANS_BOLD, dp(ui, FS_LABEL), buf) / 2, (int) Y[0] + dp(ui, 50), buf, GRAY_BLACK);
+	plot_number(buf, sizeof buf, round(up * 100) / 100);
+	draw_text(ui->c, FONT_SANS_BOLD, dp(ui, FS_LABEL), X[1] + (float) dp(ui, 18), (int) (Y[0] + Y[1]) / 2 + dp(ui, 14), buf, GRAY_BLACK);
+	v->plot = whole;
+}
+
 static void se_draw(const Lab *l, LabView *v)
 {
 	const double *t = l->t;
@@ -126,7 +152,9 @@ static void se_draw(const Lab *l, LabView *v)
 	char          tex[200], f[80];
 	if (l->play) {
 		double h = l->p[0], b = a + h, m = h ? (poly(t, b) - poly(t, a)) / h : slope_at(t, a), chord[DEG] = { poly(t, a) - m * a, m };
-		lab_plot(v, -1.6, 5.6, -4, 27);
+		Rect all = v->plot.box, zoom = rect_make(all.x + all.w * 62 / 100, all.y + dp(ui, 24), all.w * 38 / 100 - dp(ui, 24), all.h - dp(ui, 48));
+		v->plot.box.w = all.w * 60 / 100;
+		lab_plot(v, -0.7, 5.4, -4, 32);
 		plot_axes(ui, &v->plot, "x", "y");
 		plot_curve(ui, &v->plot, poly, t, dp(ui, 6), 0, GRAY_BLACK);
 		plot_curve(ui, &v->plot, poly, chord, dp(ui, h ? 4 : 8), 0, GRAY_MID);
@@ -135,12 +163,17 @@ static void se_draw(const Lab *l, LabView *v)
 			dashes(v, b, poly(t, a), b, poly(t, b));
 		}
 		disc(v, a, poly(t, a), 14);
-		lab_text(v, a, poly(t, a), 10, 50, FONT_SERIF_ITALIC, "A");
+		snprintf(f, sizeof f, "A(%g; %g)", a, poly(t, a));
+		lab_text(v, a, poly(t, a), 40, 50, FONT_SERIF_ITALIC, f);
 		lab_handle(v, 0, b, poly(t, b));
-		lab_text(v, b, poly(t, b), -40, -40, FONT_SERIF_ITALIC, "B");
+		snprintf(f, sizeof f, "B(%g; %g)", b, poly(t, b));
+		lab_text(v, b, poly(t, b), -110, -34, FONT_SERIF_ITALIC, f);
 		if (h) snprintf(tex, sizeof tex, "$\\frac{f(%g) - f(%g)}{%g - %g} = \\frac{%g - %g}{%g} = %.4g$", b, a, b, a, poly(t, b), poly(t, a), h, m);
-		else snprintf(tex, sizeof tex, "$f'(%g) = %.4g$", a, m);
+		else snprintf(tex, sizeof tex, "$\\frac{f(%g) - f(%g)}{%g - %g} = \\frac{0}{0}$", a, a, a, a);
 		lab_math(v, tex);
+		v->plot.box = all;
+		if (h) se_magnifier(v, t, a, h, zoom);
+		v->plot.box.w = all.w * 60 / 100;
 		return;
 	}
 	double right[LAB_P];
@@ -172,7 +205,7 @@ static void se_draw(const Lab *l, LabView *v)
 static void se_drag(Lab *l, int spot, double x, double y) { l->p[0] = lab_snap(x - l->t[SE_A], &l->def->params[0]); }
 
 const LabDef LAB_SECANT = {
-	.id = "secant", .levels = 2, .height = 580, .params = { { "h", -4, 2, 0.1 } }, .nparams = se_nparams, .cells = se_cells,
+	.id = "secant", .levels = 2, .height = 580, .params = { { "h", 0, 2, 0.1 } }, .nparams = se_nparams, .cells = se_cells,
 	.make = se_make, .solve = se_solve, .error = se_error, .draw = se_draw, .drag = se_drag,
 };
 

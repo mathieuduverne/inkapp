@@ -29,7 +29,7 @@ $x^2$ is the area of a square of side $x$. We make the side longer by a tiny $h$
 - two strips, each of area $x \times h$;
 - a tiny corner, $h \times h$.
 
-We gained $2xh + h^2$. We divide by the step $h$: $2x + h$. The smaller $h$ is, the closer we get to $2x$: the corner melts away, **the two strips** are left.
+We gained $2xh + h^2$. We divide by the step $h$: $2x + h$. The smaller $h$ is, the closer we get to $2x$: the corner becomes tiny, **the two strips** are left.
 figure:
   boxes 4 0.8 | 4 0.8
   top $x$ | $h$

@@ -77,7 +77,7 @@ rung: Which number do we approach?
 with: a = 1..9
 q: With steps of $1$, $0.1$, $0.01$ the rates are $<2*a+1>$, $<2*a+0.1>$, $<2*a+0.01>$. Which number do they approach?
 answer: <2*a>
-hint: What will be left when the last bit has melted away?
+hint: What will be left when the last bit has become tiny?
 solution:
 - They approach $<2*a>$. That is the derivative: $f'(<a>) = <2*a>$.
 
