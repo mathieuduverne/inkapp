@@ -16,25 +16,25 @@
 /* Tuned on lines by people the networks never saw, together with the
  * networks: how much the language counts, what a known word earns, what an
  * unknown one costs, and each of its letters. */
-#define WEIGHT	0.45f
-#define KNOWN	3.0f
+    0.45f
+    3.0f
 #define UNKNOWN -10.0f
-#define LETTER	-0.3f
+    -0.3f
 #define COST(b) ((float) (b) / -12.0f)
-#define RARE	-16.118f /* a word of the word list that no sentence had */
-#define NONE	-1
+    -16.118f /* a word of the word list that no sentence had */
+    -1
 #define LONGEST 64 /* bytes of a word */
 
 typedef struct {
 	const uint32_t *at;
-	const char	   *letters;
-	int				n;
+       *letters;
+    n;
 } Names;
 
 struct Phrases {
-	void		   *file;
-	bool			french;
-	Names			words, others;
+       *file;
+    french;
+    words, others;
 	const uint8_t  *cost1, *back1, *cost2, *back2, *cost3;
 	const uint32_t *first2, *first3;
 	const uint16_t *word2, *word3;
@@ -44,9 +44,9 @@ struct Phrases {
 
 typedef struct {
 	const uint8_t *p, *end;
-	uint8_t		  *copy; /* the file again, each table at an aligned place */
-	size_t		   used;
-	bool		   bad;
+      *copy; /* the file again, each table at an aligned place */
+       used;
+       bad;
 } Cursor;
 
 static const void *take(Cursor *c, size_t bytes)
@@ -87,11 +87,11 @@ static bool below(const uint16_t *w, uint32_t n, uint32_t top)
 
 Phrases *phrases_load(const char *path, bool french)
 {
-	size_t	 size;
+     size;
 	uint8_t *d = (uint8_t *) file_read_all(path, &size);
 	if (!d) return NULL;
 	uint32_t h[5] = { 0 };
-	bool	 ok	  = size > 24 && !memcmp(d, "IKPH", 4);
+      = size > 24 && !memcmp(d, "IKPH", 4);
 	if (ok) memcpy(h, d + 4, sizeof h);
 	for (int i = 1; i < 5; i++) ok = ok && h[i] < size;
 	if (!ok || h[0] != 1 || h[1] > 65535) {
@@ -99,8 +99,8 @@ Phrases *phrases_load(const char *path, bool french)
 		return NULL;
 	}
 	Phrases *o = xcalloc(1, sizeof(Phrases));
-	Cursor	 c = { d + 24, d + size, xmalloc(size + 64), 0, false };
-	o->file	   = c.copy;
+     c = { d + 24, d + size, xmalloc(size + 64), 0, false };
+       = c.copy;
 	o->french  = french;
 	o->words   = take_names(&c, h[1]);
 	o->cost1   = take(&c, h[1]);
@@ -164,7 +164,7 @@ static int find_next(const uint16_t *w, const uint32_t *first, int from, int wor
 static float after(const Phrases *p, int a, int b, int w)
 {
 	float lp   = 0;
-	int	  pair = a != NONE && b != NONE ? find_next(p->word2, p->first2, a, b) : NONE;
+      pair = a != NONE && b != NONE ? find_next(p->word2, p->first2, a, b) : NONE;
 	if (pair != NONE) {
 		int k = find_next(p->word3, p->first3, pair, w);
 		if (k != NONE) return COST(p->cost3[k]);
@@ -199,7 +199,7 @@ static Kind kind_of(uint32_t c)
 
 typedef struct {
 	char w[LONGEST];
-	int	 len, letters;
+     len, letters;
 	Kind kind;
 } Word;
 
@@ -209,7 +209,7 @@ static void put(Word *w, uint32_t c)
 	if (w->len + 4 >= LONGEST) return;
 	if (c == 0x153 || c == 0xE6) {
 		w->w[w->len++] = c == 0x153 ? 'o' : 'a';
-		c			   = 'e';
+       = 'e';
 	}
 	w->len += utf8_encode(c, w->w + w->len);
 }
@@ -218,7 +218,7 @@ static void put(Word *w, uint32_t c)
 static bool next_word(const char **s, bool french, Word *w)
 {
 	const char *p = *s;
-	uint32_t	c;
+    c;
 	do c = lower(utf8_next(&p));
 	while (c && kind_of(c) == SPACE);
 	if (!c) return false;
@@ -227,10 +227,10 @@ static bool next_word(const char **s, bool french, Word *w)
 	bool quoted = false;
 	while (w->kind == DIGIT || w->kind == LETTER_) {
 		const char *q = p;
-		c			  = lower(utf8_next(&q));
+      = lower(utf8_next(&q));
 		if (c == '\'' && w->kind == LETTER_ && !quoted) {
-			const char *r	 = q;
-			bool		more = kind_of(lower(utf8_next(&r))) == LETTER_;
+     = q;
+    more = kind_of(lower(utf8_next(&r))) == LETTER_;
 			if (!french && !more) break;
 			put(w, c);
 			p = q;
@@ -250,7 +250,7 @@ static bool next_word(const char **s, bool french, Word *w)
 float phrases_score(const Phrases *p, const char *text)
 {
 	float score = 0;
-	int	  a = NONE, b = NONE;
+      a = NONE, b = NONE;
 	Word  w;
 	while (next_word(&text, p->french, &w)) {
 		int k = find_name(&p->words, w.w, w.len);
