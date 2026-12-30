@@ -9,6 +9,8 @@
 #ifndef MB_RECOG_CTC_H
 #define MB_RECOG_CTC_H
 
+#include "phrases.h"
+
 #include <stdbool.h>
 
 typedef struct Lexicon Lexicon;
@@ -29,13 +31,16 @@ int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexi
 
 /* The text that n networks with the same tokens agree on, each with its own
  * number of steps: every one proposes readings, then all score them, and the
- * lexicon adds its word. No space is left before the signs of `tight`.
- * malloc'ed, "" when there is nothing to read. */
+ * lexicon adds its word. With the phrases of one or two languages (ph, NULL
+ * or two pointers that may be NULL), what makes sense in one of them wins. No
+ * space is left before the signs of `tight`. malloc'ed, "" when there is
+ * nothing to read. */
 typedef struct {
 	const float *lp;
 	int          steps;
 } CtcScores;
-char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const Lexicon *lx, const char *tight);
+char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const Lexicon *lx, Phrases *const ph[2],
+                const char *tight);
 
 /* Log-probability of the best path that reads exactly this text, -INFINITY
  * if there is none. */

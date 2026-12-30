@@ -350,10 +350,21 @@ static void tidy(char *s, const char *tight)
 	*o = 0;
 }
 
-#define WITH_WORDS 8 /* readings each network proposes with the lexicon, */
-#define WITHOUT    2 /* and as it sees them: names, codes */
+#define WITH_WORDS BEAM /* readings each network proposes with the lexicon, */
+#define WITHOUT    8    /* and as it sees them: names, codes */
+#define LEX_SHARE  0.5f /* of the lexicon when the phrases speak as well */
 
-char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const Lexicon *lx, const char *tight)
+/* What the text is worth in the language it fits best. */
+static float sense(const Lexicon *lx, Phrases *const ph[2], const char *s)
+{
+	float best = -INFINITY, words = lex_score(lx, s);
+	for (int i = 0; ph && i < 2; i++)
+		if (ph[i]) best = fmaxf(best, phrases_score(ph[i], s));
+	return best == -INFINITY ? words : best + LEX_SHARE * words;
+}
+
+char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const Lexicon *lx, Phrases *const ph[2],
+                const char *tight)
 {
 	char *best = NULL;
 	float top  = -INFINITY;
@@ -365,7 +376,7 @@ char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const 
 			float sc = 0;
 			tidy(c[k], tight);
 			for (int j = 0; j < n; j++) sc += ctc_score(tok, V, r[j].lp, r[j].steps, c[k]);
-			sc = sc / (float) n + lex_score(lx, c[k]);
+			sc = sc / (float) n + sense(lx, ph, c[k]);
 			if (!best || sc > top) {
 				free(best);
 				best = c[k], top = sc;

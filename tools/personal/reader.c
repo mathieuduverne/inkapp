@@ -34,7 +34,7 @@ void reader_order(const float *xy, const int *n, int ns, float *out, int *nout)
 }
 
 /* What the app makes of the answers of the reader; malloc'ed. */
-char *reader_words(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx)
+char *reader_words(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx, Phrases *const ph[2])
 {
-	return ctc_agree(tok, V, &(CtcScores) { lp, t }, 1, lx, ",.");
+	return ctc_agree(tok, V, &(CtcScores) { lp, t }, 1, lx, ph, ",.");
 }

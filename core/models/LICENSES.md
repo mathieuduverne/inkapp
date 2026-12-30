@@ -9,6 +9,7 @@ older symbol engine compiled into the binary.
 | `math.seq` | Formula line model (int8, ~1 MB) | [MathWriting](https://github.com/google-research/google-research/tree/master/mathwriting) (Google, 2024): 230k handwritten + 396k synthetic expressions | CC BY-NC-SA 4.0 (data licence; non-commercial use) |
 | `text.seq` | Text line model, French + English | Handwritten characters from CROHME (2011-2014) and MathWriting `symbols/`, stitched into lines by `tools/seqrec/lines.py`, accents and joins between letters drawn by the script | CC BY-NC-SA 4.0 |
 | `lexicon-fr.txt`, `lexicon-en.txt` | 30,000 most frequent words, with counts | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018), filtered to plain words; changed by `tools/seqrec/lexicon.py`: words of the courses added, vulgar words left out | CC BY-SA 4.0 |
+| `phrases-fr.lm`, `phrases-en.lm` | Which one, two and three words follow each other, as probabilities; vulgar words left out | Counted by `tools/reader/phrases.py` in the French-English part of [OPUS-100](https://huggingface.co/datasets/Helsinki-NLP/opus-100) (Zhang et al., ACL 2020; Tiedemann, LREC 2012: public web, subtitle and institution texts) and in [Tatoeba](https://tatoeba.org) (CC BY 2.0) | CC BY-SA 4.0; none of the sentences are in the files |
 
 A build with ExecuTorch adds `reader.pte`, the reader of text, which
 `tools/executorch/convert_line.py` makes from the weights `reader.pt`.
