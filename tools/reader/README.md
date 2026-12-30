@@ -21,7 +21,7 @@ Because of BRUSH and of the letters of CROHME, **the trained weights are CC BY-N
 
 ```sh
 python3 make.py FOLDER         # the sets of FOLDER, listed in make.py -> FOLDER/lines/*.pkl
-python3 train.py FOLDER/lines medium.pt  # a GPU, a few hours; scored on the tests as it goes
+python3 train.py FOLDER/lines medium.pt  # a GPU, about an hour; scored on the tests as it goes
 python3 ../executorch/convert_line.py medium.pt reader.pte
 ```
 

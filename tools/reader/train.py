@@ -62,33 +62,46 @@ def fetch(size):
     return folder
 
 
-def width(line):
-    return int.from_bytes(line[0][16:20], "big")  # in the head of the PNG
+class Store:
+    """The pictures one after the other: as 600,000 objects, every process that loads batches would copy them."""
+
+    def __init__(self, paths):
+        self.bytes, self.sets, at = np.empty(sum(p.stat().st_size for p in paths), np.uint8), {}, 0
+        for path in paths:
+            with open(path, "rb") as f:
+                for png, text, name in pickle.load(f):
+                    self.bytes[at:at + len(png)] = np.frombuffer(png, np.uint8)
+                    self.sets.setdefault(name, []).append((at, len(png), int.from_bytes(png[16:20], "big"), text))
+                    at += len(png)
+
+    def line(self, x):
+        return self.bytes[x[0]:x[0] + x[1]].tobytes(), x[3]
 
 
 class Batches(torch.utils.data.Dataset):
-    def __init__(self, batches):
-        self.batches = batches
+    def __init__(self, batches, line=lambda x: x):
+        self.batches, self.line = batches, line
 
     def __len__(self):
         return len(self.batches)
 
     def __getitem__(self, i):
-        pictures = [np.asarray(Image.open(io.BytesIO(png))) for png, _ in self.batches[i]]
+        lines = [self.line(x) for x in self.batches[i]]
+        pictures = [np.asarray(Image.open(io.BytesIO(png))) for png, _ in lines]
         wide = [p.shape[1] + END for p in pictures]
         x = np.full((len(pictures), 1, HEIGHT, (max(wide) + 63) // 64 * 64), GREY, np.uint8)
         for row, p in zip(x, pictures):
             row[0, :, :p.shape[1]] = p
-        return torch.from_numpy(x), torch.tensor([(w + STEP - 1) // STEP for w in wide]), [[INDEX[c] for c in t] for _, t in self.batches[i]]
+        return torch.from_numpy(x), torch.tensor([(w + STEP - 1) // STEP for w in wide]), [[INDEX[c] for c in t] for _, t in lines]
 
 
 def one_round(sets, r, size, gpu):
     """Batches of lines about as long as each other."""
     lines = [x for name, all_ in sets.items() for x in r.sample(all_, int(len(all_) * SHARE.get(name, 1)))]
-    lines.sort(key=lambda x: width(x) * r.uniform(0.88, 1.12))
+    lines.sort(key=lambda x: x[2] * r.uniform(0.88, 1.12))
     out, i = [], 0
     while i < len(lines):
-        wide = width(lines[min(i + size // 2, len(lines) - 1)]) + END
+        wide = lines[min(i + size // 2, len(lines) - 1)][2] + END
         n = max(8, min(size * 2, size * 480 // wide)) if gpu else size if wide < 560 else size // 2
         out.append(lines[i:i + n])
         i += n
@@ -155,13 +168,8 @@ def main(a):
     device, r, begin = "cuda" if torch.cuda.is_available() else "cpu", random.Random(1), time.time()
     with open(a.lines / "tests.pkl", "rb") as f:
         tests = pickle.load(f)
-    sets = {}
-    for path in sorted(a.lines.glob("*.pkl")):
-        if path.stem != "tests":
-            with open(path, "rb") as f:
-                for png, text, name in pickle.load(f):
-                    sets.setdefault(name, []).append((png, text))
-    print({k: len(v) for k, v in sets.items()}, flush=True)
+    store = Store([p for p in sorted(a.lines.glob("*.pkl")) if p.stem != "tests"])
+    print({k: len(v) for k, v in store.sets.items()}, flush=True)
 
     net = Net(fetch(a.size))
     if a.init:
@@ -181,7 +189,7 @@ def main(a):
     begin = said = time.time()
     step, losses, part = 0, [], 0
     while part < 1:
-        for x, n, y in torch.utils.data.DataLoader(Batches(one_round(sets, r, a.batch, device == "cuda")), batch_size=None, num_workers=os.cpu_count()):
+        for x, n, y in torch.utils.data.DataLoader(Batches(one_round(store.sets, r, a.batch, device == "cuda"), store.line), batch_size=None, num_workers=os.cpu_count()):
             part = (time.time() - begin) / 60 / a.minutes
             if part >= 1:
                 break

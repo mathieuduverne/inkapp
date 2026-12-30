@@ -62,12 +62,12 @@ Lines by people who are in no training set, drawn by the app's own code, read wi
 
 | 200 lines of each | Before: lines exact | characters | Now: lines exact | characters |
 |---|---|---|---|---|
-| Short French sentences | 43% | 90% | **69%** | **96%** |
-| Short English sentences | 55% | 93% | **69%** | **96%** |
-| BRUSH, English | 21% | 84% | **38%** | **91%** |
-| IAM-OnDB, English | 39% | 94% | **41%** | 94% |
+| Short French sentences | 43% | 90% | **81%** | **98%** |
+| Short English sentences | 55% | 93% | **75%** | **97%** |
+| BRUSH, English | 21% | 84% | **60%** | **96%** |
+| IAM-OnDB, English | 39% | 94% | **54%** | **96%** |
 
-These are the figures of a first, short training (87,000 lines seen).
+Training longer did not help: after 4.8 million lines instead of about one, the light network stays within 4 points of these figures. PP-OCRv6 medium, five times the operations, reaches 84%, 81%, 67% and 56%: not worth waiting several seconds for a line. More hands would help more than more hours.
 
 The short sentences are made of pieces that those people wrote, because no French with pen strokes exists: real quick notes can be harder. A word that is in neither list (a name) is the usual mistake.
 
