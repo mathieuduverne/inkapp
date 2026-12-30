@@ -52,7 +52,8 @@ For each line of writing (`lines.c`):
 
 1. **Drawing** (`recog_picture`). The strokes are drawn 48 pixels high and a fifth wider than they are, with a pen 4% as wide as the line is high, whatever pen was used.
 2. **Reading**. The network gives a score to every character at every step.
-3. **Words** (`ctc_agree`). It proposes its ten best readings, eight with the word lists and two without. The word lists add their word, and the best total wins. Both languages are in the lists: the language of the app only breaks ties ("a", "à").
+3. **Words** (`ctc_agree`). It proposes up to 24 readings, 16 with the word lists and 8 without.
+4. **Sense** (`phrases.c`). `phrases-fr.lm` and `phrases-en.lm` know which one, two and three words people write in a row. Each reading is worth what the network gives it, plus what it is worth in the language it fits best. A word that nobody knows costs a lot, more when it is long, so "directeur lévé" loses to "directeur levé"; a name can still win when it is clearly written. The language of the app only breaks ties ("a", "à").
 
 Formulas stay with `math.seq`. Without the file, or without ExecuTorch, text goes to `text.seq` as before.
 
@@ -60,14 +61,23 @@ Formulas stay with `math.seq`. Without the file, or without ExecuTorch, text goe
 
 Lines by people who are in no training set, drawn by the app's own code, read with the word lists. Before: the two ready-made networks of the versions up to handwriting v0.1.0, which voted.
 
-| 200 lines of each | Before: lines exact | characters | Now: lines exact | characters |
-|---|---|---|---|---|
-| Short French sentences | 43% | 90% | **81%** | **98%** |
-| Short English sentences | 55% | 93% | **75%** | **97%** |
-| BRUSH, English | 21% | 84% | **60%** | **96%** |
-| IAM-OnDB, English | 39% | 94% | **54%** | **96%** |
+| 200 lines of each, exact | Before | Network and word lists | With the phrases |
+|---|---|---|---|
+| Short French sentences | 43% | 81% | **89%** |
+| Short English sentences | 55% | 75% | **84%** |
+| BRUSH, English: odd words and names | 21% | **60%** | 58% |
+| IAM-OnDB, English | 39% | 54% | **61%** |
+
+The weights of the phrases were tuned on these lines, so the last column is a little kind. Looking at the lines still wrong showed something else: in about one of three, the ink itself is not what the line was meant to say, because the script had cut a letter badly or lost a full stop. So 200 new short lines were drawn, by the same people kept for the tests, and read by eye without seeing what was expected nor what the app read. 14 were illegible. On the 93 French and 93 English lines left, right means what was meant or what the eye read:
+
+| New lines, tuned on nothing | Network and word lists | With the phrases |
+|---|---|---|
+| French | 88% | **97%** |
+| English | 87% | **96%** |
 
 Training longer did not help: after 4.8 million lines instead of about one, the light network stays within 4 points of these figures. PP-OCRv6 medium, five times the operations, reaches 84%, 81%, 67% and 56%: not worth waiting several seconds for a line. More hands would help more than more hours.
+
+A second network that follows the pen instead of looking at the picture (`math.seq` for text, trained on BRUSH, IAM-OnDB, UNIPEN and PluColl) was tried together with this one. It adds up to 5 points on IAM-OnDB and nothing on the new lines, so it is not in the app.
 
 The short sentences are made of pieces that those people wrote, because no French with pen strokes exists: real quick notes can be harder. A word that is in neither list (a name) is the usual mistake.
 

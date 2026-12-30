@@ -25,4 +25,10 @@ python3 train.py FOLDER/lines medium.pt  # a GPU, about an hour; scored on the t
 python3 ../executorch/convert_line.py medium.pt reader.pte
 ```
 
+`phrases.py` makes the other half of the reader, `core/models/phrases-fr.lm` and `phrases-en.lm`: which words follow each other, counted in 1.3 million sentences of each language. The network sees letters, these files know what makes sense. No GPU, two minutes.
+
+```sh
+python3 phrases.py opus.parquet tatoeba.parquet ../../core/models  # opus.parquet: en-fr/train of Helsinki-NLP/opus-100
+```
+
 `make.py` keeps the test lines apart: other writers, other sentences. Pickles of BRUSH and IAM-OnDB are opened by a loader that accepts numpy arrays and nothing else.

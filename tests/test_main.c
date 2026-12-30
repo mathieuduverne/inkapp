@@ -1031,15 +1031,52 @@ static void test_ctc_agree(void)
 	fake_reader(one, "b-a-d-", "b-a-c-", 0.5f);
 	fake_reader(two, "bb-a--c", "bb-a--c", 0);
 	CtcScores r[] = { { one, 6 }, { two, 7 } };
-	char     *s   = ctc_agree(tok, 6, r, 1, NULL, ",.");
+	char     *s   = ctc_agree(tok, 6, r, 1, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "bad"));
 	free(s);
-	s = ctc_agree(tok, 6, r, 2, NULL, ",.");
+	s = ctc_agree(tok, 6, r, 2, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "bac"));
 	free(s);
-	s = ctc_agree(tok, 6, r, 0, NULL, ",.");
+	s = ctc_agree(tok, 6, r, 0, NULL, NULL, ",.");
 	CHECK(!s[0]);
 	free(s);
+}
+
+static void test_phrases(void)
+{
+	Phrases *fr = phrases_load("core/models/phrases-fr.lm", true), *en = phrases_load("core/models/phrases-en.lm", false);
+	CHECK(fr && en);
+	if (!fr || !en) return;
+	/* three words, two, one; a word nobody knows; the marks and the case do not change the words */
+	CHECK(phrases_score(fr, "Je voudrais te voir") > phrases_score(fr, "Je vondrais te voir") + 5);
+	CHECK(phrases_score(fr, "directeur lev\xC3\xA9") > phrases_score(fr, "directeur l\xC3\xA9v\xC3\xA9"));
+	CHECK(phrases_score(en, "you have to stop") > phrases_score(en, "you have to shop"));
+	CHECK(phrases_score(en, "I don't know") > phrases_score(fr, "I don't know"));
+	CHECK(phrases_score(fr, "ma s\xC5\x93ur") == phrases_score(fr, "MA SOEUR"));
+	CHECK(phrases_score(fr, "en 2013") == phrases_score(fr, "en 7"));
+	CHECK(phrases_score(fr, "") == 0 && phrases_score(fr, "  ") == 0);
+	const char *tok[] = { "", "t", "o", "i", "f", "s" };
+	float       lp[4 * 6];
+	fake_reader(lp, "ab-d", "ab-c", 0.6f); /* the 1st, 2nd... of tok: "tof" a little surer than "toi" */
+	CtcScores r = { lp, 4 };
+	char     *s = ctc_agree(tok, 6, &r, 1, NULL, NULL, ",.");
+	CHECK(!strcmp(s, "tof"));
+	free(s);
+	Phrases *both[2] = { fr, NULL };
+	s                = ctc_agree(tok, 6, &r, 1, NULL, both, ",.");
+	CHECK(!strcmp(s, "toi"));
+	free(s);
+	phrases_free(fr), phrases_free(en);
+	/* a file cut short or altered is refused, not read outside its tables */
+	size_t n;
+	char  *d = file_read_all("core/models/phrases-fr.lm", &n), *p = xstrdup("/tmp/mb-test-bad.lm");
+	CHECK(file_write_atomic(p, d, n / 2) && !phrases_load(p, true));
+	CHECK(file_write_atomic(p, d, 20) && !phrases_load(p, true));
+	memset(d + 24 + 400, 0xFF, 4);
+	CHECK(file_write_atomic(p, d, n) && !phrases_load(p, true));
+	remove(p);
+	free(d), free(p);
+	CHECK(!phrases_load("nothing.lm", true));
 }
 
 static void test_text_lines(void)
@@ -1583,6 +1620,7 @@ int main(void)
 	test_settings();
 	test_square();
 	test_ctc_agree();
+	test_phrases();
 	test_text_lines();
 	test_line_models();
 	test_real_content();

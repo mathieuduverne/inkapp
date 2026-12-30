@@ -88,10 +88,12 @@ static SeqModel *load_line_model(const char *name)
  * works, else the one of the app. Loaded when the first text is read. */
 static LineEt *g_reader;
 static bool    g_reader_tried;
+static Phrases *g_phrases[2]; /* French, English: what makes sense */
 
 static void free_reader(void)
 {
 	line_et_free(g_reader);
+	for (int i = 0; i < 2; i++) phrases_free(g_phrases[i]), g_phrases[i] = NULL;
 	g_reader       = NULL;
 	g_reader_tried = false;
 }
@@ -109,6 +111,13 @@ static void load_reader(void)
 			if (g_reader) LOG_INFO("recognition: %s loaded%s", names[i / 2], own ? ", your own" : "");
 			else LOG_WARN("recognition: %s: %s", p, line_et_error());
 		}
+		free(p);
+	}
+	for (int i = 0; i < 2 && g_reader; i++) {
+		const char *name = i ? "phrases-en.lm" : "phrases-fr.lm";
+		char       *p    = path_join(g_dir, name);
+		g_phrases[i]     = phrases_load(p, !i);
+		if (!g_phrases[i]) LOG_WARN("recognition: no %s", name);
 		free(p);
 	}
 }
@@ -134,7 +143,7 @@ static char *read_picture(const RStroke *s, int ns)
 	LOG_INFO("recognition: reader, %d strokes, %d pixels wide, %.0f ms", ns, w, (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6);
 	/* French puts a space before ? ! ; : and English does not */
 	const char *tight = !strcmp(g_lang, "fr") ? ",." : ",.?!;:";
-	char       *text  = ctc_agree(line_et_tokens(g_reader), line_et_vocab(g_reader), &(CtcScores) { lp, t }, 1, g_lex, tight);
+	char       *text  = ctc_agree(line_et_tokens(g_reader), line_et_vocab(g_reader), &(CtcScores) { lp, t }, 1, g_lex, g_phrases, tight);
 	free(lp);
 	return text;
 }

@@ -89,17 +89,18 @@ def ordered(strokes):
 
 
 def words_list():
+    """What the app knows of French and English: its word lists, and which words follow each other."""
     lx = LIB.lex_new()
     for l, boost in (("fr", 1.0), ("en", 0.0)):
         LIB.lex_add_file(lx, str(MODELS / f"lexicon-{l}.txt").encode(), boost)
-    return lx
+    return lx, (C.c_void_p * 2)(*(LIB.phrases_load(str(MODELS / f"phrases-{l}.lm").encode(), l == "fr") for l in ("fr", "en")))
 
 
-def words(answer, lexicon):
+def words(answer, known):
     """The text the app makes of the answers of the reader, with its word lists."""
     tok = (C.c_char_p * (len(convert_line.ALPHABET) + 1))(b"", *(c.encode() for c in convert_line.ALPHABET))
     lp = np.ascontiguousarray(answer, np.float32)
-    p = LIB.reader_words(tok, len(tok), address(lp), len(lp), C.c_void_p(lexicon))
+    p = LIB.reader_words(tok, len(tok), address(lp), len(lp), C.c_void_p(known[0]), known[1])
     text = C.string_at(p).decode("utf-8", "replace")
     LIBC.free(p)
     return text
