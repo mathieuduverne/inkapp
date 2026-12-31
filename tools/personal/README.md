@@ -33,6 +33,8 @@ python3 tools/personal/train.py text final $INK $A reader.pt
 
 `train.py` says at its top which files it needs and where to get them. Turn the results into ExecuTorch programs with [`convert_seq.py` and `convert_line.py`](../executorch/README.md).
 
+Text is trained four times with different amounts of the owner's lines, and the weights are averaged with those of the general model, so that other people's writing is not forgotten: about 7 minutes a training on 2 processors.
+
 Look at both figures of step 2: the owner's lines must go up, and *Other people* must not go down much. With so few lines, one or two more or less mean nothing.
 
 ## On the Kobo

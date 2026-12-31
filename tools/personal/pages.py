@@ -31,7 +31,7 @@ def strokes_of(ink, page):
 
 
 def load(folder, path):
-    """[{page, kind, text, strokes, units}], units: [(symbol, its strokes)]"""
+    """[{page, kind, text, strokes, units}], units: [(symbol, its strokes)], a space has none"""
     out, cache, seen = [], {}, set()
     for number, row in enumerate(open(path, encoding="utf-8"), 1):
         if not row.strip() or row.startswith("#"):
@@ -45,6 +45,7 @@ def load(folder, path):
             ids = []
             if s == "_":
                 text += " "
+                units.append((" ", []))
                 continue
             if s == "_:!":
                 s = "_"

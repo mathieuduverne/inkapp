@@ -163,6 +163,7 @@ def make_formula(own, others, r, mine=0.8):
 # ---- text: heights are counted in x, 0 is the line -----------------------------------------------
 
 def own_letters(annotated):
+    """{letters: [their strokes]}; whole words have a space in front"""
     bank = collections.defaultdict(list)
     for l in annotated:
         drawn = [(s, st) for s, st in l["units"] if st]
@@ -177,6 +178,12 @@ def own_letters(annotated):
         for s, st in drawn:
             p = np.concatenate(st)
             bank[s].append([(q - [p[:, 0].min(), np.polyval(line, p[:, 0].mean())]) / height for q in st])
+        word, text = [], ""
+        for s, st in [*l["units"], (" ", [])]:
+            if word and s == " ":
+                left = min(q[:, 0].min() for q in word)
+                bank[" " + text].append([(q - np.stack([np.full(len(q), left), np.polyval(line, q[:, 0])], 1)) / height for q in word])
+            word, text = ([], "") if s == " " else (word + st, text + s)
     for c in "cosuvwxz":  # capitals of the same shape
         bank[c.upper()] += [[p * 1.7 for p in st] for st in bank.get(c, [])]
     return bank
@@ -186,10 +193,11 @@ def other_letters():
     return lines.pools(data.load_letters()["train"])
 
 
-def sentence(words, r):
-    """words: {language: list, most common first}"""
+def sentence(words, r, written=()):
+    """words: {language: list, most common first}; written: words this person wrote, one out of two"""
     w = words["fr" if r.random() < 0.85 else "en"]
-    out = [w[min(int(r.expovariate(1 / 900)), len(w) - 1)] for _ in range(r.choice([1, 2, 2, 3, 3, 4, 5]))]
+    out = [r.choice(written) if written and r.random() < 0.5 else w[min(int(r.expovariate(1 / 900)), len(w) - 1)]
+           for _ in range(r.choice([1, 2, 2, 3, 3, 4, 5]))]
     if r.random() < 0.45:
         out[0] = out[0][0].upper() + out[0][1:]
     if r.random() < 0.12:
@@ -210,7 +218,11 @@ def set_line(text, own, others, r):
             x += space * r.uniform(0.8, 1.3)
             i += 1
             continue
-        for n in (3, 2):  # letters this person writes in one stroke
+        word = text[i:].split(" ")[0]
+        if (i == 0 or text[i - 1] == " ") and own.get(" " + word) and r.random() < 0.7:  # as it was written
+            st = r.choice(own[" " + word])
+            i += len(word)
+        for n in (3, 2) if st is None else ():  # letters this person writes in one stroke
             if len(text[i:i + n]) == n and own.get(text[i:i + n]) and r.random() < 0.7:
                 st = r.choice(own[text[i:i + n]])
                 i += n
@@ -242,8 +254,9 @@ def set_line(text, own, others, r):
 
 def make_text(words, own, others, r):
     """(text, strokes)"""
+    written = [w[1:] for w in own if w[0] == " "]
     while True:
-        text = sentence(words, r)
+        text = sentence(words, r, written)
         if all(c in lines.ALPHABET for c in text):
             strokes = set_line(text, own, others, r)
             if strokes:
