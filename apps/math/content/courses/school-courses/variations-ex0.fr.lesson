@@ -23,8 +23,8 @@ q: $f'(x) = 2x - <2*h>$. Calcule $f'(<n>)$, puis réfléchis : la courbe monte-t
 answer: <2*n-2*h>
 hint: $2 \times <n> - <2*h>$
 solution:
-- $2 \times <n> - <2*h> = <2*n-2*h>$.
-- Positif : elle monte. Négatif : elle descend.
+- On met $<n>$ à la place de $x$ : $2 \times <n> - <2*h> = <2*n> - <2*h> = <2*n-2*h>$.
+- $f'(<n>)$ est la pente en $x = <n>$. Positive, la courbe monte ici. Négative, elle descend.
 
 rung: De quel côté ?
 with: h = 2..6, a = 2..4
@@ -32,8 +32,9 @@ q: $f'(x) = <a>x - <a*h>$. La courbe descend, puis monte. En quel $x$ tourne-t-e
 answer: <h>
 hint: Elle tourne là où la pente est nulle : $<a>x - <a*h> = 0$.
 solution:
-- $<a>x = <a*h>$.
-- $x = <h>$.
+- Entre la descente (pente négative) et la montée (pente positive), la pente passe par $0$ : $<a>x - <a*h> = 0$.
+- On ajoute $<a*h>$ des deux côtés : $<a>x = <a*h>$.
+- On divise par $<a>$ : $x = <a*h> \div <a> = <h>$.
 
 == ladder minimum
 title: Trouver le point le plus bas
@@ -58,8 +59,9 @@ q: $f(x) = x^2 - <2*h>x$ et $f'(x) = 2x - <2*h>$. Où est le minimum ?
 answer: <h>
 hint: Résous $2x - <2*h> = 0$.
 solution:
-- $2x = <2*h>$.
-- $x = <h>$.
+- Au fond du bol, le sol est plat : la pente vaut $0$. Donc $2x - <2*h> = 0$.
+- On ajoute $<2*h>$ des deux côtés : $2x = <2*h>$.
+- On divise par $2$ : $x = <2*h> \div 2 = <h>$.
 
 rung: Trouve la pente toi-même
 with: a = 1..4, h = 1..6, c = 1..9
@@ -68,9 +70,10 @@ answer: <h>
 hint: D'abord $f'(x)$, terme à terme.
 hint: $f'(x) = <2*a>x - <2*a*h> = 0$.
 solution:
-- $f'(x) = <2*a>x - <2*a*h>$.
-- $<2*a>x = <2*a*h>$.
-- $x = <h>$.
+- La pente, terme à terme : $<*a>x^2$ donne $<2*a>x$, $-<2*a*h>x$ donne $-<2*a*h>$, $<c>$ donne $0$.
+- Au fond, la pente est nulle : $<2*a>x - <2*a*h> = 0$.
+- On ajoute $<2*a*h>$ des deux côtés : $<2*a>x = <2*a*h>$.
+- On divise par $<2*a>$ : $x = <2*a*h> \div <2*a> = <h>$.
 
 rung: Jusqu'où descend-elle ?
 with: h = 1..5, c = 1..9, m = c-h*h
@@ -78,8 +81,9 @@ q: $f(x) = x^2 - <2*h>x + <c>$ est au plus bas en $x = <h>$. À quelle hauteur e
 answer: <m>
 hint: Mets $<h>$ dans $f$, pas dans $f'$.
 solution:
-- $<h>^2 - <2*h> \times <h> + <c>$
-- $= <h*h> - <2*h*h> + <c> = <m>$.
+- La hauteur, c'est $f$ (et $f'$ donne la pente). On met $<h>$ à la place de $x$ : $<h>^2 - <2*h> \times <h> + <c>$.
+- $<h>^2 = <h*h>$ et $<2*h> \times <h> = <2*h*h>$.
+- $<h*h> - <2*h*h> = <-h*h>$, puis $<-h*h> + <c> = <m>$.
 
 rung: Le carré d'un bloc
 with: a = 2..5, h = 1..6, b = a*h
@@ -87,6 +91,7 @@ q: Où est le minimum de $f(x) = (<b> - <a>x)^2$ ?
 answer: <h>
 hint: Un carré ne descend jamais sous $0$. Quand le bloc vaut-il $0$ ?
 solution:
-- $<b> - <a>x = 0$.
-- $x = <b> \div <a> = <h>$.
-- Avec la pente : $-<2*a>(<b> - <a>x) = 0$ dit la même chose.
+- Un carré ne descend jamais sous $0$ : le plus bas, c'est quand le bloc vaut $0$, $<b> - <a>x = 0$.
+- On ajoute $<a>x$ des deux côtés : $<b> = <a>x$.
+- On divise par $<a>$ : $x = <b> \div <a> = <h>$.
+- Avec la pente : $-<2*a>(<b> - <a>x) = 0$ donne la même parenthèse nulle.

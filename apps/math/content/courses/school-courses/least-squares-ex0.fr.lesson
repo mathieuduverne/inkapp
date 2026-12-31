@@ -14,7 +14,9 @@ q: La droite est $\hat{y} = <p> + <*m>x$. Que prévoit-elle pour $x = <n>$ ?
 answer: <p+m*n>
 hint: Remplace $x$ par $<n>$.
 solution:
-- $<p> + <m> \times <n> = <p+m*n>$.
+- On met $<n>$ à la place de $x$ : $\hat{y} = <p> + <m> \times <n>$.
+- Le produit d'abord : $<m> \times <n> = <m*n>$.
+- $<p> + <m*n> = <p+m*n>$ : c'est la hauteur de la droite en $x = <n>$.
 
 rung: Compare avec la vérité
 with: q = 4..12, d = 1..3, s = 1 | -1
@@ -31,8 +33,9 @@ q: La droite est $\hat{y} = <p> + <*m>x$. Quel est le résidu du point $(<n>, <p
 answer: <d>
 hint: La prévision en $x = <n>$ est $<p+m*n>$.
 solution:
-- $\hat{y} = <p> + <m*n> = <p+m*n>$.
-- $<p+m*n+d> - <p+m*n> = <d>$.
+- Le point a pour $x$ $<n>$ et pour vraie hauteur $<p+m*n+d>$.
+- La droite prévoit $\hat{y} = <p> + <m> \times <n> = <p> + <m*n> = <p+m*n>$.
+- Résidu, vérité moins prévision : $<p+m*n+d> - <p+m*n> = <d>$.
 
 rung: L'erreur totale
 with: a = 1..3, b = 1..4, c = 1..3
@@ -40,7 +43,9 @@ q: Les résidus sont $<a>$, $-<b>$ et $<c>$. Quelle est la somme de leurs carré
 answer: <a*a+b*b+c*c>
 hint: $(-<b>)^2 = <b*b>$ : un carré n'a pas de signe moins.
 solution:
-- $<a*a> + <b*b> + <c*c> = <a*a+b*b+c*c>$.
+- Chaque carré : $<a>^2 = <a*a>$, $(-<b>)^2 = <b*b>$, $<c>^2 = <c*c>$.
+- La somme : $<a*a> + <b*b> + <c*c> = <a*a+b*b+c*c>$.
+- Sans les carrés, un résidu négatif effacerait un résidu positif.
 
 == ladder fit
 title: Trouver la meilleure droite
@@ -51,7 +56,9 @@ q: $S_{xy} = <s*t0>$ et $S_{xx} = <s>$. Calcule la pente $b_1 = \frac{S_{xy}}{S_
 answer: <t0>
 hint: $<s*t0> \div <s>$
 solution:
-- $\frac{<s*t0>}{<s>} = <t0>$.
+- $S_{xy}$ dit combien $x$ et $y$ bougent ensemble, $S_{xx}$ combien $x$ bouge seul.
+- Le premier divisé par le second donne de combien $y$ monte quand $x$ avance de $1$.
+- $b_1 = \frac{<s*t0>}{<s>} = <t0>$.
 
 rung: Le départ
 with: m = 1..4, u = 1..5, p = 1..6
@@ -60,8 +67,9 @@ answer: <p>
 hint: Reviens de $x = <u>$ à $x = 0$ : on descend de $<m>$ à chaque pas.
 hint: $b_0 = \bar{y} - b_1\bar{x}$.
 solution:
-- $<m> \times <u> = <m*u>$.
-- $<p+m*u> - <m*u> = <p>$.
+- En $x = <u>$, la droite est à la hauteur $<p+m*u>$. On veut sa hauteur en $x = 0$.
+- On recule de $<u>$ pas, et chacun fait descendre de $<m>$ : $<m> \times <u> = <m*u>$.
+- $b_0 = <p+m*u> - <m*u> = <p>$. C'est la formule $b_0 = \bar{y} - b_1\bar{x}$.
 
 rung: Tout le chemin
 with: m = 1..3, p = 1..4, u = 2..4, n = 5..8
@@ -69,9 +77,9 @@ q: Pente $b_1 = <m>$, point moyen $(<u>, <p+m*u>)$. Que prévoit la meilleure dr
 answer: <p+m*n>
 hint: D'abord $b_0 = <p+m*u> - <m> \times <u>$.
 solution:
-- $b_0 = <p>$.
-- $\hat{y} = <p> + <*m>x$.
-- $<p> + <m> \times <n> = <p+m*n>$.
+- Le départ : $b_0 = \bar{y} - b_1\bar{x} = <p+m*u> - <m> \times <u> = <p+m*u> - <m*u> = <p>$.
+- La droite : $\hat{y} = <p> + <*m>x$.
+- En $x = <n>$ : $<p> + <m> \times <n> = <p> + <m*n> = <p+m*n>$.
 
 rung: Est-elle bonne ?
 with: k = 1..5, t0 = 10 | 20
@@ -79,5 +87,6 @@ q: $SSE = <k*t0/10>$ et $SST = <t0>$. Calcule $R^2 = 1 - \frac{SSE}{SST}$.
 answer: <1-k/10>
 hint: $\frac{<k*t0/10>}{<t0>}$ est la part d'erreur qui reste.
 solution:
-- $\frac{<k*t0/10>}{<t0>} = <k/10>$.
-- $1 - <k/10> = <1-k/10>$.
+- $SST$ est l'erreur si on prévoit toujours la moyenne. $SSE$ est l'erreur qui reste avec la droite.
+- La part qui reste : $\frac{<k*t0/10>}{<t0>} = <k/10>$.
+- La part que la droite a enlevée : $R^2 = 1 - <k/10> = <1-k/10>$.

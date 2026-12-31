@@ -17,7 +17,9 @@ figure:
 answer: <k>/<n>
 hint: How many good balls, out of how many?
 solution:
-- $\frac{<k>}{<n>}$.
+- You can draw any of the $<n>$ balls, with the same chance: that is the bottom.
+- $<k>$ of them are black: that is the top.
+- The probability is $\frac{<k>}{<n>}$.
 
 rung: Not
 with: k = 1..9, p = k/10
@@ -28,7 +30,9 @@ figure:
 answer: <1-p>
 hint: All the possibilities together make $1$.
 solution:
+- Either it rains or it does not: together, the two make $1$.
 - $1 - <p> = <1-p>$.
+- Check: $<p> + <1-p> = 1$.
 
 rung: One or the other
 with: n = 8..12, a = 1..3, b = 2..4
@@ -36,8 +40,9 @@ q: Among $<n>$ balls, $<a>$ are black and $<b>$ are grey. Probability of a black
 answer: <a+b>/<n>
 hint: Both kinds are good now: count them together.
 solution:
-- $<a> + <b> = <a+b>$.
-- $\frac{<a+b>}{<n>}$.
+- No ball is both black and grey: we can count them together without counting one twice.
+- Good balls: $<a> + <b> = <a+b>$, out of $<n>$ in all.
+- The probability is $\frac{<a+b>}{<n>}$.
 
 rung: Counted twice
 with: n = 20 | 25 | 30, c = 2..4, a = 6..9, b = 5..8
@@ -45,7 +50,8 @@ q: Out of $<n>$ people, $<a>$ play chess, $<b>$ play cards, and $<c>$ of them do
 answer: <a+b-c>
 hint: $<a> + <b>$ counts the $<c>$ people who do both twice.
 solution:
-- $<a> + <b> - <c> = <a+b-c>$.
+- $<a> + <b> = <a+b>$, but the $<c>$ people who do both are counted twice.
+- Take them away once: $<a+b> - <c> = <a+b-c>$.
 - So the probability is $\frac{<a+b-c>}{<n>}$.
 
 == ladder two
@@ -67,6 +73,8 @@ answer: <a*b/100>
 tolerance: 0.0005
 hint: $<a/10>$ **of** $<b/10>$: multiply.
 solution:
+- The first succeeds $<a>$ times out of $10$. Among those times only, the second succeeds $<b>$ times out of $10$.
+- Taking a part of a part is multiplying.
 - $<a/10> \times <b/10> = <a*b/100>$.
 
 rung: At least one
@@ -77,8 +85,10 @@ tolerance: 0.0005
 hint: Look at the other side: both fail.
 hint: One fails with probability $<q>$, both with $<q*q>$.
 solution:
-- $<q> \times <q> = <q*q>$.
-- $1 - <q*q> = <1-q*q>$.
+- The opposite, "both fail", is easier to work out.
+- One try fails: $1 - <a/10> = <q>$.
+- Both fail: $<q> \times <q> = <q*q>$.
+- At least one succeeds: $1 - <q*q> = <1-q*q>$.
 
 == ladder know
 title: When you know something
@@ -89,7 +99,9 @@ q: Among $<a>$ people who wear glasses, $<b>$ are left-handed. You meet someone 
 answer: <b>/<a>
 hint: Forget everybody who has no glasses.
 solution:
-- $\frac{<b>}{<a>}$.
+- We know this person wears glasses: only $<a>$ people are possible, that is the bottom.
+- Among them, $<b>$ are left-handed, that is the top.
+- The probability is $\frac{<b>}{<a>}$.
 
 rung: Pick the right group
 with: n = 30 | 40 | 50, a = 10..15, b = 2..8
@@ -97,5 +109,6 @@ q: Out of $<n>$ pupils, $<a>$ play music, and $<b>$ of those also sing. You know
 answer: <b>/<a>
 hint: You know something: only the $<a>$ musicians are left.
 solution:
-- $\frac{<b>}{<a>}$
-- $<n>$ no longer matters.
+- Lou plays music: Lou is one of the $<a>$ musicians. The other pupils no longer count, so the bottom is not $<n>$ but $<a>$.
+- Among those $<a>$, $<b>$ sing: that is the top.
+- The probability is $\frac{<b>}{<a>}$.

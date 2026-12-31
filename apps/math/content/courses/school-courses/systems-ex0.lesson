@@ -14,8 +14,9 @@ q: $x = <a>$ and $x + y = <a+b>$. What is $y$?
 answer: <b>
 hint: Put $<a>$ in place of $x$ in the second one.
 solution:
-- $<a> + y = <a+b>$.
-- $y = <b>$.
+- We know that $x$ is $<a>$: write it in its place in the second line, $<a> + y = <a+b>$.
+- Take $<a>$ away on both sides: $y = <a+b> - <a> = <b>$.
+- Check: $<a> + <b> = <a+b>$.
 
 rung: One in terms of the other
 with: a = 2..8, k = 2..4
@@ -23,8 +24,10 @@ q: $y = <k>x$ and $x + y = <a*(k+1)>$. What is $x$?
 answer: <a>
 hint: Replace $y$ by $<k>x$: $x + <k>x = <a*(k+1)>$.
 solution:
-- $x + <k>x = <k+1>x = <a*(k+1)>$.
-- $x = <a>$.
+- Write $<k>x$ in place of $y$: $x + <k>x = <a*(k+1)>$. Only $x$ is left.
+- One $x$ and $<k>$ more make $<k+1>$: $<k+1>x = <a*(k+1)>$.
+- Divide by $<k+1>$: $x = <a*(k+1)> \div <k+1> = <a>$.
+- Check: $y = <k> \times <a> = <k*a>$, and $<a> + <k*a> = <a*(k+1)>$.
 
 rung: With a number added
 with: a = 2..6, b = 1..6, k = 2..4
@@ -32,9 +35,10 @@ q: $y = x + <b>$ and $<k>x + y = <(k+1)*a+b>$. What is $x$?
 answer: <a>
 hint: Replace $y$ by $x + <b>$, then solve for $x$ alone.
 solution:
-- $<k>x + x + <b> = <(k+1)*a+b>$.
-- $<k+1>x = <(k+1)*a>$.
-- $x = <a>$.
+- Write $x + <b>$ in place of $y$: $<k>x + x + <b> = <(k+1)*a+b>$.
+- Group the $x$: $<k+1>x + <b> = <(k+1)*a+b>$.
+- Take $<b>$ away on both sides: $<k+1>x = <(k+1)*a>$.
+- Divide by $<k+1>$: $x = <(k+1)*a> \div <k+1> = <a>$.
 
 rung: Add the two lines
 with: a = 2..9, b = 1..8, a > b
@@ -42,8 +46,10 @@ q: $x + y = <a+b>$ and $x - y = <a-b>$. What is $x$?
 answer: <a>
 hint: Add the left sides, then the right sides: $y$ disappears.
 solution:
-- $x + y + x - y = 2x$, $<a+b> + <~a-b> = <2*a>$.
-- $2x = <2*a>$, so $x = <a>$ (and $y = <b>$).
+- We add the two lines because $+y$ and $-y$ cancel.
+- On the left: $x + y + x - y = 2x$. On the right: $<a+b> + <a-b> = <2*a>$.
+- $2x = <2*a>$, so $x = <2*a> \div 2 = <a>$.
+- For $y$: $<a> + y = <a+b>$, so $y = <b>$.
 
 rung: Prepare, then add
 with: a = 1..6, b = 1..6, m = 2..3, n = 1..4, c = n*a+m*b, d = 2*a-b
@@ -52,6 +58,7 @@ answer: <a>
 hint: Multiply the second one by $<m>$, so that $y$ disappears when you add.
 hint: $<2*m>x - <m>y = <m*d>$.
 solution:
-- $<2*m>x - <m>y = <m*d>$.
-- Adding: $<n+2*m>x = <c+m*d>$.
-- $x = <a>$.
+- To make $y$ cancel, multiply the second line by $<m>$: $<2*m>x - <m>y = <m*d>$.
+- Add, the $y$ cancel. On the left: $<*n>x + <2*m>x = <n+2*m>x$. On the right: $<c> + <~m*d> = <c+m*d>$.
+- Divide by $<n+2*m>$: $x = <c+m*d> \div <n+2*m> = <a>$.
+- For $y$: $2 \times <a> - y = <d>$, so $y = <2*a> - <~d> = <b>$.

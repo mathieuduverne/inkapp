@@ -42,7 +42,8 @@ figure:
 answer: <x1>
 hint: Enlève $<a>$ des deux côtés.
 solution:
-- $x = <x1+a> - <a> = <x1>$.
+- On veut $x$ seul : on enlève $<a>$ des deux côtés, pour garder l'égalité.
+- $x + <a> - <a> = <x1+a> - <a>$, donc $x = <x1>$.
 - Vérifie : $<x1> + <a> = <x1+a>$.
 
 rung: Qu'a-t-on multiplié ?
@@ -54,7 +55,9 @@ figure:
 answer: <x1>
 hint: $<a>x$, c'est $<a>$ parts égales. Combien vaut une part ?
 solution:
+- $<a>x$, c'est $<a>$ parts égales à $x$. On en veut une seule : on divise les deux côtés par $<a>$.
 - $x = <a*x1> \div <a> = <x1>$.
+- Vérifie : $<a> \times <x1> = <a*x1>$.
 
 rung: Deux étapes
 with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
@@ -63,9 +66,9 @@ answer: <x1>
 hint: D'abord le $+<b>$ : enlève $<b>$ des deux côtés.
 hint: $<a>x = <a*x1>$. Maintenant, divise.
 solution:
-- $<a>x = <c> - <b> = <a*x1>$.
-- $x = <a*x1> \div <a> = <x1>$.
-- Vérifie : $<a> \times <x1> + <b> = <c>$.
+- On enlève $<b>$ des deux côtés : $<a>x = <c> - <b> = <a*x1>$.
+- On divise les deux côtés par $<a>$ : $x = <a*x1> \div <a> = <x1>$.
+- Vérifie : $<a> \times <x1> + <b> = <a*x1> + <b> = <c>$.
 
 rung: Un moins devant x
 with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
@@ -74,9 +77,10 @@ answer: <x1>
 hint: Ajoute $<*a>x$ des deux côtés : le signe moins disparaît.
 hint: $<b> = <c> + <*a>x$.
 solution:
-- $<b> = <c> + <*a>x$.
-- $<*a>x = <b> - <c> = <a*x1>$.
-- $x = <x1>$.
+- On ajoute $<*a>x$ des deux côtés, pour que le signe moins disparaisse : $<b> = <c> + <*a>x$.
+- On enlève $<c>$ des deux côtés : $<*a>x = <b> - <c> = <a*x1>$.
+- On divise par $<a>$ : $x = <a*x1> \div <a> = <x1>$.
+- Vérifie : $<b> - <a> \times <x1> = <b> - <a*x1> = <c>$.
 
 rung: x des deux côtés
 with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
@@ -85,9 +89,10 @@ answer: <x1>
 hint: Enlève $<c>x$ des deux côtés, pour n'avoir $x$ que d'un côté.
 hint: $<a-c>x + <b> = <d>$.
 solution:
-- $<a-c>x + <b> = <d>$.
-- $<a-c>x = <d-b>$.
-- $x = <x1>$.
+- On enlève $<c>x$ des deux côtés : $<a>x - <c>x = <*a-c>x$, donc $<*a-c>x + <b> = <d>$.
+- On enlève $<b>$ des deux côtés : $<*a-c>x = <d> - <b> = <d-b>$.
+- On divise par $<a-c>$ : $x = <d-b> \div <a-c> = <x1>$.
+- Vérifie : à gauche $<a> \times <x1> + <b> = <a*x1+b>$, à droite $<c> \times <x1> + <d> = <c*x1+d>$.
 
 == read 5
 title: Quand un produit est nul

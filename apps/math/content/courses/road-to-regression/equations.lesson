@@ -42,7 +42,8 @@ figure:
 answer: <x1>
 hint: Take $<a>$ away from both sides.
 solution:
-- $x = <x1+a> - <a> = <x1>$.
+- We want $x$ alone: take $<a>$ away on both sides, to keep them equal.
+- $x + <a> - <a> = <x1+a> - <a>$, so $x = <x1>$.
 - Check: $<x1> + <a> = <x1+a>$.
 
 rung: What was multiplied?
@@ -54,7 +55,9 @@ figure:
 answer: <x1>
 hint: $<a>x$ is $<a>$ equal parts. How much is one?
 solution:
+- $<a>x$ is $<a>$ parts equal to $x$. We want just one: divide both sides by $<a>$.
 - $x = <a*x1> \div <a> = <x1>$.
+- Check: $<a> \times <x1> = <a*x1>$.
 
 rung: Two steps
 with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
@@ -63,9 +66,9 @@ answer: <x1>
 hint: First get rid of $+<b>$: take $<b>$ away from both sides.
 hint: $<a>x = <a*x1>$. Now divide.
 solution:
-- $<a>x = <c> - <b> = <a*x1>$.
-- $x = <a*x1> \div <a> = <x1>$.
-- Check: $<a> \times <x1> + <b> = <c>$.
+- Take $<b>$ away on both sides: $<a>x = <c> - <b> = <a*x1>$.
+- Divide both sides by $<a>$: $x = <a*x1> \div <a> = <x1>$.
+- Check: $<a> \times <x1> + <b> = <a*x1> + <b> = <c>$.
 
 rung: A minus in front of x
 with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
@@ -74,9 +77,10 @@ answer: <x1>
 hint: Add $<*a>x$ to both sides: the minus sign disappears.
 hint: $<b> = <c> + <*a>x$.
 solution:
-- $<b> = <c> + <*a>x$.
-- $<*a>x = <b> - <c> = <a*x1>$.
-- $x = <x1>$.
+- Add $<*a>x$ on both sides, so that the minus sign goes away: $<b> = <c> + <*a>x$.
+- Take $<c>$ away on both sides: $<*a>x = <b> - <c> = <a*x1>$.
+- Divide by $<a>$: $x = <a*x1> \div <a> = <x1>$.
+- Check: $<b> - <a> \times <x1> = <b> - <a*x1> = <c>$.
 
 rung: x on both sides
 with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
@@ -85,9 +89,10 @@ answer: <x1>
 hint: Take $<c>x$ away from both sides, so that $x$ is on one side only.
 hint: $<a-c>x + <b> = <d>$.
 solution:
-- $<a-c>x + <b> = <d>$.
-- $<a-c>x = <d-b>$.
-- $x = <x1>$.
+- Take $<c>x$ away on both sides: $<a>x - <c>x = <*a-c>x$, so $<*a-c>x + <b> = <d>$.
+- Take $<b>$ away on both sides: $<*a-c>x = <d> - <b> = <d-b>$.
+- Divide by $<a-c>$: $x = <d-b> \div <a-c> = <x1>$.
+- Check: on the left $<a> \times <x1> + <b> = <a*x1+b>$, on the right $<c> \times <x1> + <d> = <c*x1+d>$.
 
 == read 5
 title: When a product is zero

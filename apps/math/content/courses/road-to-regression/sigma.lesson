@@ -103,7 +103,8 @@ q: You know that $\sum x_i = <s>$. What is $\sum <k>x_i$?
 answer: <k*s>
 hint: Each term is $<k>$ times bigger. What about the total?
 solution:
-- $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- Every term holds $<k>$, so take it out: $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- The bracket is $\sum x_i = <s>$.
 - $<k> \times <s> = <k*s>$.
 
 rung: Both at once
@@ -113,8 +114,9 @@ answer: <k*s-n*c>
 hint: Split: $<k>\sum x_i - \sum <c>$.
 hint: $<c>$ is added $<n>$ times: $\sum <c> = <n*c>$.
 solution:
-- $<k> \times <s> = <k*s>$.
-- $<n> \times <c> = <n*c>$.
+- Split into two sums: $<k>\sum x_i - \sum <c>$.
+- The first: $<k> \times <s> = <k*s>$.
+- The second: $<c>$ carries no $i$, it is written $<n>$ times, so $<n> \times <c> = <n*c>$.
 - $<k*s> - <n*c> = <k*s-n*c>$.
 
 == number 8

@@ -49,7 +49,8 @@ q: $<a> - (-<b>) = ?$
 answer: <a+b>
 hint: On t'enlève une dette de $<b>$ euros. Es-tu plus riche ou plus pauvre ?
 solution:
-- Enlever $-<b>$, c'est ajouter $<b>$.
+- On t'enlève une dette de $<b>$ euros : tu es plus riche de $<b>$ euros.
+- Donc $- (-<b>)$ devient $+ <b>$.
 - $<a> + <b> = <a+b>$.
 
 rung: Tout ensemble
@@ -81,8 +82,9 @@ q: $(-<a>) \times (-<b>) = ?$
 answer: <a*b>
 hint: Deux signes moins s'annulent.
 solution:
-- Le signe : moins fois moins donne plus.
 - La taille : $<a> \times <b> = <a*b>$.
+- Le signe : $<a> \times (-<b>) = <-a*b>$, ce sont $<a>$ dettes. Avec $-<a>$, on **enlève** ces $<a>$ dettes, donc on gagne.
+- Moins fois moins donne plus : $<a*b>$.
 
 rung: Compte les signes moins
 with: a = 2..4, b = 2..4, c = 2..4, k = 1 | -1
@@ -90,8 +92,9 @@ q: $(-<a>) \times (-<b>) \times <~k*c> = ?$
 answer: <a*b*k*c>
 hint: Fais seulement les deux premiers : $(-<a>) \times (-<b>) = <a*b>$.
 solution:
-- $(-<a>) \times (-<b>) = <a*b>$.
-- $<a*b> \times <~k*c> = <a*b*k*c>$.
+- Deux par deux, de gauche à droite.
+- $(-<a>) \times (-<b>) = <a*b>$ : deux signes moins donnent plus.
+- $<a*b> \times <~k*c> = <a*b*k*c>$. Deux signes moins : plus. Trois : moins.
 
 rung: Diviser
 with: b = 2..9, q = 2..9, k = 1 | -1
@@ -100,7 +103,8 @@ answer: <-q*k>
 hint: Même règle des signes que pour $\times$. D'abord la taille : $<b*q> \div <b>$.
 solution:
 - La taille : $<b*q> \div <b> = <q>$.
-- Le signe : deux signes pareils donnent plus, deux signes différents donnent moins. La réponse est $<-q*k>$.
+- Le signe : pareils, plus ; différents, moins. Donc $<-q*k>$.
+- Vérifie en multipliant : $<~-q*k> \times <~k*b> = <-b*q>$.
 
 == ladder order
 title: Quel calcul en premier ?
@@ -119,6 +123,7 @@ q: $<a> + <b> \times <c> = ?$
 answer: <a+b*c>
 hint: D'abord $<b> \times <c>$.
 solution:
+- $<b> \times <c>$ est un groupe : $<b>$ paquets de $<c>$. On le compte d'abord.
 - $<b> \times <c> = <b*c>$.
 - $<a> + <b*c> = <a+b*c>$.
 
@@ -138,6 +143,7 @@ answer: <a-b*(c-d)>
 hint: D'abord la parenthèse : $<c> - <d> = <c-d>$.
 hint: Puis $<b> \times (<c-d>) = <b*(c-d)>$.
 solution:
-- La parenthèse : $<c> - <d> = <c-d>$.
-- Le produit : $<b> \times (<c-d>) = <b*(c-d)>$.
-- $<a> - (<b*(c-d)>) = <a> + <b*(d-c)> = <a-b*(c-d)>$.
+- La parenthèse d'abord : $<c> - <d> = <c-d>$.
+- Puis le produit : $<b> \times (<c-d>) = <b*(c-d)>$.
+- Il reste $<a> - (<b*(c-d)>)$. Enlever un nombre négatif, c'est ajouter : $<a> + <b*(d-c)>$.
+- $<a> + <b*(d-c)> = <a-b*(c-d)>$.

@@ -57,7 +57,9 @@ q: The block is $u = <b> <+s*a>x$. When $x$ goes up by $1$, how much does the bl
 answer: <s*a>
 hint: $<b>$ does not move. Only $<s*a>x$ does.
 solution:
-- $u' = <s*a>$.
+- The $<b>$ is fixed: it does not change when $x$ moves.
+- $<s*a>x$ changes by $<s*a>$ each time $x$ moves by $1$.
+- So $u' = 0 <+s*a> = <s*a>$: it is the slope of the block.
 
 rung: Twice the block, times its speed
 with: a = 2..6, b = 1..9
@@ -65,7 +67,9 @@ q: $f(x) = (<a>x + <b>)^2$, so $f'(x) = 2 \times (<a>x + <b>) \times ?$
 answer: <a>
 hint: The missing number is the speed of the block, $u'$.
 solution:
-- The block $<a>x + <b>$ moves $<a>$ times as fast as $x$: $u' = <a>$.
+- The slope of $u^2$ is $2 \times u$ when the block $u$ moves by $1$.
+- But here, when $x$ moves by $1$, the block $<a>x + <b>$ moves by $<a>$: $u' = <a>$.
+- Everything goes $<a>$ times faster: $f'(x) = 2 \times (<a>x + <b>) \times <a>$.
 
 rung: Group the numbers
 with: a = 2..6, b = 1..9, s = 1 | -1
@@ -73,8 +77,10 @@ q: $f(x) = (<b> <+s*a>x)^2$, so $f'(x) = ? \times (<b> <+s*a>x)$
 answer: <2*s*a>
 hint: $2 \times u'$, with $u' = <s*a>$.
 solution:
-- $2 \times <~s*a> = <2*s*a>$.
-- $f'(x) = <2*s*a>(<b> <+s*a>x)$.
+- The rule: $2 \times$ the block $\times$ its speed. The speed of the block is $u' = <s*a>$.
+- $f'(x) = 2 \times (<b> <+s*a>x) \times <~s*a>$.
+- Group the two numbers: $2 \times <~s*a> = <2*s*a>$.
+- So $f'(x) = <2*s*a>(<b> <+s*a>x)$.
 
 rung: At a point
 with: a = 2..4, b = 1..9, n = 1..3, b != a*n
@@ -83,7 +89,8 @@ answer: <-2*a*(b-a*n)>
 hint: At $x = <n>$ the block is worth $<b> - <a*n> = <b-a*n>$.
 hint: $f'(x) = 2 \times (<b> - <a>x) \times (-<a>)$.
 solution:
-- $f'(x) = -<2*a>(<b> - <a>x)$.
+- The speed of the block: $u' = -<a>$. So $f'(x) = 2 \times (<b> - <a>x) \times (-<a>) = -<2*a>(<b> - <a>x)$.
+- The block at $x = <n>$: $<b> - <a> \times <n> = <b> - <a*n> = <b-a*n>$.
 - $f'(<n>) = -<2*a> \times <~b-a*n> = <-2*a*(b-a*n)>$.
 
 == choice 4

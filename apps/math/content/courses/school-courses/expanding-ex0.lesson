@@ -35,7 +35,8 @@ figure:
 answer: <k*b>
 hint: It is the area of the grey piece below: $<k>$ times $<b>$.
 solution:
-- $<k>$ multiplies both pieces: $<k> \times x$ and $<k> \times <b> = <k*b>$.
+- White: $<k> \times x = <k>x$. Grey: $<k> \times <b> = <k*b>$.
+- The whole rectangle: $<k>(x + <b>) = <k>x + <k*b>$.
 
 rung: With a minus inside
 with: k = 2..6, a = 2..5, b = 2..9
@@ -43,7 +44,9 @@ q: $<k>(<a>x - <b>) = <k*a>x + ?$ Do not forget the sign.
 answer: <-k*b>
 hint: The second piece is $-<b>$: multiply it with its sign.
 solution:
-- $<k> \times (-<b>) = <-k*b>$.
+- $<k>$ multiplies both pieces, each with its own sign.
+- The first one: $<k> \times <a>x = <k*a>x$.
+- The second one: $<k> \times (-<b>) = <-k*b>$.
 - So $<k>(<a>x - <b>) = <k*a>x - <k*b>$.
 
 rung: A minus in front too
@@ -52,8 +55,10 @@ q: $-<k>(<b> - <a>x) = -<k*b> + ?\,x$
 answer: <k*a>
 hint: Multiply $-<k>$ by $-<a>x$.
 solution:
-- $(-<k>) \times (-<a>) = <k*a>$: two minus signs give plus.
-- $-<k>(<b> - <a>x) = -<k*b> + <k*a>x$.
+- $-<k>$ multiplies both pieces, each with its own sign.
+- The first one: $(-<k>) \times <b> = -<k*b>$.
+- The second one: $(-<k>) \times (-<a>x) = <k*a>x$, because two minus signs give plus.
+- So $-<k>(<b> - <a>x) = -<k*b> + <k*a>x$.
 
 == ladder square
 title: The square of a sum
@@ -94,8 +99,10 @@ q: $(x - <b>)^2 = x^2 + ?\,x + <b*b>$ Mind the sign.
 answer: <-2*b>
 hint: Two pieces again, each worth $-<b>x$.
 solution:
-- $-<b>x - <b>x = <-2*b>x$.
-- The last one is $(-<b>) \times (-<b>) = +<b*b>$.
+- Write the two brackets: $(x - <b>)(x - <b>)$. Each piece multiplies each piece.
+- $x \times (-<b>) = -<b>x$, and again $(-<b>) \times x = -<b>x$.
+- Together: $-<b>x - <b>x = <-2*b>x$.
+- The last one: $(-<b>) \times (-<b>) = +<b*b>$.
 
 rung: A number in front of x
 with: a = 2..5, b = 1..6
@@ -103,7 +110,9 @@ q: $(<a>x + <b>)^2 = ?\,x^2 + <2*a*b>x + <b*b>$
 answer: <a*a>
 hint: The first square has side $<a>x$: its area is $<a>x \times <a>x$.
 solution:
-- $<a>x \times <a>x = <a*a>x^2$. The $<a>$ is squared too.
+- The first square has side $<a>x$.
+- Its area: $<a>x \times <a>x = <a> \times <a> \times x \times x$.
+- $<a> \times <a> = <a*a>$ and $x \times x = x^2$: that makes $<a*a>x^2$. The $<a>$ is squared too.
 
 rung: The middle one, alone
 with: a = 2..5, b = 2..6
@@ -111,8 +120,9 @@ q: In $(<a>x - <b>)^2$, what is the number in front of $x$?
 answer: <-2*a*b>
 hint: Twice the product of the two pieces, $<a>x$ and $-<b>$.
 solution:
-- $2 \times <a>x \times (-<b>) = <-2*a*b>x$.
-- $(<a>x - <b>)^2 = <a*a>x^2 - <2*a*b>x + <b*b>$.
+- One of the two grey pieces: $<a>x \times (-<b>) = <-a*b>x$.
+- There are two like that: $2 \times (<-a*b>x) = <-2*a*b>x$.
+- In full: $(<a>x - <b>)^2 = <a*a>x^2 - <2*a*b>x + <b*b>$.
 
 == ladder factor
 title: Going back
@@ -123,6 +133,7 @@ q: $<k>x + <k*b> = <k>(x + ?)$
 answer: <b>
 hint: $<k> \times ? = <k*b>$
 solution:
+- $<k>$ is in both: $<k>x = <k> \times x$, and $<k*b> = <k> \times ?$
 - $<k*b> \div <k> = <b>$.
 - Check by expanding: $<k>(x + <b>) = <k>x + <k*b>$.
 
@@ -141,7 +152,9 @@ q: $x^2 - <a>x = x(x - ?)$
 answer: <a>
 hint: $x^2 = x \times x$ and $<a>x = <a> \times x$: $x$ is in both.
 solution:
-- $x \times x - <a> \times x = x(x - <a>)$.
+- $x^2 = x \times x$ and $<a>x = <a> \times x$: $x$ is in both.
+- Take it out once. What is left is $x$ from the first and $<a>$ from the second: $x(x - <a>)$.
+- Check by expanding: $x \times x - x \times <a> = x^2 - <a>x$.
 
 rung: Two squares
 with: a = 2..10
@@ -149,5 +162,6 @@ q: $x^2 - <a*a> = (x + ?)(x - ?)$, twice the same number.
 answer: <a>
 hint: $<a*a>$ is the square of which number?
 solution:
-- $<a*a> = <a>^2$.
-- $(x + <a>)(x - <a>) = x^2 - <a>x + <a>x - <a*a> = x^2 - <a*a>$.
+- $<a> \times <a> = <a*a>$, so we try with $<a>$.
+- Expand to check: $(x + <a>)(x - <a>) = x^2 - <a>x + <a>x - <a*a>$.
+- $-<a>x$ and $+<a>x$ cancel: $x^2 - <a*a>$ is left.

@@ -23,8 +23,9 @@ q: Mean of $<m-a>$, $<m+a+b>$ and $<m-b>$?
 answer: <m>
 hint: Add the three values, then divide by $3$.
 solution:
-- $<m-a> + <m+a+b> + <m-b> = <3*m>$.
-- $<3*m> \div 3 = <m>$.
+- Put everything together: $<m-a> + <m+a+b> + <m-b> = <3*m>$.
+- Share equally between the $3$ values: $<3*m> \div 3 = <m>$.
+- Check: three times $<m>$ makes the same total, $3 \times <m> = <3*m>$.
 
 rung: Gaps to the mean
 with: m = 4..12, a = 1..3, b = 1..3
@@ -42,8 +43,9 @@ answer: <c>
 hint: What is the total of the three marks?
 hint: The total is $3 \times <m> = <3*m>$.
 solution:
-- $3 \times <m> = <3*m>$.
-- $<3*m> - <m-a> - <m-b> = <c>$.
+- A mean of $<m>$ is the same total as three marks of $<m>$: $3 \times <m> = <3*m>$.
+- The two marks we know: $<m-a> + <m-b> = <2*m-a-b>$.
+- What is missing: $<3*m> - <2*m-a-b> = <c>$.
 
 == ladder counts
 title: When values come back
@@ -54,7 +56,8 @@ q: The value $<u>$ appears $<a>$ times and $<v>$ appears $<b>$ times. How many v
 answer: <a+b>
 hint: Add the numbers of times, not the values.
 solution:
-- $<a> + <b> = <a+b>$.
+- Imagine the list written in full: the number $<u>$, $<a>$ times, then the number $<v>$, $<b>$ times.
+- It has $<a> + <b> = <a+b>$ numbers.
 
 rung: Add them all
 with: a = 2..5, b = 2..5, u = 1..4, v = 5..9
@@ -62,8 +65,9 @@ q: $<u>$ appears $<a>$ times and $<v>$ appears $<b>$ times. What is the sum of a
 answer: <a*u+b*v>
 hint: $<u>$ added $<a>$ times is $<a> \times <u>$.
 solution:
-- $<a> \times <u> = <a*u>$, $<b> \times <v> = <b*v>$.
-- $<a*u> + <b*v> = <a*u+b*v>$.
+- $<u>$ added $<a>$ times: $<a> \times <u> = <a*u>$.
+- $<v>$ added $<b>$ times: $<b> \times <v> = <b*v>$.
+- All together: $<a*u> + <b*v> = <a*u+b*v>$.
 
 rung: Then the mean
 with: a = 1..4, b = 1..4, u = 1..4, v = 5..9, mod(a*u+b*v, a+b) == 0
@@ -71,5 +75,6 @@ q: $<u>$ appears $<a>$ times and $<v>$ appears $<b>$ times. What is the mean?
 answer: <(a*u+b*v)/(a+b)>
 hint: The sum of all the values, divided by how many there are ($<a+b>$).
 solution:
-- $<a> \times <u> + <b> \times <v> = <a*u+b*v>$.
-- $<a*u+b*v> \div <a+b> = <(a*u+b*v)/(a+b)>$.
+- The total: $<a> \times <u> + <b> \times <v> = <a*u> + <b*v> = <a*u+b*v>$.
+- How many values: $<a> + <b> = <a+b>$.
+- Share the total equally: $<a*u+b*v> \div <a+b> = <(a*u+b*v)/(a+b)>$.

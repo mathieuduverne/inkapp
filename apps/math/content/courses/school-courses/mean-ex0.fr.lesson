@@ -23,8 +23,9 @@ q: Moyenne de $<m-a>$, $<m+a+b>$ et $<m-b>$ ?
 answer: <m>
 hint: Additionne les trois valeurs, puis divise par $3$.
 solution:
-- $<m-a> + <m+a+b> + <m-b> = <3*m>$.
-- $<3*m> \div 3 = <m>$.
+- On met tout ensemble : $<m-a> + <m+a+b> + <m-b> = <3*m>$.
+- On partage à égalité entre les $3$ valeurs : $<3*m> \div 3 = <m>$.
+- Vérifie : trois fois $<m>$ font le même total, $3 \times <m> = <3*m>$.
 
 rung: Les écarts à la moyenne
 with: m = 4..12, a = 1..3, b = 1..3
@@ -42,8 +43,9 @@ answer: <c>
 hint: Quel est le total des trois notes ?
 hint: Le total est $3 \times <m> = <3*m>$.
 solution:
-- $3 \times <m> = <3*m>$.
-- $<3*m> - <m-a> - <m-b> = <c>$.
+- Une moyenne de $<m>$ veut dire le même total que trois notes de $<m>$ : $3 \times <m> = <3*m>$.
+- Les deux notes connues : $<m-a> + <m-b> = <2*m-a-b>$.
+- Ce qui manque : $<3*m> - <2*m-a-b> = <c>$.
 
 == ladder counts
 title: Quand des valeurs reviennent
@@ -54,7 +56,8 @@ q: La valeur $<u>$ apparaît $<a>$ fois et $<v>$ apparaît $<b>$ fois. Combien y
 answer: <a+b>
 hint: Additionne les nombres de fois, pas les valeurs.
 solution:
-- $<a> + <b> = <a+b>$.
+- On imagine la liste écrite en entier : $<a>$ fois le nombre $<u>$, puis $<b>$ fois le nombre $<v>$.
+- Elle a $<a> + <b> = <a+b>$ nombres.
 
 rung: Additionne-les toutes
 with: a = 2..5, b = 2..5, u = 1..4, v = 5..9
@@ -62,8 +65,9 @@ q: $<u>$ apparaît $<a>$ fois et $<v>$ apparaît $<b>$ fois. Quelle est la somme
 answer: <a*u+b*v>
 hint: $<u>$ ajouté $<a>$ fois, c'est $<a> \times <u>$.
 solution:
-- $<a> \times <u> = <a*u>$, $<b> \times <v> = <b*v>$.
-- $<a*u> + <b*v> = <a*u+b*v>$.
+- $<u>$ ajouté $<a>$ fois : $<a> \times <u> = <a*u>$.
+- $<v>$ ajouté $<b>$ fois : $<b> \times <v> = <b*v>$.
+- Tout ensemble : $<a*u> + <b*v> = <a*u+b*v>$.
 
 rung: Puis la moyenne
 with: a = 1..4, b = 1..4, u = 1..4, v = 5..9, mod(a*u+b*v, a+b) == 0
@@ -71,5 +75,6 @@ q: $<u>$ apparaît $<a>$ fois et $<v>$ apparaît $<b>$ fois. Quelle est la moyen
 answer: <(a*u+b*v)/(a+b)>
 hint: La somme de toutes les valeurs, divisée par leur nombre ($<a+b>$).
 solution:
-- $<a> \times <u> + <b> \times <v> = <a*u+b*v>$.
-- $<a*u+b*v> \div <a+b> = <(a*u+b*v)/(a+b)>$.
+- Le total : $<a> \times <u> + <b> \times <v> = <a*u> + <b*v> = <a*u+b*v>$.
+- Le nombre de valeurs : $<a> + <b> = <a+b>$.
+- On partage le total à égalité : $<a*u+b*v> \div <a+b> = <(a*u+b*v)/(a+b)>$.

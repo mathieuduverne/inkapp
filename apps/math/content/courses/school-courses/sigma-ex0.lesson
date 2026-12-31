@@ -40,7 +40,9 @@ figure:
 answer: <6*k>
 hint: Three columns: $<k> \times 1$, $<k> \times 2$, $<k> \times 3$.
 solution:
-- $<k> + <2*k> + <3*k> = <6*k>$.
+- Write one column for each $i$, from $1$ to $3$.
+- $<k> \times 1 = <k>$, $<k> \times 2 = <2*k>$, $<k> \times 3 = <3*k>$.
+- $\Sigma$ says to add: $<k> + <2*k> + <3*k> = <6*k>$.
 
 rung: Two operations in each column
 with: k = 2..4, b = 1..5
@@ -48,8 +50,10 @@ q: $\sum_{i=1}^{3} (<k>i + <b>) = ?$
 answer: <6*k+3*b>
 hint: Column $1$: $<k> \times 1 + <b> = <k+b>$. Do the same for $2$ and $3$.
 solution:
-- The columns: $<k+b>$, $<2*k+b>$, $<3*k+b>$.
-- $<k+b> + <2*k+b> + <3*k+b> = <6*k+3*b>$.
+- $i = 1$: $<k> \times 1 + <b> = <k> + <b> = <k+b>$.
+- $i = 2$: $<k> \times 2 + <b> = <2*k> + <b> = <2*k+b>$.
+- $i = 3$: $<k> \times 3 + <b> = <3*k> + <b> = <3*k+b>$.
+- Add them: $<k+b> + <2*k+b> + <3*k+b> = <6*k+3*b>$.
 
 rung: Squares, and another start
 with: s = 2..3, n = s+2
@@ -57,8 +61,9 @@ q: $\sum_{i=<s>}^{<n>} i^2 = ?$
 answer: <s*s+(s+1)^2+n*n>
 hint: Start at $i = <s>$: the first column is $<s>^2 = <s*s>$.
 solution:
-- $<s>^2 + <s+1>^2 + <n>^2 = <s*s> + <(s+1)^2> + <n*n>$.
-- $= <s*s+(s+1)^2+n*n>$.
+- The bottom number says where to start, the top one where to stop: $i = <s>$, $<s+1>$, $<n>$.
+- The squares: $<s>^2 = <s*s>$, $<s+1>^2 = <(s+1)^2>$, $<n>^2 = <n*n>$.
+- Add them: $<s*s> + <(s+1)^2> + <n*n> = <s*s+(s+1)^2+n*n>$.
 
 == ladder rules
 title: What does not change
@@ -91,7 +96,8 @@ q: You know that $\sum x_i = <s>$. What is $\sum <k>x_i$?
 answer: <k*s>
 hint: Each term is $<k>$ times bigger. What about the total?
 solution:
-- $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- Every term holds $<k>$, so take it out: $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- The bracket is $\sum x_i = <s>$.
 - $<k> \times <s> = <k*s>$.
 
 rung: Both at once
@@ -101,6 +107,7 @@ answer: <k*s-n*c>
 hint: Split: $<k>\sum x_i - \sum <c>$.
 hint: $<c>$ is added $<n>$ times: $\sum <c> = <n*c>$.
 solution:
-- $<k> \times <s> = <k*s>$.
-- $<n> \times <c> = <n*c>$.
+- Split into two sums: $<k>\sum x_i - \sum <c>$.
+- The first: $<k> \times <s> = <k*s>$.
+- The second: $<c>$ carries no $i$, it is written $<n>$ times, so $<n> \times <c> = <n*c>$.
 - $<k*s> - <n*c> = <k*s-n*c>$.
