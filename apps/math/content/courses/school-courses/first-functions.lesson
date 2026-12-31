@@ -38,6 +38,14 @@ figure:
   point 2 -1 B
 $A$ is on the graph because $f(4) = 3$. The image is read on the vertical axis, the pre-images on the horizontal one: at height $3$ there are two, $0$ and $4$.
 
+== choice why-one
+q: A function gives $f(2) = 5$. Can it also give $f(2) = 8$?
+- [ ] Yes, if the curve is long enough
+- [ ] Yes, a function can give several results
+- [x] No: one input gives one result only
+hint: A function is a machine. Put the same thing in twice: what do you expect?
+why: That is what makes it useful: when you know $x$, you know the result. The other way round, two inputs may give the same result: $(-3)^2 = 3^2 = 9$.
+
 == number check-graph
 q: Here is the graph of a function $f$. What is $f(1)$?
 figure:

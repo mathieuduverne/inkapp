@@ -20,6 +20,14 @@ figure:
   point 4 3 (4; 3)
 Un dessin donne une idée de la réponse. Deux méthodes la donnent exactement.
 
+== choice what-crossing
+q: Deux taxis ont des prix différents. On trace une droite pour chacun. Que nous dit le point où les droites se croisent ?
+- [x] La distance pour laquelle les deux coûtent pareil
+- [ ] Quel taxi est le moins cher
+- [ ] Le plus long trajet possible
+hint: En ce point, qu'ont les deux droites en commun ?
+why: Le point est sur les deux droites, donc il rend les deux équations vraies : même distance, même prix. Avant, un taxi est moins cher ; après, c'est l'autre.
+
 == steps substitution
 title: Substitution : $y = 2x - 1$ et $3x + 2y = 12$
 - On connaît déjà $y$ en fonction de $x$ : on met $2x - 1$ à la place de $y$ dans l'autre équation.

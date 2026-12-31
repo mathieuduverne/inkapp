@@ -100,6 +100,14 @@ On each line, the first number goes down by $1$ and the result **goes up by 2**.
 $$(-1) \times (-2) = +2$$
 Multiplying by $-1$ moves to the other side of zero. Doing it twice brings you back.
 
+== choice what-minus
+q: You have a debt of $5$ euros, and it is cancelled. Which calculation says that?
+- [ ] $-5 - 5 = -10$
+- [ ] $5 - 5 = 0$
+- [x] $-5 - (-5) = 0$
+hint: The debt is $-5$. What do we do to it when we cancel it?
+why: Taking away a debt makes you richer: $-(-5)$ is $+5$. That is why taking away a negative number means adding.
+
 == read 10
 title: Multiplying and dividing
 Multiply (or divide) the distances to zero, then apply the **rule of signs**:

@@ -6,13 +6,13 @@ title: Lesson: powers and square roots
 summary: Positive and negative exponents, powers of 10, square root
 minutes: 12
 
-== read
+== read 1
 title: Positive exponents
 For every positive whole number $n$ and every signed number $a$:
 $$a^n = a \times a \times \dots \times a \quad (n \text{ factors})$$
 $a^n$ reads "$a$ to the power $n$"; $n$ is the **exponent**. By convention $a^0 = 1$ and $a^1 = a$. $a^2$ is "$a$ squared", $a^3$ "$a$ cubed".
 
-== steps
+== steps 2
 title: Method: $7^2 \times 7^3$
 - Write the factors: $(7 \times 7) \times (7 \times 7 \times 7)$.
 - Count them: there are $5$.
@@ -23,13 +23,21 @@ q: Give the decimal value of $5^4$.
 answer: 625
 why: $5 \times 5 \times 5 \times 5 = 625$.
 
-== read
+== read 4
 title: Negative exponents
 For $a$ not zero, $a^{-n}$ is the **reciprocal** of $a^n$:
 $$a^{-n} = \frac{1}{a^n} \quad\text{and in particular}\quad a^{-1} = \frac{1}{a}$$
 Example: $10^{-3} = \frac{1}{10^3} = 0.001$.
 
-== read
+== choice why-negative
+q: Why is $10^{-2}$ equal to $\frac{1}{100}$ and not to $-100$?
+- [ ] Because the minus sign means that the result is negative
+- [x] Because each time the exponent goes down by $1$, we divide by $10$
+- [ ] Because we cannot calculate it
+hint: Carry on the list: $10^2 = 100$, $10^1 = 10$, $10^0 = 1$, then?
+why: $100$, $10$, $1$, then $\frac{1}{10}$, then $\frac{1}{100}$. We keep dividing: the numbers get small, never negative.
+
+== read 5
 title: The sign of a power
 - If $a$ is positive, $a^n$ is positive.
 - If $a$ is negative, $a^n$ is positive when $n$ is **even**, negative when $n$ is **odd**.
@@ -43,12 +51,12 @@ q: Which number is negative?
 - [ ] $(-2)^6$
 why: $-3^4$ is the opposite of $3^4 = 81$. The other two have an even exponent.
 
-== read
+== read 7
 title: Chains of operations
 A power is computed **before** multiplications: brackets, then exponents, then $\times$ and $\div$, then $+$ and $-$.
 $$1 + 5 \times 2^4 = 1 + 5 \times 16 = 81$$
 
-== read
+== read 8
 title: Powers of 10
 $10^n$ is $1$ followed by $n$ zeros, $10^{-n}$ is $0.0\dots01$ with $n$ zeros in all. $10^0 = 1$.
 
@@ -61,12 +69,12 @@ q: Write $10^{-3} \times 10^{-7}$ as $10^n$. What is $n$?
 answer: -10
 why: $10^{-3 + (-7)} = 10^{-10}$.
 
-== read
+== read 10
 title: Scientific notation
 Every non-zero decimal number can be written $a \times 10^n$, where $a$ has **a single non-zero digit** before the decimal point and $n$ is a whole number.
 $$6\,430 = 6.43 \times 10^3$$
 
-== read
+== read 11
 title: Square root
 The **square root** of $a$ (positive) is the **positive** number whose square is $a$. It is written $\sqrt{a}$.
 
@@ -81,6 +89,6 @@ q: Compute $\sqrt{2} \times \sqrt{2}$.
 answer: 2
 why: $\sqrt{2} \times \sqrt{2} = (\sqrt{2})^2 = 2$.
 
-== read
+== read 13
 title: Source
 This lesson is adapted from the **Sésamath Cycle 4 textbook** (2016), chapters A4 and D3, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

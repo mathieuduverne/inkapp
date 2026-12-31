@@ -38,6 +38,14 @@ figure:
   point 2 -1 B
 $A$ est sur la courbe parce que $f(4) = 3$. L'image se lit sur l'axe vertical, les antécédents sur l'axe horizontal : à la hauteur $3$ il y en a deux, $0$ et $4$.
 
+== choice why-one
+q: Une fonction donne $f(2) = 5$. Peut-elle aussi donner $f(2) = 8$ ?
+- [ ] Oui, si la courbe est assez longue
+- [ ] Oui, une fonction peut donner plusieurs résultats
+- [x] Non : une entrée donne un seul résultat
+hint: Une fonction est une machine. Si tu y mets deux fois la même chose, qu'attends-tu ?
+why: C'est ce qui la rend utile : quand on connaît $x$, on connaît le résultat. Dans l'autre sens, deux entrées peuvent donner le même résultat : $(-3)^2 = 3^2 = 9$.
+
 == number check-graph
 q: Voici la courbe d'une fonction $f$. Combien vaut $f(1)$ ?
 figure:

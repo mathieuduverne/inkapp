@@ -71,6 +71,14 @@ Not every sequence has one:
 - $n^2$ grows beyond any number: it goes to $+\infty$;
 - $(-1)^n$ jumps between $1$ and $-1$ for ever: no limit.
 
+== choice what-limit
+q: The terms are $1$, $0.1$, $0.01$, $0.001$... The limit is $0$. What does that mean?
+- [ ] One of the terms is $0$
+- [x] The terms get as close to $0$ as we like
+- [ ] The sequence stops at $0$
+hint: Is there a term equal to $0$? Can you find one smaller than $0.000001$?
+why: No term is ever $0$. But whatever small gap you choose, the terms end up inside it, and stay there.
+
 == read powers
 title: The powers of $q$
 Everything depends on the size of $q$:

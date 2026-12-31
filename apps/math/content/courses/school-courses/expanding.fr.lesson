@@ -75,6 +75,14 @@ q: Quelle est la forme factorisée de $E = 10a - 5b$ ?
 hint: Développe chaque réponse : une seule redonne $10a - 5b$.
 why: $10a = 5 \times 2a$ et $5b = 5 \times b$ : le facteur commun est $5$, et il reste $2a$ et $b$.
 
+== choice why-factor
+q: À quoi sert de factoriser, par exemple écrire $x^2 - 5x = x(x - 5)$ ?
+- [ ] À obtenir un nombre plus grand
+- [x] À voir tout de suite quand cela vaut $0$ : $x = 0$ ou $x = 5$
+- [ ] À faire disparaître $x$
+hint: Quand un produit est-il égal à $0$ ?
+why: Les deux écritures valent la même chose. Le produit montre ce que la somme cache : il est nul dès qu'un facteur est nul.
+
 == read block
 title: Quand le facteur commun est une parenthèse
 Dans $A \times 5 - A \times 2$, le facteur commun est $A$ : on obtient $A(5 - 2)$. Rien ne change si $A$ est une parenthèse entière, comme $(9x - 4)$. Vois-la comme **un seul bloc**.

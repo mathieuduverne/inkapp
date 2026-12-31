@@ -7,7 +7,7 @@ title: Lesson: the mean
 summary: Mean, mean weighted by counts or by frequencies
 minutes: 12
 
-== read
+== read 1
 title: Vocabulary
 We study a **variable** on a **population**. It is **qualitative** (the colour of a car) or **quantitative** (a person's height). All the data form a **statistical series**.
 
@@ -20,31 +20,39 @@ q: A class of $30$ pupils has $12$ girls. What is the frequency of girls, as a p
 answer: 40
 why: $\frac{12}{30} = 0.4$, that is $40\,\%$.
 
-== read
+== read 3
 title: The mean
 The **mean** of a series is written $\bar{x}$:
 $$\bar{x} = \frac{\text{sum of all the values}}{\text{number of values}}$$
 It is the value each individual would have if the total were shared equally.
+
+== choice what-mean
+q: Three friends have $2$, $3$ and $10$ euros. The mean is $5$. What does this $5$ mean?
+- [ ] Most of them have $5$ euros
+- [ ] At least one of them has $5$ euros
+- [x] If they shared equally, each would have $5$ euros
+hint: Put all the money together, then share it.
+why: The total is $15$ and it does not change: $5 + 5 + 5$. Nobody has $5$ euros here, and one large value is enough to pull the mean up.
 
 == number tv
 q: Sophie watched TV for $62$, $57$, $110$, $60$, $46$, $122$ and $131$ minutes over the 7 days of a week. What is her mean time per day, in minutes?
 answer: 84
 why: $\frac{588}{7} = 84$ min, that is 1 h 24 min a day.
 
-== read
+== read 5
 title: With a table of counts
 If the values $x_1, \dots, x_p$ have counts $n_1, \dots, n_p$:
 $$\bar{x} = \frac{n_1 x_1 + n_2 x_2 + \dots + n_p x_p}{n_1 + n_2 + \dots + n_p}$$
 Each value counts as many times as its count.
 
-== steps
+== steps 6
 title: Method: books read in September
 - Values $0, 1, 2, 3, 7, 8, 15$; counts $12, 4, 3, 3, 1, 1, 1$.
 - Total count: $12 + 4 + 3 + 3 + 1 + 1 + 1 = 25$.
 - Weighted sum: $0 \times 12 + 1 \times 4 + 2 \times 3 + 3 \times 3 + 7 + 8 + 15 = 49$.
 - Mean: $\frac{49}{25} = 1.96$ books per pupil.
 
-== read
+== read 7
 title: With frequencies
 If $f_1, \dots, f_p$ are the frequencies of the values:
 $$\bar{x} = f_1 x_1 + f_2 x_2 + \dots + f_p x_p$$
@@ -55,10 +63,10 @@ q: A die thrown $200$ times shows faces $1$ to $6$ with frequencies $15\,\%$, $1
 answer: 3.645
 why: $0.15 \times 1 + 0.165 \times 2 + 0.16 \times 3 + 0.14 \times 4 + 0.185 \times 5 + 0.2 \times 6 = 3.645$.
 
-== read
+== read 9
 title: Data grouped in classes
 When data are grouped in classes, assume the values are spread evenly in each class and use the **centre** of the class: the centre of $[a ; b[$ is $\frac{a + b}{2}$.
 
-== read
+== read 10
 title: Source
 This lesson is adapted from the **Sésamath 2de textbook** (2014), chapter SP1, and the **Sésamath Cycle 4 textbook** (2016), chapter B2, written by maths teachers of the French association Sésamath. Free licence CC BY-SA, manuel.sesamath.net.

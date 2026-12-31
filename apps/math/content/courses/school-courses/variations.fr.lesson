@@ -44,6 +44,14 @@ title: Méthode : $f(x) = x^2 - 6x + 5$
 - On descend puis on monte : en $x = 3$, c'est un creux.
 - Sa hauteur : $f(3) = 9 - 18 + 5 = -4$. Le minimum est $-4$, atteint en $x = 3$.
 
+== choice why-zero
+q: Pour trouver le point le plus bas d'une courbe lisse, on cherche où $f'(x) = 0$. Pourquoi ?
+- [ ] Parce que le point le plus bas est à la hauteur $0$
+- [ ] Parce que $x$ y vaut $0$
+- [x] Parce qu'en bas, le sol est plat : la courbe arrête de descendre
+hint: Imagine que tu descends dans une vallée. Comment est le sol tout en bas ?
+why: $f'$ est la pente, pas la hauteur. Avant le creux elle est négative, après elle est positive, donc elle passe par $0$.
+
 == read why-one-try
 title: Pourquoi un seul essai suffit
 Pour passer d'une descente à une montée, une courbe lisse doit passer par un endroit plat.

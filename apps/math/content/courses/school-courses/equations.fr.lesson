@@ -27,6 +27,14 @@ title: Méthode : $7x + 2 = 4x + 9$
 - On divise par $3$ : $x = \frac{7}{3}$.
 - La solution est $\frac{7}{3}$.
 
+== choice why-both
+q: Pourquoi fait-on toujours la même chose des deux côtés d'une équation ?
+- [ ] Parce que les nombres deviennent plus petits
+- [x] Parce que c'est une balance : si on change un seul côté, l'égalité est perdue
+- [ ] Parce que l'inconnue doit être à gauche
+hint: Pense à une balance avec le même poids de chaque côté.
+why: Le signe $=$ dit que les deux côtés pèsent pareil. La même action des deux côtés garde cela vrai, donc la solution ne change pas.
+
 == number solve
 q: Résous $3x + 8 = 9$.
 answer: 1/3

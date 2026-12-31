@@ -54,6 +54,14 @@ Deux lancers de dé sont indépendants. Le temps d'aujourd'hui et celui de demai
 
 « Au moins un » se trouve par l'autre côté : pour $n$ essais indépendants, $P(\text{au moins un}) = 1 - (1 - p)^n$.
 
+== choice no-memory
+q: Une pièce équilibrée vient de tomber cinq fois de suite sur pile. Quelle est la probabilité d'avoir face au prochain lancer ?
+- [x] $\frac{1}{2}$, comme toujours
+- [ ] Plus de $\frac{1}{2}$ : face doit bien arriver
+- [ ] Moins de $\frac{1}{2}$ : pile est lancé
+hint: La pièce sait-elle ce qui s'est passé avant ?
+why: La pièce n'a pas de mémoire : les lancers sont indépendants. Sur beaucoup de lancers, la fréquence s'approche de $\frac{1}{2}$, mais aucun lancer ne rattrape les autres.
+
 == number check-least
 q: Chaque essai marche avec la probabilité $0.1$. Quelle est la probabilité qu'au moins un de deux essais indépendants marche ?
 answer: 0.19

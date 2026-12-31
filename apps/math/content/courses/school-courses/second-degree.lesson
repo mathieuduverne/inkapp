@@ -61,6 +61,14 @@ $$x_1 = \frac{-b - \sqrt{\Delta}}{2a} \qquad x_2 = \frac{-b + \sqrt{\Delta}}{2a}
 
 The solutions are also called the **roots**.
 
+== choice why-none
+q: $x^2 = -4$ has no solution among the real numbers. Why?
+- [ ] Because $4$ is not a square
+- [ ] Because we cannot take away $4$
+- [x] Because a square is never negative
+hint: Try a positive number, then a negative one. What is the sign of the square?
+why: $2^2 = 4$ and $(-2)^2 = 4$ as well. No number gives $-4$. That is what a negative discriminant says: the parabola never touches the axis.
+
 == steps method-discriminant
 title: Method: $2x^2 - 3x - 5 = 0$
 - $a = 2$, $b = -3$, $c = -5$: write them down with their signs.

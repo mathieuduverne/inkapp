@@ -20,6 +20,14 @@ figure:
   point 4 3 (4; 3)
 A drawing gives an idea of the answer. Two methods give it exactly.
 
+== choice what-crossing
+q: Two taxis have different prices. We draw one line for each. What does the point where the lines cross tell us?
+- [x] The distance for which both cost the same
+- [ ] The cheaper taxi
+- [ ] The longest possible trip
+hint: At this point, what do the two lines have in common?
+why: The point is on both lines, so it makes both equations true: same distance, same price. Before it one taxi is cheaper, after it the other.
+
 == steps substitution
 title: Substitution: $y = 2x - 1$ and $3x + 2y = 12$
 - $y$ is already known in terms of $x$: put $2x - 1$ in the place of $y$ in the other equation.

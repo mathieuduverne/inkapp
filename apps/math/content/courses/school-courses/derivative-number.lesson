@@ -3,7 +3,7 @@
 id: derivative-number
 title: Lesson: the derivative at a point and the tangent
 summary: Rate of change, f′(a) as a limit, equation of the tangent
-minutes: 34
+minutes: 42
 
 == read speed
 title: A question of speed
@@ -31,7 +31,10 @@ No. The cyclist never stops speeding up. Cut that second into five pieces of $0.
 
 Only the **first piece** is about the instant $3$. In all the others, they are already riding faster. The average $7$ mixes them all: it is too big.
 
-Check the first bar: $3.2^2 = 10.24$, so $\frac{10.24 - 9}{0.2} = 6.2$. That is $6 + 0.2$.
+Where the first bar comes from:
+- at $3$ s they have covered $3^2 = 9$ m, and at $3.2$ s they have covered $3.2^2 = 10.24$ m;
+- between the two: $10.24 - 9 = 1.24$ m, in $0.2$ s;
+- speed = metres divided by seconds: $\frac{10.24 - 9}{0.2} = \frac{1.24}{0.2} = 6.2$, that is $6 + 0.2$.
 figure:
   stack 6 0.2 3 to 3.2 s
   stack 6 0.6 3.2 to 3.4 s
@@ -64,6 +67,25 @@ figure:
   stack 6 0.1 3 to 3.1 s
   stack 6 0.01 3 to 3.01 s
   height 280
+
+== read bike
+title: How a real bike speedometer works
+A small magnet is fixed to a spoke of the wheel. A sensor on the fork clicks each time the magnet passes: **one click, one turn**.
+
+In one turn, the bike moves forward by the length of the tyre, about $2.1$ m. The speedometer measures the time $h$ between two clicks:
+$$\text{speed} = \frac{\text{metres in one turn}}{\text{time of one turn}} = \frac{2.1}{h}$$
+So it never knows the speed at one exact instant. It gives an **average over a very short time**, just like us. For km/h, it multiplies by $3.6$: $6$ m/s is $21.6$ km/h.
+figure:
+  boxes 1 1 1 | 1 1 1
+  left time $h$ (s) | m/s | km/h
+  cells 0.7 | 0.35 | 0.21 | 3 | *6 | 10 | 10.8 | *21.6 | 36
+  height 300
+
+== number bike-try
+q: The wheel takes $0.3$ s to make one turn of $2.1$ m. What speed does the speedometer show, in metres per second?
+answer: 7
+hint: Metres divided by seconds.
+why: $\frac{2.1}{0.3} = 7$ m/s. The faster the bike, the shorter the turn, and the closer the measure is to the speed at one instant.
 
 == read not-zero
 title: Why not a time of zero?
@@ -126,7 +148,7 @@ title: Method: $f(x) = x^2$ at $a = 3$, with $h$
 - Start: $f(3) = 9$.
 - End: $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$. This is the square of a sum: the $6h$ comes from $2 \times 3 \times h$.
 - We went up by $9 + 6h + h^2 - 9 = 6h + h^2$.
-- We divide each piece by $h$: $\frac{6h}{h} + \frac{h^2}{h} = 6 + h$.
+- We divide each piece by $h$: $\frac{6h}{h} = 6$, and $\frac{h^2}{h} = \frac{h \times h}{h} = h$. In all, $6 + h$.
 - Check: $h = 1$ gives $7$, $h = 0.1$ gives $6.1$, $h = 0.01$ gives $6.01$. These are the numbers from the beginning! $6 + h$ holds **all the average speeds at once**. It is not yet the speed exactly at $3$.
 
 == read shrink-h
@@ -160,13 +182,16 @@ Why not put $h = 0$ at the very start? Because the step would be zero: we would 
 title: From $6 + h$ to $f'(3)$
 
 rung: Put a step in
-with: a = 2..9, k = 1 | 2 | 3, u = 10^(-k)
-q: The average speed between $<a>$ and $<a>+h$ is $<2*a> + h$. How much is it for a step $h = <u>$?
+with: a = 2..9, k = 1 | 2, u = 10^(-k)
+q: $f(x) = x^2$. We have found that the average speed between $<a>$ and $<a>+h$ is $<2*a> + h$. How much is it for a step $h = <u>$?
 answer: <2*a+u>
 tolerance: 0.00001
 hint: Put $<u>$ in place of $h$.
 solution:
-- $<2*a> + <u> = <2*a+u>$.
+- The short way: $h$ is $<u>$, so $<2*a> + h = <2*a> + <u> = <2*a+u>$.
+- The long way, to check. Start: $f(<a>) = <a*a>$. End: $f(<a+u>) = <a+u>^2 = <(a+u)*(a+u)>$.
+- We went up by $<(a+u)*(a+u)> - <a*a> = <2*a*u+u*u>$, for a step of $<u>$.
+- $\frac{<2*a*u+u*u>}{<u>} = <2*a+u>$. The same number: the letter $h$ saved us all this.
 
 rung: Look where it leads
 with: m = 4..19
@@ -175,6 +200,7 @@ answer: <m>
 tolerance: 0.00001
 hint: Which part never moves? Which part gets tiny?
 solution:
+- Cut each number in two: $<m> + 0.1$, $<m> + 0.01$, $<m> + 0.001$.
 - $<m>$ never moves. The extra is $0.1$, $0.01$, $0.001$: it gets tiny.
 - We approach $<m>$.
 
@@ -185,8 +211,9 @@ answer: <2*a>
 tolerance: 0.00001
 hint: $f'(<a>)$ is the name of the number that $<2*a> + h$ approaches when the step shrinks.
 solution:
-- With $h = 0.01$: $<2*a+0.01>$. With $h = 0.001$: $<2*a+0.001>$.
-- They approach $<2*a>$. We write $f'(<a>) = <2*a>$.
+- $<2*a> + h$ is the speed at $<a>$, plus what the moments after add.
+- We make those moments shorter. With $h = 0.01$: $<2*a+0.01>$. With $h = 0.001$: $<2*a+0.001>$.
+- They approach $<2*a>$: it is the speed exactly at $<a>$. Its name is $f'(<a>)$, so $f'(<a>) = <2*a>$.
 
 rung: Another extra
 with: m = -9..9, m != 0, k = 2..5
@@ -196,7 +223,8 @@ tolerance: 0.00001
 hint: Try $h = 0.001$: $<k>h$ is only worth $<k*0.001>$.
 solution:
 - $<k>h$ gets tiny with $h$: $<k*0.1>$, $<k*0.01>$, $<k*0.001>$...
-- What does not move is left: $f'(1) = <m>$.
+- So the speeds approach $<m>$, the part without $h$.
+- That is the speed exactly at $1$: $f'(1) = <m>$.
 
 rung: The whole path
 with: a = 2..9
@@ -206,7 +234,7 @@ tolerance: 0.00001
 hint: First divide by the step: $\frac{<2*a>h}{h} + \frac{h^2}{h}$.
 hint: The average speed is $<2*a> + h$. Which number does it approach?
 solution:
-- Average speed: $\frac{<2*a>h + h^2}{h} = <2*a> + h$.
+- We divide by the step: $\frac{<2*a>h}{h} = <2*a>$ and $\frac{h \times h}{h} = h$. Average speed: $<2*a> + h$.
 - When the step shrinks, it approaches $<2*a>$.
 - The name of this number: $f'(<a>) = <2*a>$.
 
@@ -227,6 +255,30 @@ q: For $f(x) = x^2$, we found $f'(3) = 6$. What does this $6$ mean?
 - [ ] The curve climbs by $6$ between $0$ and $3$
 hint: Think of the speedometer: it gives a speed, not a distance.
 why: The height is $f(3) = 9$. The derivative is a **rate**: if we carried on straight ahead, we would climb by $6$ while moving forward by $1$.
+
+== choice why-not-seven
+q: The average speed between $3$ and $4$ is $7$. Why is that not the speed at $3$?
+- [ ] Because the calculation is wrong
+- [x] Because the average also counts moments when they already ride faster
+- [ ] Because one second is too short to measure
+hint: Look at the five bars from the beginning: which one is about the instant $3$?
+why: The calculation is right, but it answers another question. Over a whole second, the speed has time to change.
+
+== choice why-h-small
+q: Why do we take $h$ smaller and smaller in $6 + h$?
+- [x] To remove what the later moments add, and keep only the speed at $3$
+- [ ] To make the calculation shorter
+- [ ] Because $h$ must be equal to $0$
+hint: What is the black piece on the bars?
+why: In $6 + h$, the $h$ comes from the moments after $3$. And $h$ never is $0$: with no time at all, there would be nothing to divide.
+
+== choice what-for
+q: A tank is filling. $V(t)$ is the number of litres after $t$ minutes. What does $V'(10)$ tell you?
+- [ ] How many litres are in the tank after $10$ minutes
+- [ ] How long it takes to add $10$ litres
+- [x] How many litres per minute are flowing in at the $10$th minute
+hint: $V$ is the quantity. What does the little mark add?
+why: The derivative tells how fast a quantity changes **right now**: metres per second for the bike, litres per minute here, euros per month for savings.
 
 == read 4
 title: The tangent
@@ -278,16 +330,28 @@ Slope times distance forward, plus starting height. Nothing to learn by heart: i
 
 == steps 5
 title: Method: tangent to $f(x) = x^2$ at $a = 3$
-- The starting height: $f(3) = 9$.
+- The formula from the card before: $y = f'(a)(x - a) + f(a)$. With $a = 3$: $y = f'(3)(x - 3) + f(3)$. Two numbers are missing.
+- The starting height: $f(3) = 3^2 = 9$.
 - The slope: $f'(3) = 6$, found above.
 - We replace: $y = 6(x - 3) + 9$.
 - We expand: $y = 6x - 18 + 9 = 6x - 9$.
 - We check at $x = 3$: $6 \times 3 - 9 = 9$. The line does go through the point.
 
+== steps traps
+title: The traps, on one example: $f(x) = -x^2 + 2x$ at $-3$
+- **Trap 1, the brackets.** Put the whole number in brackets: $f(-3) = -(-3)^2 + 2 \times (-3)$.
+- **Trap 2, the square first.** $(-3)^2 = 9$, and the minus in front stays: $-9 - 6 = -15$.
+- **Trap 3, where we arrive.** A step of $1$ from $-3$ leads to $-3 + 1 = -2$, not to $-4$. $f(-2) = -4 - 4 = -8$.
+- **Trap 4, subtracting a negative.** $\frac{-8 - (-15)}{1} = -8 + 15 = 7$.
+- Step $0.1$: we arrive at $-2.9$. $f(-2.9) = -8.41 - 5.8 = -14.21$. Then $\frac{-14.21 + 15}{0.1} = \frac{0.79}{0.1} = 7.9$.
+- $7$, then $7.9$: with $0.01$ it would be $7.99$. We approach $8$, so $f'(-3) = 8$.
+
 == lab shrink
 q: Your turn: a step of $1$, a step of $0.1$, then the number we get close to.
 lab: secant
-hint: Each time: how much we went up, divided by the step.
+hint: Do it in order: the start $f(a)$, then the end $f(a + 1)$, then end minus start.
+hint: Put a negative number in brackets: $(-3)^2 = 9$, but $-(-3)^2 = -9$.
+hint: For the step $0.1$, divide by $0.1$: it is the same as multiplying by $10$.
 why: The last number is not one more calculation: it is the one the others get close to.
 
 == read 7

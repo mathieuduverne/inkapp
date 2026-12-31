@@ -6,13 +6,13 @@ title: Cours : puissances et racines carrées
 summary: Exposants positifs et négatifs, puissances de 10, racine carrée
 minutes: 12
 
-== read
+== read 1
 title: Puissance d'exposant positif
 Pour tout entier $n$ positif non nul et tout nombre relatif $a$ :
 $$a^n = a \times a \times \dots \times a \quad (n \text{ facteurs})$$
 $a^n$ se lit « $a$ exposant $n$ » ; $n$ est l'**exposant**. Par convention $a^0 = 1$ et $a^1 = a$. $a^2$ se lit « $a$ au carré », $a^3$ « $a$ au cube ».
 
-== steps
+== steps 2
 title: Méthode : $7^2 \times 7^3$
 - On écrit les facteurs : $(7 \times 7) \times (7 \times 7 \times 7)$.
 - On les compte : il y en a $5$.
@@ -23,13 +23,21 @@ q: Donne l'écriture décimale de $5^4$.
 answer: 625
 why: $5 \times 5 \times 5 \times 5 = 625$.
 
-== read
+== read 4
 title: Puissance d'exposant négatif
 Pour $a$ non nul, $a^{-n}$ est l'**inverse** de $a^n$ :
 $$a^{-n} = \frac{1}{a^n} \quad\text{et en particulier}\quad a^{-1} = \frac{1}{a}$$
 Exemple : $10^{-3} = \frac{1}{10^3} = 0.001$.
 
-== read
+== choice why-negative
+q: Pourquoi $10^{-2}$ vaut-il $\frac{1}{100}$, et pas $-100$ ?
+- [ ] Parce que le signe moins veut dire que le résultat est négatif
+- [x] Parce qu'à chaque fois que l'exposant baisse de $1$, on divise par $10$
+- [ ] Parce qu'on ne peut pas le calculer
+hint: Continue la liste : $10^2 = 100$, $10^1 = 10$, $10^0 = 1$, et ensuite ?
+why: $100$, $10$, $1$, puis $\frac{1}{10}$, puis $\frac{1}{100}$. On continue à diviser : les nombres deviennent petits, jamais négatifs.
+
+== read 5
 title: Le signe d'une puissance
 - Si $a$ est positif, $a^n$ est positif.
 - Si $a$ est négatif, $a^n$ est positif quand $n$ est **pair**, négatif quand $n$ est **impair**.
@@ -43,12 +51,12 @@ q: Quel nombre est négatif ?
 - [ ] $(-2)^6$
 why: $-3^4$ est l'opposé de $3^4 = 81$. Les deux autres ont un exposant pair.
 
-== read
+== read 7
 title: Enchaîner des calculs
 La puissance se calcule **avant** les multiplications : parenthèses, puis exposants, puis $\times$ et $\div$, enfin $+$ et $-$.
 $$1 + 5 \times 2^4 = 1 + 5 \times 16 = 81$$
 
-== read
+== read 8
 title: Puissances de 10
 $10^n$ s'écrit $1$ suivi de $n$ zéros, $10^{-n}$ s'écrit $0.0\dots01$ avec $n$ zéros en tout. $10^0 = 1$.
 
@@ -61,12 +69,12 @@ q: Écris $10^{-3} \times 10^{-7}$ sous la forme $10^n$. Quel est $n$ ?
 answer: -10
 why: $10^{-3 + (-7)} = 10^{-10}$.
 
-== read
+== read 10
 title: Notation scientifique
 Tout nombre décimal non nul s'écrit $a \times 10^n$, où $a$ a **un seul chiffre non nul** avant la virgule et $n$ est un entier relatif.
 $$6\,430 = 6.43 \times 10^3$$
 
-== read
+== read 11
 title: Racine carrée
 La **racine carrée** de $a$ (positif) est le nombre **positif** qui, élevé au carré, donne $a$. On la note $\sqrt{a}$.
 
@@ -81,6 +89,6 @@ q: Calcule $\sqrt{2} \times \sqrt{2}$.
 answer: 2
 why: $\sqrt{2} \times \sqrt{2} = (\sqrt{2})^2 = 2$.
 
-== read
+== read 13
 title: Source
 Ce cours est adapté du **Manuel Sésamath Cycle 4** (2016), chapitres A4 et D3, écrit par des professeurs de mathématiques de l'association Sésamath. Licence libre CC BY-SA, manuel.sesamath.net.

@@ -56,6 +56,14 @@ title: Méthode : $\sum_{i=1}^{3} (2i + 1)$
 - Pour $i = 3$ : $2 \times 3 + 1 = 7$.
 - On additionne : $3 + 5 + 7 = 15$.
 
+== choice why-sigma
+q: À quoi sert le signe $\sum$ ?
+- [x] À écrire une longue addition en quelques signes, même avec $1000$ termes
+- [ ] À calculer plus vite de tête
+- [ ] À multiplier beaucoup de nombres
+hint: Comment écrirais-tu $1 + 2 + 3 + \ldots + 1000$ ?
+why: $\sum$ ne calcule rien tout seul : c'est une consigne courte, « additionne tout ça ». Tu le retrouveras dans beaucoup des chapitres suivants.
+
 == lab terms
 q: Déroule la somme : une case par valeur de $i$, puis le total.
 lab: sum
