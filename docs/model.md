@@ -34,7 +34,7 @@ Then comes plain C, with no network:
 
 ### `pen`, the second opinion
 
-The network of [the formula model](#the-formula-model), with letters instead of LaTeX. It sees what a picture hides: the order and the direction of the strokes, and what was written in one go. It learnt in 26 minutes from 1.5 million lines made of the pen strokes of BRUSH, IAM-OnDB, UNIPEN and PluColl, 750 people in all: [tools/formulas](../tools/formulas/README.md#text).
+The network of [the formula model](#the-formula-model), with letters instead of LaTeX. It sees what a picture hides: the order and the direction of the strokes, and what was written in one go. It learnt from 2.5 million lines, in two rounds of half an hour, made of the pen strokes of BRUSH, IAM-OnDB, UNIPEN and PluColl, 750 people in all: [tools/formulas](../tools/formulas/README.md#text).
 
 ### Data
 
@@ -75,7 +75,7 @@ reads 300 lines of IAM-OnDB in about a minute:
 | 300 lines of IAM-OnDB | Characters wrong | Words wrong | Lines without any mistake |
 |---|---|---|---|
 | Before (v0.2.2), `reader` alone | 2.9% | 11.2% | 60% |
-| `reader` and `pen` | **2.2%** | **8.8%** | **68%** |
+| `reader` and `pen` | **2.0%** | **8.5%** | **69%** |
 
  The top of the script says where to get them. It is the number to beat. Some writers may also be in the training lines.
 

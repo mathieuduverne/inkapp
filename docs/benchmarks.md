@@ -38,7 +38,7 @@ CER is the share of wrong characters, WER the share of wrong words. Lower is bet
 | Google, production (2019) | IAM-OnDB, official test, 3,859 lines | 2.5% | 6.5% |
 | Google, trained on IAM-OnDB only | same | 4.0% | 10.6% |
 | Graves et al. (2009) | same | 11.5% | 20.3% |
-| **inkapp**, both networks (7.1M weights) | IAM-OnDB, 300 other lines | **2.2%** | **8.8%** |
+| **inkapp**, both networks (7.1M weights) | IAM-OnDB, 300 other lines | **2.0%** | **8.5%** |
 | **inkapp** | 93 short French lines | **0.3%** | **1.2%** |
 | **inkapp** | 93 short English lines | **0.4%** | **1.8%** |
 

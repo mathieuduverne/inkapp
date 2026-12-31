@@ -17,7 +17,7 @@
 
 | Text | Wrong characters |
 |---|---|
-| **inkapp today** | **2.2%** |
+| **inkapp today** | **2.0%** |
 | To beat: MyScript | never published |
 
 <sub>Formulas: CROHME 2019 test, 1,199 formulas; MyScript's score is from the 2019 competition, not from a Kobo. Text: 300 lines of real English. [Details](docs/benchmarks.md)</sub>
