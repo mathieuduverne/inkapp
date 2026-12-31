@@ -285,6 +285,7 @@ void seq_free(SeqModel *m)
 }
 
 int         seq_vocab(const SeqModel *m) { return m->nvocab; }
+const char *const *seq_tokens(const SeqModel *m) { return (const char *const *) m->tok; }
 const char *seq_token(const SeqModel *m, int k) { return (k >= 0 && k < m->nvocab) ? m->tok[k] : ""; }
 bool        seq_is_text(const SeqModel *m) { return m->flags & 1; }
 
@@ -422,21 +423,25 @@ static bool alpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= '
 static char *function_names(char *s)
 {
 	static const char *names[] = { "sin", "cos", "tan", "log", "lim", "exp", "ln" };
-	size_t n = strlen(s), cap = n * 2 + 1, len = 0;
+	size_t n = strlen(s), cap = n * 3 + 1, len = 0;
 	char  *o = xmalloc(cap);
 	for (size_t i = 0; i < n;) {
 		bool done = false;
-		if (i == 0 || (!alpha(s[i - 1]) && s[i - 1] != '\\')) {
-			for (size_t k = 0; k < sizeof names / sizeof *names && !done; k++) {
-				size_t l = strlen(names[k]);
-				if (strncmp(s + i, names[k], l)) continue;
-				o[len++] = '\\';
-				memcpy(o + len, names[k], l);
-				len += l;
-				i += l;
-				if (alpha(s[i])) o[len++] = ' ';
-				done = true;
-			}
+		if (s[i] == '\\') { /* a command goes through whole */
+			do o[len++] = s[i++];
+			while (alpha(s[i]));
+			continue;
+		}
+		/* also after a letter: x cos x is written "xcosx" */
+		for (size_t k = 0; k < sizeof names / sizeof *names && !done; k++) {
+			size_t l = strlen(names[k]);
+			if (strncmp(s + i, names[k], l)) continue;
+			o[len++] = '\\';
+			memcpy(o + len, names[k], l);
+			len += l;
+			i += l;
+			if (alpha(s[i])) o[len++] = ' ';
+			done = true;
 		}
 		if (!done) o[len++] = s[i++];
 	}
@@ -484,17 +489,17 @@ static char *latex_greedy(const SeqModel *m, const float *lp, int t)
 	return function_names(s);
 }
 
-char *seq_decode_latex(const SeqModel *m, const float *lp, int t)
+char *seq_decode_latex(const SeqModel *m, const float *lp, int t, const FormulaLm *fl)
 {
 	char *s;
-	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, NULL, true, &s, 1)) return latex_greedy(m, lp, t);
+	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, NULL, true, fl, &s, 1)) return latex_greedy(m, lp, t);
 	return function_names(s);
 }
 
 char *seq_decode_text(const SeqModel *m, const float *lp, int t, const Lexicon *lx)
 {
 	char *out;
-	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, lx, false, &out, 1)) return xstrdup("");
+	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, lx, false, NULL, &out, 1)) return xstrdup("");
 	/* trim spaces */
 	size_t n = strlen(out);
 	while (n && out[n - 1] == ' ') out[--n] = 0;

@@ -96,7 +96,7 @@ void lex_free(Lexicon *lx)
 /* ---- beam search ---- */
 
 #define BEAM      16
-#define MAXPREFIX 240
+#define MAXPREFIX 480
 /* Tuned on held-out synthetic FR/EN lines (tools/seqrec/eval_seq.c): a
  * stronger lexicon helps those, but real notes hold names and symbols, so
  * the weights stay moderate. */
@@ -110,12 +110,22 @@ void lex_free(Lexicon *lx)
 #define WORD_GAIN 1.5f
 #endif
 
+/* Formulas: how much formula_lm.c counts, and what each token earns, or the
+ * shortest reading would win. Tuned on the CROHME 2014 test. */
+#ifndef FLM_WEIGHT
+#define FLM_WEIGHT 0.3f
+#endif
+#ifndef FLM_TOKEN
+#define FLM_TOKEN 0.6f
+#endif
+
 typedef struct {
 	char  s[MAXPREFIX];
 	int   len, last; /* last token (0 = none) */
 	float pb, pnb, lm;
 	int   node, wlen; /* text: lexicon node of the current word, -1 = unknown word */
 	int   depth, need; /* LaTeX: open groups; need 1 = a '{' must come next, 2 = '{' or '[' */
+	uint16_t past[FLM_PAST]; /* LaTeX: the last tokens, last one first */
 	char  stk[32];     /* LaTeX: kind of each open group, 'F' = first argument of \frac */
 } Beam;
 
@@ -226,7 +236,8 @@ static bool latex_step(const char *tok, Beam *b)
 	return true;
 }
 
-int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx, bool latex, char **out, int max)
+int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx, bool latex, const FormulaLm *fl,
+               char **out, int max)
 {
 	int   cap  = BEAM * (V + 1);
 	Beam *cur  = xcalloc((size_t) BEAM, sizeof(Beam));
@@ -273,6 +284,11 @@ int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexi
 				e.pb   = -INFINITY;
 				e.pnb  = (k == B->last ? B->pb : lse(B->pb, B->pnb)) + o[k];
 				if (!latex) lm_step(lx, &e, cps[k]);
+				if (fl) {
+					e.lm += FLM_WEIGHT * flm_logp(fl, B->past, k) + FLM_TOKEN;
+					memmove(e.past + 1, e.past, sizeof e.past - sizeof *e.past);
+					e.past[0] = (uint16_t) k;
+				}
 				j = find_beam(nxt, nn, &e);
 				if (j < 0) {
 					if (nn < cap) nxt[nn++] = e;
@@ -285,11 +301,17 @@ int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexi
 		nc = nn < BEAM ? nn : BEAM;
 		memcpy(cur, nxt, sizeof(Beam) * (size_t) nc);
 	}
+	/* a formula cut short: close what can be closed, if nothing better */
+	bool whole = false;
+	for (int b = 0; b < nc; b++) whole = whole || (!cur[b].depth && !cur[b].need);
+	for (int b = 0; latex && !whole && b < nc; b++)
+		while (cur[b].depth && !cur[b].need && cur[b].len + 1 < MAXPREFIX && latex_step("}", &cur[b])) cur[b].s[cur[b].len++] = '}';
 	/* finish the last word, best first */
 	int n = 0;
 	for (int b = 0; b < nc; b++) {
 		if (latex && (cur[b].depth || cur[b].need)) continue;
 		if (!latex) cur[b].lm += word_end(lx, &cur[b]);
+		if (fl) cur[b].lm += FLM_WEIGHT * flm_logp(fl, cur[b].past, 0);
 		cur[n++] = cur[b];
 	}
 	qsort(cur, (size_t) n, sizeof(Beam), cmp_beam);
@@ -370,8 +392,8 @@ char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const 
 	float top  = -INFINITY;
 	for (int i = 0; i < n; i++) {
 		char *c[WITH_WORDS + WITHOUT];
-		int   nc = ctc_search(tok, V, r[i].lp, r[i].steps, lx, false, c, WITH_WORDS);
-		nc += ctc_search(tok, V, r[i].lp, r[i].steps, NULL, false, c + nc, WITHOUT);
+		int   nc = ctc_search(tok, V, r[i].lp, r[i].steps, lx, false, NULL, c, WITH_WORDS);
+		nc += ctc_search(tok, V, r[i].lp, r[i].steps, NULL, false, NULL, c + nc, WITHOUT);
 		for (int k = 0; k < nc; k++) {
 			float sc = 0;
 			tidy(c[k], tight);

@@ -33,7 +33,7 @@ int main(int argc, char **argv)
 		int    nf, t;
 		float *ft  = seq_features(s, ns, &nf);
 		float *lp  = seq_run(m, ft, nf, &t);
-		char  *got = !lp ? calloc(1, 1) : seq_is_text(m) ? seq_decode_text(m, lp, t, lx) : seq_decode_latex(m, lp, t);
+		char  *got = !lp ? calloc(1, 1) : seq_is_text(m) ? seq_decode_text(m, lp, t, lx) : seq_decode_latex(m, lp, t, NULL);
 		printf("%s\t%s\n", want, got);
 		free(got), free(lp), free(ft);
 		for (int i = 0; i < ns; i++) free((void *) s[i].pts);

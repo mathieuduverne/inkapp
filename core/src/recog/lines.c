@@ -20,6 +20,7 @@
 #include <time.h>
 
 static SeqModel *g_math, *g_text;
+static FormulaLm *g_formulas; /* what is likely in a formula, for the tokens of g_math */
 static Lexicon  *g_lex;
 static char     *g_dir;
 static char      g_lang[8] = "en";
@@ -180,6 +181,12 @@ bool recog_load_models(const char *dir)
 	recog_unload_models();
 	g_dir  = xstrdup(dir);
 	g_math = load_line_model("math.seq");
+	if (g_math) {
+		char *p    = path_join(g_dir, "math.lm");
+		g_formulas = flm_load(p, seq_tokens(g_math), seq_vocab(g_math));
+		if (!g_formulas) LOG_WARN("recognition: no math.lm for this formula model");
+		free(p);
+	}
 	g_text = load_line_model("text.seq");
 	if (g_text && !seq_is_text(g_text)) {
 		seq_free(g_text);
@@ -202,6 +209,8 @@ void recog_unload_models(void)
 {
 	free_reader();
 	seq_free(g_math);
+	flm_free(g_formulas);
+	g_formulas = NULL;
 	seq_free(g_text);
 	lex_free(g_lex);
 	free(g_dir);
@@ -328,7 +337,7 @@ static char *read_expression(const RStroke *s, int ns)
 	for (int i = 0; i < ns; i++) free((void *) way[i].pts);
 	free(way);
 	free(ord);
-	char  *tex = lp ? seq_decode_latex(g_math, lp, t) : xstrdup("");
+	char  *tex = lp ? seq_decode_latex(g_math, lp, t, g_formulas) : xstrdup("");
 	free(lp);
 	if (!tex[0]) {
 		free(tex);

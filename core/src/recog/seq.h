@@ -28,6 +28,7 @@ float *seq_features(const RStroke *s, int ns, int *n);
 SeqModel   *seq_load(const char *path); /* NULL if missing or invalid */
 void        seq_free(SeqModel *m);
 int         seq_vocab(const SeqModel *m); /* tokens, the blank (0) included */
+const char *const *seq_tokens(const SeqModel *m);
 const char *seq_token(const SeqModel *m, int k);
 bool        seq_is_text(const SeqModel *m);
 
@@ -37,8 +38,9 @@ float *seq_run(const SeqModel *m, const float *feat, int n, int *tout);
 int seq_et_fallbacks(void);
 bool seq_with_et(const SeqModel *m, int n); /* an ink of n points goes to ExecuTorch */
 
-/* Best path decoding, tokens joined into a LaTeX string (malloc'ed). */
-char *seq_decode_latex(const SeqModel *m, const float *lp, int t);
+/* Beam search for a formula, favouring the likely ones (fl may be NULL). A
+ * LaTeX string, malloc'ed. */
+char *seq_decode_latex(const SeqModel *m, const float *lp, int t, const FormulaLm *fl);
 
 /* Beam search for text, favouring words of the lexicon (may be NULL). */
 char *seq_decode_text(const SeqModel *m, const float *lp, int t, const Lexicon *lx);
