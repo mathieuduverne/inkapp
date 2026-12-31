@@ -75,6 +75,14 @@ q: What is the factorised form of $E = 10a - 5b$?
 hint: Expand each answer: only one gives $10a - 5b$ back.
 why: $10a = 5 \times 2a$ and $5b = 5 \times b$: the common factor is $5$, and $2a$ and $b$ are left.
 
+== choice why-factor
+q: What is factoring for, for example writing $x^2 - 5x = x(x - 5)$?
+- [ ] To get a bigger number
+- [x] To see at once when it is worth $0$: $x = 0$ or $x = 5$
+- [ ] To remove the $x$
+hint: When is a product equal to $0$?
+why: Both forms are worth the same. The product shows what the sum hides: it is $0$ as soon as one factor is $0$.
+
 == read block
 title: When the common factor is a bracket
 In $A \times 5 - A \times 2$, the common factor is $A$: we get $A(5 - 2)$. Nothing changes if $A$ is a whole bracket, such as $(9x - 4)$. See it as **a single block**.

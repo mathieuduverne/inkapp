@@ -88,6 +88,14 @@ figure:
   point 0 4 A
   point 6 0 B
 
+== choice what-m-p
+q: Un taxi coûte $y = 2x + 3$ euros pour $x$ km. Que veut dire le $2$ ?
+- [ ] Le prix avant que le taxi démarre
+- [x] Le prix de chaque kilomètre en plus
+- [ ] Le nombre de kilomètres
+hint: Ajoute un kilomètre. Qu'est-ce qui change dans le prix ?
+why: $m = 2$, c'est ce qu'on ajoute à chaque pas de $1$. $p = 3$, c'est ce qu'on paie en $x = 0$, avant de bouger.
+
 == read test
 title: Un point est-il sur la droite ?
 L'équation est une règle qui donne **la hauteur de la droite** pour chaque $x$. Tester un point demande donc un seul calcul :

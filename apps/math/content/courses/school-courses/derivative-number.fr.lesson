@@ -3,7 +3,7 @@
 id: derivative-number
 title: Cours : nombre dérivé et tangente
 summary: Taux de variation, f′(a) comme limite, équation de la tangente
-minutes: 34
+minutes: 42
 
 == read speed
 title: Une question de vitesse
@@ -31,7 +31,10 @@ Non. Le cycliste accélère sans arrêt. Coupe cette seconde en cinq morceaux de
 
 Seul le **premier morceau** parle de l'instant $3$. Dans tous les autres, il roule déjà plus vite. La moyenne $7$ mélange tout : elle est trop grande.
 
-Vérifie la première barre : $3.2^2 = 10.24$, donc $\frac{10.24 - 9}{0.2} = 6.2$. C'est $6 + 0.2$.
+D'où vient la première barre :
+- à $3$ s il a parcouru $3^2 = 9$ m, et à $3.2$ s il en a parcouru $3.2^2 = 10.24$ ;
+- entre les deux : $10.24 - 9 = 1.24$ m, en $0.2$ s ;
+- vitesse = mètres divisés par secondes : $\frac{10.24 - 9}{0.2} = \frac{1.24}{0.2} = 6.2$, c'est-à-dire $6 + 0.2$.
 figure:
   stack 6 0.2 3 à 3.2 s
   stack 6 0.6 3.2 à 3.4 s
@@ -64,6 +67,25 @@ figure:
   stack 6 0.1 3 à 3.1 s
   stack 6 0.01 3 à 3.01 s
   height 280
+
+== read bike
+title: Comment marche un vrai compteur de vélo
+Un petit aimant est fixé sur un rayon de la roue. Un capteur, sur la fourche, fait clic chaque fois que l'aimant passe : **un clic, un tour**.
+
+En un tour, le vélo avance de la longueur du pneu, environ $2.1$ m. Le compteur mesure la durée $h$ entre deux clics :
+$$\text{vitesse} = \frac{\text{mètres en un tour}}{\text{durée d'un tour}} = \frac{2.1}{h}$$
+Il ne connaît donc jamais la vitesse à un instant exact. Il donne une **moyenne sur une toute petite durée**, exactement comme nous. Pour les km/h, il multiplie par $3.6$ : $6$ m/s, c'est $21.6$ km/h.
+figure:
+  boxes 1 1 1 | 1 1 1
+  left durée $h$ (s) | m/s | km/h
+  cells 0.7 | 0.35 | 0.21 | 3 | *6 | 10 | 10.8 | *21.6 | 36
+  height 300
+
+== number bike-try
+q: La roue met $0.3$ s pour faire un tour de $2.1$ m. Quelle vitesse le compteur affiche-t-il, en mètres par seconde ?
+answer: 7
+hint: Des mètres divisés par des secondes.
+why: $\frac{2.1}{0.3} = 7$ m/s. Plus le vélo va vite, plus le tour est court, et plus la mesure est proche de la vitesse à un instant.
 
 == read not-zero
 title: Pourquoi pas une durée nulle ?
@@ -126,7 +148,7 @@ title: Méthode : $f(x) = x^2$ en $a = 3$, avec $h$
 - Départ : $f(3) = 9$.
 - Arrivée : $f(3 + h) = (3 + h)^2 = 9 + 6h + h^2$. C'est le carré d'une somme : le $6h$ vient de $2 \times 3 \times h$.
 - On a monté de $9 + 6h + h^2 - 9 = 6h + h^2$.
-- On divise chaque morceau par $h$ : $\frac{6h}{h} + \frac{h^2}{h} = 6 + h$.
+- On divise chaque morceau par $h$ : $\frac{6h}{h} = 6$, et $\frac{h^2}{h} = \frac{h \times h}{h} = h$. En tout, $6 + h$.
 - Vérifie : $h = 1$ donne $7$, $h = 0.1$ donne $6.1$, $h = 0.01$ donne $6.01$. Ce sont les nombres du début ! $6 + h$ contient **toutes les vitesses moyennes d'un coup**. Ce n'est pas encore la vitesse pile à $3$.
 
 == read shrink-h
@@ -160,13 +182,16 @@ Pourquoi ne pas mettre $h = 0$ dès le début ? Parce que le pas serait nul : on
 title: De $6 + h$ à $f'(3)$
 
 rung: Mets un pas dedans
-with: a = 2..9, k = 1 | 2 | 3, u = 10^(-k)
-q: La vitesse moyenne entre $<a>$ et $<a>+h$ est $<2*a> + h$. Combien vaut-elle pour un pas $h = <u>$ ?
+with: a = 2..9, k = 1 | 2, u = 10^(-k)
+q: $f(x) = x^2$. On a trouvé que la vitesse moyenne entre $<a>$ et $<a>+h$ est $<2*a> + h$. Combien vaut-elle pour un pas $h = <u>$ ?
 answer: <2*a+u>
 tolerance: 0.00001
 hint: Mets $<u>$ à la place de $h$.
 solution:
-- $<2*a> + <u> = <2*a+u>$.
+- Le chemin court : $h$ vaut $<u>$, donc $<2*a> + h = <2*a> + <u> = <2*a+u>$.
+- Le chemin long, pour vérifier. Départ : $f(<a>) = <a*a>$. Arrivée : $f(<a+u>) = <a+u>^2 = <(a+u)*(a+u)>$.
+- On a monté de $<(a+u)*(a+u)> - <a*a> = <2*a*u+u*u>$, pour un pas de $<u>$.
+- $\frac{<2*a*u+u*u>}{<u>} = <2*a+u>$. Le même nombre : la lettre $h$ nous a évité tout ça.
 
 rung: Regarde où ça mène
 with: m = 4..19
@@ -175,6 +200,7 @@ answer: <m>
 tolerance: 0.00001
 hint: Quelle partie ne bouge jamais ? Quelle partie devient toute petite ?
 solution:
+- Coupe chaque nombre en deux : $<m> + 0.1$, $<m> + 0.01$, $<m> + 0.001$.
 - $<m>$ ne bouge jamais. Le petit bout en plus vaut $0.1$, $0.01$, $0.001$ : il devient tout petit.
 - On s'approche de $<m>$.
 
@@ -185,8 +211,9 @@ answer: <2*a>
 tolerance: 0.00001
 hint: $f'(<a>)$ est le nom du nombre dont $<2*a> + h$ s'approche quand le pas rétrécit.
 solution:
-- Avec $h = 0.01$ : $<2*a+0.01>$. Avec $h = 0.001$ : $<2*a+0.001>$.
-- On s'approche de $<2*a>$. On écrit $f'(<a>) = <2*a>$.
+- $<2*a> + h$, c'est la vitesse en $<a>$, plus ce qu'ajoutent les moments d'après.
+- On raccourcit ces moments. Avec $h = 0.01$ : $<2*a+0.01>$. Avec $h = 0.001$ : $<2*a+0.001>$.
+- On s'approche de $<2*a>$ : c'est la vitesse pile en $<a>$. Son nom est $f'(<a>)$, donc $f'(<a>) = <2*a>$.
 
 rung: Un autre petit bout
 with: m = -9..9, m != 0, k = 2..5
@@ -196,7 +223,8 @@ tolerance: 0.00001
 hint: Essaie $h = 0.001$ : $<k>h$ ne vaut que $<k*0.001>$.
 solution:
 - $<k>h$ devient tout petit avec $h$ : $<k*0.1>$, $<k*0.01>$, $<k*0.001>$...
-- Il reste ce qui ne bouge pas : $f'(1) = <m>$.
+- Les vitesses s'approchent donc de $<m>$, la partie sans $h$.
+- C'est la vitesse pile en $1$ : $f'(1) = <m>$.
 
 rung: Tout le chemin
 with: a = 2..9
@@ -206,7 +234,7 @@ tolerance: 0.00001
 hint: D'abord, divise par le pas : $\frac{<2*a>h}{h} + \frac{h^2}{h}$.
 hint: La vitesse moyenne est $<2*a> + h$. De quel nombre s'approche-t-elle ?
 solution:
-- Vitesse moyenne : $\frac{<2*a>h + h^2}{h} = <2*a> + h$.
+- On divise par le pas : $\frac{<2*a>h}{h} = <2*a>$ et $\frac{h \times h}{h} = h$. Vitesse moyenne : $<2*a> + h$.
 - Quand le pas rétrécit, elle s'approche de $<2*a>$.
 - Le nom de ce nombre : $f'(<a>) = <2*a>$.
 
@@ -227,6 +255,30 @@ q: Pour $f(x) = x^2$, on a trouvé $f'(3) = 6$. Que veut dire ce $6$ ?
 - [ ] La courbe monte de $6$ entre $0$ et $3$
 hint: Pense au compteur : il donne une vitesse, pas une distance.
 why: La hauteur, c'est $f(3) = 9$. La dérivée est un **rythme** : si on continuait tout droit, on monterait de $6$ en avançant de $1$.
+
+== choice why-not-seven
+q: La vitesse moyenne entre $3$ et $4$ est $7$. Pourquoi n'est-ce pas la vitesse en $3$ ?
+- [ ] Parce que le calcul est faux
+- [x] Parce que la moyenne compte aussi des moments où il roule déjà plus vite
+- [ ] Parce qu'une seconde est trop courte pour mesurer
+hint: Repense aux cinq barres du début : laquelle parle de l'instant $3$ ?
+why: Le calcul est juste, mais il répond à une autre question. En une seconde entière, la vitesse a le temps de changer.
+
+== choice why-h-small
+q: Pourquoi prend-on $h$ de plus en plus petit dans $6 + h$ ?
+- [x] Pour enlever ce qu'ajoutent les moments d'après, et garder la vitesse en $3$
+- [ ] Pour rendre le calcul plus court
+- [ ] Parce que $h$ doit être égal à $0$
+hint: Que représente le morceau noir sur les barres ?
+why: Dans $6 + h$, le $h$ vient des moments après $3$. Et $h$ ne vaut jamais $0$ : sans aucune durée, il n'y aurait rien à diviser.
+
+== choice what-for
+q: Une cuve se remplit. $V(t)$ est le nombre de litres après $t$ minutes. Que dit $V'(10)$ ?
+- [ ] Combien de litres il y a dans la cuve après $10$ minutes
+- [ ] Combien de temps il faut pour ajouter $10$ litres
+- [x] Combien de litres par minute arrivent à la $10$e minute
+hint: $V$ est la quantité. Qu'ajoute la petite marque ?
+why: La dérivée dit à quel rythme une quantité change **en ce moment** : des mètres par seconde pour le vélo, des litres par minute ici, des euros par mois pour des économies.
 
 == read 4
 title: La tangente
@@ -278,16 +330,28 @@ Pente fois avancée, plus hauteur de départ. Rien à apprendre par cœur : c'es
 
 == steps 5
 title: Méthode : tangente à $f(x) = x^2$ en $a = 3$
-- La hauteur de départ : $f(3) = 9$.
+- La formule de la carte d'avant : $y = f'(a)(x - a) + f(a)$. Avec $a = 3$ : $y = f'(3)(x - 3) + f(3)$. Il manque deux nombres.
+- La hauteur de départ : $f(3) = 3^2 = 9$.
 - La pente : $f'(3) = 6$, trouvée plus haut.
 - On remplace : $y = 6(x - 3) + 9$.
 - On développe : $y = 6x - 18 + 9 = 6x - 9$.
 - On vérifie en $x = 3$ : $6 \times 3 - 9 = 9$. La droite passe bien par le point.
 
+== steps traps
+title: Les pièges, sur un exemple : $f(x) = -x^2 + 2x$ en $-3$
+- **Piège 1, les parenthèses.** On met tout le nombre entre parenthèses : $f(-3) = -(-3)^2 + 2 \times (-3)$.
+- **Piège 2, le carré d'abord.** $(-3)^2 = 9$, et le moins de devant reste : $-9 - 6 = -15$.
+- **Piège 3, le point d'arrivée.** Un pas de $1$ depuis $-3$ mène à $-3 + 1 = -2$, pas à $-4$. $f(-2) = -4 - 4 = -8$.
+- **Piège 4, soustraire un négatif.** $\frac{-8 - (-15)}{1} = -8 + 15 = 7$.
+- Pas de $0.1$ : on arrive à $-2.9$. $f(-2.9) = -8.41 - 5.8 = -14.21$. Puis $\frac{-14.21 + 15}{0.1} = \frac{0.79}{0.1} = 7.9$.
+- $7$, puis $7.9$ : avec $0.01$, ce serait $7.99$. On s'approche de $8$, donc $f'(-3) = 8$.
+
 == lab shrink
 q: À toi : un pas de $1$, un pas de $0.1$, puis le nombre dont on s'approche.
 lab: secant
-hint: À chaque fois : de combien on a monté, divisé par le pas.
+hint: Dans l'ordre : le départ $f(a)$, puis l'arrivée $f(a + 1)$, puis arrivée moins départ.
+hint: Mets un nombre négatif entre parenthèses : $(-3)^2 = 9$, mais $-(-3)^2 = -9$.
+hint: Pour le pas $0.1$, on divise par $0.1$ : c'est pareil que multiplier par $10$.
 why: Le dernier nombre n'est pas un calcul de plus : c'est celui dont les autres s'approchent.
 
 == read 7

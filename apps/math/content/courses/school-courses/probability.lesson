@@ -54,6 +54,14 @@ Two throws of a die are independent. The weather today and tomorrow are not.
 
 "At least one" is found from the other side: for $n$ independent tries, $P(\text{at least one}) = 1 - (1 - p)^n$.
 
+== choice no-memory
+q: A fair coin has just landed on heads five times in a row. What is the probability of tails on the next toss?
+- [x] $\frac{1}{2}$, as always
+- [ ] More than $\frac{1}{2}$: tails is due
+- [ ] Less than $\frac{1}{2}$: heads is on a run
+hint: Does the coin know what happened before?
+why: The coin has no memory: the tosses are independent. Over many tosses the frequency gets close to $\frac{1}{2}$, but no toss makes up for the others.
+
 == number check-least
 q: Each try works with probability $0.1$. What is the probability that at least one of two independent tries works?
 answer: 0.19

@@ -71,6 +71,14 @@ Toutes les suites n'en ont pas :
 - $n^2$ dépasse tous les nombres : elle tend vers $+\infty$ ;
 - $(-1)^n$ saute sans fin entre $1$ et $-1$ : pas de limite.
 
+== choice what-limit
+q: Les termes sont $1$, $0.1$, $0.01$, $0.001$... La limite est $0$. Qu'est-ce que cela veut dire ?
+- [ ] Un des termes vaut $0$
+- [x] Les termes s'approchent de $0$ autant qu'on veut
+- [ ] La suite s'arrête à $0$
+hint: Y a-t-il un terme égal à $0$ ? Peux-tu en trouver un plus petit que $0.000001$ ?
+why: Aucun terme ne vaut $0$. Mais si petit que soit l'écart que tu choisis, les termes finissent dedans, et y restent.
+
 == read powers
 title: Les puissances de $q$
 Tout dépend de la taille de $q$ :

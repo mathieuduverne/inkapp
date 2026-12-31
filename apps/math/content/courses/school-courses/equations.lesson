@@ -27,6 +27,14 @@ title: Method: $7x + 2 = 4x + 9$
 - Divide by $3$: $x = \frac{7}{3}$.
 - The solution is $\frac{7}{3}$.
 
+== choice why-both
+q: Why do we always do the same thing to both sides of an equation?
+- [ ] Because it makes the numbers smaller
+- [x] Because it is a balance: change one side only, and the two are no longer equal
+- [ ] Because the unknown must be on the left
+hint: Think of scales with the same weight on each side.
+why: The $=$ sign says that both sides weigh the same. The same action on both sides keeps that true, so the solution does not change.
+
 == number solve
 q: Solve $3x + 8 = 9$.
 answer: 1/3

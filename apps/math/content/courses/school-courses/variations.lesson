@@ -44,6 +44,14 @@ title: Method: $f(x) = x^2 - 6x + 5$
 - We go down, then up: at $x = 3$, there is a hollow.
 - Its height: $f(3) = 9 - 18 + 5 = -4$. The minimum is $-4$, reached at $x = 3$.
 
+== choice why-zero
+q: To find the lowest point of a smooth curve, we look for where $f'(x) = 0$. Why?
+- [ ] Because the lowest point is at height $0$
+- [ ] Because $x$ is $0$ there
+- [x] Because at the bottom the ground is flat: the curve stops going down
+hint: Imagine walking down into a valley. What is the ground like at the very bottom?
+why: $f'$ is the slope, not the height. Before the bottom it is negative, after it is positive, so it goes through $0$.
+
 == read why-one-try
 title: Why one try is enough
 To go from a way down to a way up, a smooth curve must pass through a flat place.

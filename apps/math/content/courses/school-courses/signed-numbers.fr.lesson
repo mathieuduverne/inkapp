@@ -100,6 +100,14 @@ $$0 \times (-2) = 0$$
 $$(-1) \times (-2) = +2$$
 Multiplier par $-1$ fait passer de l'autre côté de zéro. Le faire deux fois ramène au départ.
 
+== choice what-minus
+q: Tu as une dette de $5$ euros, et on l'annule. Quel calcul dit cela ?
+- [ ] $-5 - 5 = -10$
+- [ ] $5 - 5 = 0$
+- [x] $-5 - (-5) = 0$
+hint: La dette, c'est $-5$. Que lui fait-on quand on l'annule ?
+why: Enlever une dette rend plus riche : $-(-5)$, c'est $+5$. Voilà pourquoi enlever un nombre négatif revient à ajouter.
+
 == read 10
 title: Multiplier et diviser
 On multiplie (ou divise) les distances à zéro, puis on applique la **règle des signes** :

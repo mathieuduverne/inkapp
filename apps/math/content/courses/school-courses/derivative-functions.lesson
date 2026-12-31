@@ -18,6 +18,14 @@ figure:
   cells $-1$ | 0 | 1 | 2 | 3 | *$-2$ | *0 | *2 | *4 | *6
   height 260
 
+== choice what-for
+q: We already know how to find $f'(3)$. What is the function $f'$ for?
+- [x] It gives the slope at every $x$, without starting again each time
+- [ ] It gives the height of the curve at every $x$
+- [ ] It is another name for $f'(3)$
+hint: With $f'(x) = 2x$, what do you do to get the slope at $10$?
+why: One formula, all the slopes: with $f'(x) = 2x$, the slope at $3$ is $6$ and the slope at $10$ is $20$.
+
 == play slopes
 title: Two curves at once
 q: At the top, $f$. At the bottom, the height of the point is the slope of $f$: this is $f'$. Move the point around. What does $f'$ do when $f$ is flat?

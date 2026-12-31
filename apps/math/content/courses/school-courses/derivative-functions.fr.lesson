@@ -18,6 +18,14 @@ figure:
   cells $-1$ | 0 | 1 | 2 | 3 | *$-2$ | *0 | *2 | *4 | *6
   height 260
 
+== choice what-for
+q: On sait déjà trouver $f'(3)$. À quoi sert la fonction $f'$ ?
+- [x] À avoir la pente pour chaque $x$, sans tout recommencer
+- [ ] À avoir la hauteur de la courbe pour chaque $x$
+- [ ] C'est un autre nom de $f'(3)$
+hint: Avec $f'(x) = 2x$, que fais-tu pour avoir la pente en $10$ ?
+why: Une seule formule, toutes les pentes : avec $f'(x) = 2x$, la pente en $3$ est $6$ et la pente en $10$ est $20$.
+
 == play slopes
 title: Deux courbes à la fois
 q: En haut, $f$. En bas, la hauteur du point est la pente de $f$ : c'est $f'$. Promène le point. Que fait $f'$ quand $f$ est plate ?

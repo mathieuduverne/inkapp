@@ -88,6 +88,14 @@ figure:
   point 0 4 A
   point 6 0 B
 
+== choice what-m-p
+q: A taxi costs $y = 2x + 3$ euros for $x$ km. What does the $2$ mean?
+- [ ] The price before the taxi moves
+- [x] The price of each extra kilometre
+- [ ] The number of kilometres
+hint: Add one kilometre. What changes in the price?
+why: $m = 2$ is what we add for each step of $1$. $p = 3$ is what we pay at $x = 0$, before moving.
+
 == read test
 title: Is a point on the line?
 The equation is a rule that gives **the height of the line** for each $x$. So testing a point takes one calculation:
