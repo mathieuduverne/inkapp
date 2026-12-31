@@ -41,7 +41,7 @@ The maintainer works on the models and on the maths courses. Help is welcome in 
 ## Improving a model
 
 1. Pick something from [what to try next](docs/model.md#what-to-try-next), or your own idea.
-2. Measure before and after on the same lines, by people the model never saw. For formulas: `python3 tools/bench/formulas.py crohme2019/test`.
+2. Measure before and after on the same lines, by people the model never saw. The two benchmarks: `tools/bench/formulas.py` and `tools/bench/text.py`; the top of each says where to get its data.
 3. In the pull request, give both scores, the size, the data with its licence, and what got worse. Something that did not work is worth a line in [what we tried](docs/model.md#what-we-tried) too.
 
 New weights must run on the Kobo in about a second, and be free to share. Never add handwriting that its writer did not agree to publish.

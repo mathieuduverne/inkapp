@@ -60,7 +60,13 @@ To fine-tune our weights instead of starting from PP-OCRv6, add `--init ../../co
 
 ### Scores
 
-Lines by people who are in no training set, read by the app's own code. "Exact" means not one wrong character in the line.
+```sh
+python3 tools/bench/text.py FOLDER
+```
+
+reads 300 lines of IAM-OnDB in under a minute: **2.9% of characters wrong**, 11.2% of words, 60% of lines without any mistake. The top of the script says where to get them. It is the number to beat. Some writers may also be in the training lines.
+
+The other tests: lines by people who are in no training set, read by the app's own code. "Exact" means not one wrong character in the line.
 
 | 200 lines of each, exact | Network and word lists | With the phrases |
 |---|---|---|
@@ -139,7 +145,7 @@ A change is worth keeping when it wins on lines by people the model never saw, a
 
 ## Privacy
 
-Everything here was trained on public data. No page written on anybody's Kobo is in this repository or in the published weights. Models trained on [your own hand](../tools/personal/README.md) stay in your private repository.
+Everything here was trained on public data. No page written on anybody's Kobo is in this repository or in the published weights.
 
 ## Licence
 
