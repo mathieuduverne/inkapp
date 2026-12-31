@@ -22,8 +22,9 @@ q: $(x - <b>)^2 = <a*a>$. Donne la **plus grande** solution.
 answer: <a+b>
 hint: La parenthèse vaut $<a>$ ou $-<a>$.
 solution:
-- $x - <b> = <a>$ donne $x = <a+b>$.
-- $x - <b> = -<a>$ donne $x = <b-a>$, plus petite.
+- Deux nombres ont pour carré $<a*a>$ : $<a>$ et $-<a>$. La parenthèse est l'un des deux.
+- Si $x - <b> = <a>$, alors $x = <a> + <b> = <a+b>$.
+- Si $x - <b> = -<a>$, alors $x = -<a> + <b> = <b-a>$, plus petite.
 
 rung: Libère d'abord le carré
 with: k = 2..5, a = 2..6, c = 1..9
@@ -31,9 +32,9 @@ q: $<k>x^2 + <c> = <k*a*a+c>$. Donne la solution positive.
 answer: <a>
 hint: Défais $+<c>$, puis $\times <k>$ : $x^2$ reste seul.
 solution:
-- $<k>x^2 = <k*a*a>$.
-- $x^2 = <a*a>$.
-- $x = <a>$.
+- On enlève $<c>$ des deux côtés : $<k>x^2 = <k*a*a+c> - <c> = <k*a*a>$.
+- On divise par $<k>$ : $x^2 = <k*a*a> \div <k> = <a*a>$.
+- $<a> \times <a> = <a*a>$, donc $x = <a>$ (l'autre solution est $-<a>$).
 
 == ladder vertex
 title: Le sommet d'une parabole
@@ -58,7 +59,9 @@ q: $f(x) = (x - <h>)^2 + <k>$. En quel $x$ est-elle le plus bas ?
 answer: <h>
 hint: Un carré n'est jamais négatif. Quand vaut-il $0$ ?
 solution:
-- $(x - <h>)^2 = 0$ quand $x = <h>$. Partout ailleurs, on ajoute quelque chose.
+- Un carré n'est jamais négatif : le plus petit qu'il puisse valoir, c'est $0$.
+- $(x - <h>)^2 = 0$ quand $x - <h> = 0$, donc $x = <h>$.
+- Là, $f(<h>) = 0 + <k> = <k>$. Partout ailleurs, on ajoute quelque chose à $<k>$.
 
 rung: Avec la formule
 with: a = 1 | 2 | 3, h = 1..6, b = -2*a*h, c = 1..9
@@ -66,7 +69,9 @@ q: $f(x) = <*a>x^2 - <-b>x + <c>$. Le sommet est en $x = -\frac{b}{2a}$. Calcule
 answer: <h>
 hint: $a = <a>$ et $b = <b>$, avec son signe.
 solution:
-- $-\frac{<b>}{2 \times <a>} = \frac{<-b>}{<2*a>} = <h>$.
+- On lit $a = <a>$ (devant $x^2$) et $b = <b>$ (devant $x$, avec son signe).
+- En haut : $-b = -(<b>) = <-b>$. En bas : $2a = 2 \times <a> = <2*a>$.
+- $\frac{<-b>}{<2*a>} = <h>$.
 
 == ladder roots
 title: Résoudre avec le discriminant
@@ -77,7 +82,9 @@ q: $x^2 - <-b>x + <c> = 0$. Calcule $\Delta = b^2 - 4ac$.
 answer: <b*b-4*c>
 hint: $a = 1$, $b = <b>$, $c = <c>$.
 solution:
-- $(<b>)^2 = <b*b>$, $4 \times 1 \times <c> = <4*c>$.
+- On lit $a = 1$, $b = <b>$ et $c = <c>$, avec leurs signes.
+- $b^2 = (<b>) \times (<b>) = <b*b>$ : un carré est positif.
+- $4ac = 4 \times 1 \times <c> = <4*c>$.
 - $\Delta = <b*b> - <4*c> = <b*b-4*c>$.
 
 rung: Combien de solutions ?
@@ -86,7 +93,9 @@ q: Tu as trouvé $\Delta = <d>$. Combien l'équation a-t-elle de solutions ?
 answer: <s>
 hint: Positif : deux. Nul : une. Négatif : aucune.
 solution:
-- $\sqrt{\Delta}$ n'existe que si $\Delta$ n'est pas négatif. Ici, nombre de solutions : $<s>$.
+- Les solutions sont $\frac{-b + \sqrt{\Delta}}{2a}$ et $\frac{-b - \sqrt{\Delta}}{2a}$ : tout dépend de $\sqrt{\Delta}$.
+- $\Delta$ positif : deux solutions. $\Delta$ nul : ajouter ou enlever $0$ donne la même, une seule. $\Delta$ négatif : pas de racine, aucune.
+- Ici $\Delta = <d>$, donc le nombre de solutions est $<s>$.
 
 rung: La dernière étape
 with: r = 1..4, s = 5..8, b = -(r+s), d = (s-r)^2
@@ -94,7 +103,10 @@ q: $a = 1$, $b = <b>$ et $\Delta = <d>$. Calcule la plus grande solution, $\frac
 answer: <s>
 hint: $\sqrt{<d>} = <s-r>$ et $-b = <-b>$.
 solution:
-- $\frac{<-b> + <s-r>}{2} = \frac{<2*s>}{2} = <s>$.
+- $-b = -(<b>) = <-b>$.
+- $\sqrt{<d>} = <s-r>$, car $<s-r> \times <s-r> = <d>$.
+- En haut : $<-b> + <s-r> = <2*s>$. En bas : $2 \times 1 = 2$.
+- $\frac{<2*s>}{2} = <s>$.
 
 rung: Du début à la fin
 with: r = -4..3, s = 4..7, r != 0, b = -(r+s), c = r*s, b != 0, abs(b) != 1
@@ -103,6 +115,7 @@ answer: <s>
 hint: D'abord $\Delta = b^2 - 4ac$ avec $b = <b>$ et $c = <c>$.
 hint: $\Delta = <(s-r)^2>$, $\sqrt{\Delta} = <s-r>$.
 solution:
-- $\Delta = (<b>)^2 - 4 \times <~c> = <(s-r)^2>$.
-- $\sqrt{\Delta} = <s-r>$.
-- $x = \frac{<-b> + <s-r>}{2} = <s>$.
+- On lit $a = 1$, $b = <b>$, $c = <c>$.
+- $\Delta = b^2 - 4ac = <b*b> - 4 \times <~c> = <b*b> - <~4*c> = <(s-r)^2>$.
+- $\sqrt{<(s-r)^2>} = <s-r>$, et $-b = <-b>$.
+- $x = \frac{-b + \sqrt{\Delta}}{2a} = \frac{<-b> + <s-r>}{2} = \frac{<2*s>}{2} = <s>$.

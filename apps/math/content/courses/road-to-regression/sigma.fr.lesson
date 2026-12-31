@@ -103,7 +103,8 @@ q: Tu sais que $\sum x_i = <s>$. Combien vaut $\sum <k>x_i$ ?
 answer: <k*s>
 hint: Chaque terme est $<k>$ fois plus grand. Et le total ?
 solution:
-- $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- Chaque terme contient $<k>$, donc on le sort : $<k>x_1 + <k>x_2 + \dots = <k>(x_1 + x_2 + \dots)$.
+- La parenthèse, c'est $\sum x_i = <s>$.
 - $<k> \times <s> = <k*s>$.
 
 rung: Les deux à la fois
@@ -113,8 +114,9 @@ answer: <k*s-n*c>
 hint: Sépare : $<k>\sum x_i - \sum <c>$.
 hint: $<c>$ est ajouté $<n>$ fois : $\sum <c> = <n*c>$.
 solution:
-- $<k> \times <s> = <k*s>$.
-- $<n> \times <c> = <n*c>$.
+- On sépare en deux sommes : $<k>\sum x_i - \sum <c>$.
+- La première : $<k> \times <s> = <k*s>$.
+- La seconde : $<c>$ ne porte pas de $i$, il est écrit $<n>$ fois, donc $<n> \times <c> = <n*c>$.
 - $<k*s> - <n*c> = <k*s-n*c>$.
 
 == number 8

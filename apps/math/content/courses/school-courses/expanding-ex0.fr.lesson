@@ -35,7 +35,8 @@ figure:
 answer: <k*b>
 hint: C'est l'aire du morceau gris en dessous : $<k>$ fois $<b>$.
 solution:
-- $<k>$ multiplie les deux morceaux : $<k> \times x$ et $<k> \times <b> = <k*b>$.
+- Le blanc : $<k> \times x = <k>x$. Le gris : $<k> \times <b> = <k*b>$.
+- Le rectangle entier : $<k>(x + <b>) = <k>x + <k*b>$.
 
 rung: Avec un moins dedans
 with: k = 2..6, a = 2..5, b = 2..9
@@ -43,7 +44,9 @@ q: $<k>(<a>x - <b>) = <k*a>x + ?$ N'oublie pas le signe.
 answer: <-k*b>
 hint: Le second morceau est $-<b>$ : multiplie-le avec son signe.
 solution:
-- $<k> \times (-<b>) = <-k*b>$.
+- $<k>$ multiplie les deux morceaux, chacun avec son signe.
+- Le premier : $<k> \times <a>x = <k*a>x$.
+- Le second : $<k> \times (-<b>) = <-k*b>$.
 - Donc $<k>(<a>x - <b>) = <k*a>x - <k*b>$.
 
 rung: Un moins devant aussi
@@ -52,8 +55,10 @@ q: $-<k>(<b> - <a>x) = -<k*b> + ?\,x$
 answer: <k*a>
 hint: Multiplie $-<k>$ par $-<a>x$.
 solution:
-- $(-<k>) \times (-<a>) = <k*a>$ : deux signes moins donnent plus.
-- $-<k>(<b> - <a>x) = -<k*b> + <k*a>x$.
+- $-<k>$ multiplie les deux morceaux, chacun avec son signe.
+- Le premier : $(-<k>) \times <b> = -<k*b>$.
+- Le second : $(-<k>) \times (-<a>x) = <k*a>x$, car deux signes moins donnent plus.
+- Donc $-<k>(<b> - <a>x) = -<k*b> + <k*a>x$.
 
 == ladder square
 title: Le carré d'une somme
@@ -94,8 +99,10 @@ q: $(x - <b>)^2 = x^2 + ?\,x + <b*b>$ Attention au signe.
 answer: <-2*b>
 hint: Encore deux morceaux, chacun vaut $-<b>x$.
 solution:
-- $-<b>x - <b>x = <-2*b>x$.
-- Le dernier est $(-<b>) \times (-<b>) = +<b*b>$.
+- On écrit les deux parenthèses : $(x - <b>)(x - <b>)$. Chaque morceau multiplie chaque morceau.
+- $x \times (-<b>) = -<b>x$, et encore $(-<b>) \times x = -<b>x$.
+- Ensemble : $-<b>x - <b>x = <-2*b>x$.
+- Le dernier : $(-<b>) \times (-<b>) = +<b*b>$.
 
 rung: Un nombre devant x
 with: a = 2..5, b = 1..6
@@ -103,7 +110,9 @@ q: $(<a>x + <b>)^2 = ?\,x^2 + <2*a*b>x + <b*b>$
 answer: <a*a>
 hint: Le premier carré a pour côté $<a>x$ : son aire est $<a>x \times <a>x$.
 solution:
-- $<a>x \times <a>x = <a*a>x^2$. Le $<a>$ est au carré aussi.
+- Le premier carré a pour côté $<a>x$.
+- Son aire : $<a>x \times <a>x = <a> \times <a> \times x \times x$.
+- $<a> \times <a> = <a*a>$ et $x \times x = x^2$ : cela fait $<a*a>x^2$. Le $<a>$ est au carré aussi.
 
 rung: Le terme du milieu, seul
 with: a = 2..5, b = 2..6
@@ -111,8 +120,9 @@ q: Dans $(<a>x - <b>)^2$, quel est le nombre devant $x$ ?
 answer: <-2*a*b>
 hint: Deux fois le produit des deux morceaux, $<a>x$ et $-<b>$.
 solution:
-- $2 \times <a>x \times (-<b>) = <-2*a*b>x$.
-- $(<a>x - <b>)^2 = <a*a>x^2 - <2*a*b>x + <b*b>$.
+- Un des deux morceaux gris : $<a>x \times (-<b>) = <-a*b>x$.
+- Il y en a deux pareils : $2 \times (<-a*b>x) = <-2*a*b>x$.
+- En entier : $(<a>x - <b>)^2 = <a*a>x^2 - <2*a*b>x + <b*b>$.
 
 == ladder factor
 title: Le chemin inverse
@@ -123,6 +133,7 @@ q: $<k>x + <k*b> = <k>(x + ?)$
 answer: <b>
 hint: $<k> \times ? = <k*b>$
 solution:
+- $<k>$ est dans les deux : $<k>x = <k> \times x$, et $<k*b> = <k> \times ?$
 - $<k*b> \div <k> = <b>$.
 - Vérifie en développant : $<k>(x + <b>) = <k>x + <k*b>$.
 
@@ -141,7 +152,9 @@ q: $x^2 - <a>x = x(x - ?)$
 answer: <a>
 hint: $x^2 = x \times x$ et $<a>x = <a> \times x$ : $x$ est dans les deux.
 solution:
-- $x \times x - <a> \times x = x(x - <a>)$.
+- $x^2 = x \times x$ et $<a>x = <a> \times x$ : $x$ est dans les deux.
+- On le sort une seule fois. Il reste $x$ du premier et $<a>$ du second : $x(x - <a>)$.
+- Vérifie en développant : $x \times x - x \times <a> = x^2 - <a>x$.
 
 rung: Deux carrés
 with: a = 2..10
@@ -149,5 +162,6 @@ q: $x^2 - <a*a> = (x + ?)(x - ?)$, deux fois le même nombre.
 answer: <a>
 hint: $<a*a>$ est le carré de quel nombre ?
 solution:
-- $<a*a> = <a>^2$.
-- $(x + <a>)(x - <a>) = x^2 - <a>x + <a>x - <a*a> = x^2 - <a*a>$.
+- $<a> \times <a> = <a*a>$, donc on essaie avec $<a>$.
+- On développe pour vérifier : $(x + <a>)(x - <a>) = x^2 - <a>x + <a>x - <a*a>$.
+- $-<a>x$ et $+<a>x$ s'annulent : il reste $x^2 - <a*a>$.

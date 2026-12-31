@@ -14,8 +14,9 @@ q: $<a>, <a+r>, <a+2*r>, <a+3*r>, ?$
 answer: <a+4*r>
 hint: Combien ajoute-t-on à chaque fois ?
 solution:
-- $<a+r> - <a> = <r>$.
-- $<a+3*r> + <r> = <a+4*r>$.
+- On cherche ce qui change d'un terme au suivant : $<a+r> - <a> = <r>$.
+- On vérifie que c'est toujours pareil : $<a+2*r> - <a+r> = <r>$.
+- On ajoute donc encore $<r>$ : $<a+3*r> + <r> = <a+4*r>$.
 
 rung: Écrit comme une règle
 with: a = 1..9, r = 2..7
@@ -23,8 +24,9 @@ q: $u_0 = <a>$ et $u_{n+1} = u_n + <r>$. Combien vaut $u_2$ ?
 answer: <a+2*r>
 hint: Pars de $<a>$ et fais deux pas de $<r>$.
 solution:
-- $u_1 = <a> + <r> = <a+r>$.
-- $u_2 = <a+r> + <r> = <a+2*r>$.
+- $u_{n+1} = u_n + <r>$ veut dire : le terme suivant, c'est celui d'avant plus $<r>$.
+- $u_1 = u_0 + <r> = <a> + <r> = <a+r>$.
+- $u_2 = u_1 + <r> = <a+r> + <r> = <a+2*r>$.
 
 rung: Sauter loin devant
 with: a = 1..9, r = 2..7, n = 10 | 20 | 100
@@ -32,8 +34,8 @@ q: $u_0 = <a>$, et chaque pas ajoute $<r>$. Combien vaut $u_{<n>}$ ?
 answer: <a+n*r>
 hint: $<n>$ pas de $<r>$ : inutile de tous les écrire.
 solution:
-- $u_{<n>} = <a> + <n> \times <r>$.
-- $= <a> + <n*r> = <a+n*r>$.
+- De $u_0$ à $u_{<n>}$ il y a $<n>$ pas, et chacun ajoute $<r>$ : en tout $<n> \times <r> = <n*r>$.
+- On part de $<a>$ : $u_{<n>} = <a> + <n*r> = <a+n*r>$.
 
 rung: Une règle à deux calculs
 with: a = 1..4, q = 2..3, b = 1..4
@@ -41,8 +43,9 @@ q: $u_0 = <a>$ et $u_{n+1} = <q>u_n - <b>$. Combien vaut $u_2$ ?
 answer: <q*(q*a-b)-b>
 hint: D'abord $u_1 = <q> \times <a> - <b>$.
 solution:
-- $u_1 = <q> \times <a> - <b> = <q*a-b>$.
-- $u_2 = <q> \times <~q*a-b> - <b> = <q*(q*a-b)-b>$.
+- La règle : prends le terme d'avant, multiplie-le par $<q>$, puis enlève $<b>$.
+- $u_1 = <q> \times <a> - <b> = <q*a> - <b> = <q*a-b>$.
+- $u_2 = <q> \times <~q*a-b> - <b> = <q*(q*a-b)> - <b> = <q*(q*a-b)-b>$.
 
 == ladder times
 title: Toujours multiplier
@@ -53,8 +56,9 @@ q: $<a>, <a*q>, <a*q*q>, <a*q^3>, ?$
 answer: <a*q^4>
 hint: Par combien chaque terme est-il multiplié ?
 solution:
-- $<a*q> \div <a> = <q>$.
-- $<a*q^3> \times <q> = <a*q^4>$.
+- On cherche par combien on multiplie : $<a*q> \div <a> = <q>$.
+- On vérifie sur le suivant : $<a*q*q> \div <a*q> = <q>$.
+- On multiplie donc encore par $<q>$ : $<a*q^3> \times <q> = <a*q^4>$.
 
 rung: Avec les puissances
 with: a = 2..6, q = 2 | 3 | 10, n = 2 | 3
@@ -62,8 +66,9 @@ q: $u_0 = <a>$ et chaque pas multiplie par $<q>$. Combien vaut $u_<n>$ ?
 answer: <a*q^n>
 hint: $<n>$ pas : multiplie par $<q>^<n>$.
 solution:
+- De $u_0$ à $u_<n>$ il y a $<n>$ pas : on multiplie $<n>$ fois par $<q>$, donc par $<q>^<n>$.
 - $<q>^<n> = <q^n>$.
-- $<a> \times <q^n> = <a*q^n>$.
+- $u_<n> = <a> \times <q^n> = <a*q^n>$.
 
 rung: Un pourcentage chaque année
 with: p = 10 | 20 | 50, a = 100 | 200 | 400
@@ -72,8 +77,9 @@ answer: <a*(1+p/100)^2>
 hint: Chaque année multiplie par $<1+p/100>$.
 hint: Après un an : $<a*(1+p/100)>$.
 solution:
-- $<a> \times <1+p/100> = <a*(1+p/100)>$.
-- $<a*(1+p/100)> \times <1+p/100> = <a*(1+p/100)^2>$.
+- Garder $100\,\%$ et ajouter $<p>\,\%$, c'est multiplier par $<1+p/100>$.
+- Après un an : $<a> \times <1+p/100> = <a*(1+p/100)>$.
+- La seconde année part de ce nouveau montant : $<a*(1+p/100)> \times <1+p/100> = <a*(1+p/100)^2>$.
 
 == ladder limit
 title: S'approcher de plus en plus
@@ -92,7 +98,8 @@ q: De quel nombre s'approche $<a> + \frac{<c>}{n}$ quand $n$ grandit ?
 answer: <a>
 hint: $\frac{<c>}{n}$ tend vers $0$. Que reste-t-il ?
 solution:
-- $<a> + 0 = <a>$.
+- Avec $n = 10$ : $<a> + <c/10> = <a+c/10>$. Avec $n = 100$ : $<a+c/100>$. Avec $n = 1000$ : $<a+c/1000>$.
+- Le bout ajouté devient minuscule, le $<a>$ ne bouge pas : on s'approche de $<a>$.
 
 rung: Un petit pas h
 with: a = 2..9

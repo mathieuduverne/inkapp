@@ -40,7 +40,8 @@ q: $<a>^<n> = ?$
 answer: <a^n>
 hint: Avance pas à pas : $<a>$, $<a^2>$, $<a^3>$, ...
 solution:
-- $<a>^3 = <a^3>$.
+- $<a>^2 = <a> \times <a> = <a^2>$.
+- $<a>^3 = <a^2> \times <a> = <a^3>$.
 - $<a>^4 = <a^3> \times <a> = <a^4>$.
 
 == ladder sign
@@ -77,9 +78,9 @@ q: $<c> + <b> \times (-<a>)^2 = ?$
 answer: <c+b*a*a>
 hint: D'abord la puissance : $(-<a>)^2 = <a*a>$.
 solution:
-- $(-<a>)^2 = <a*a>$.
-- $<b> \times <a*a> = <b*a*a>$.
-- $<c> + <b*a*a> = <c+b*a*a>$.
+- La puissance d'abord : $(-<a>)^2 = (-<a>) \times (-<a>) = <a*a>$.
+- Puis le produit : $<b> \times <a*a> = <b*a*a>$.
+- La somme en dernier : $<c> + <b*a*a> = <c+b*a*a>$.
 
 == ladder rules
 title: Compter les facteurs
@@ -90,7 +91,8 @@ q: $<a>^<m> \times <a>^<n> = <a>^?$
 answer: <m+n>
 hint: Combien de fois $<a>$ est-il écrit en tout ?
 solution:
-- $<m>$ facteurs, puis encore $<n>$ : $<m> + <n> = <m+n>$.
+- $<a>^<m>$, c'est $<a>$ écrit $<m>$ fois. $<a>^<n>$, c'est $<a>$ écrit $<n>$ fois.
+- Bout à bout, $<a>$ est écrit $<m> + <n> = <m+n>$ fois : $<a>^<m+n>$.
 
 rung: On en enlève
 with: a = 2..9, n = 2..4, k = 1..4, m = n+k
@@ -98,7 +100,9 @@ q: $\frac{<a>^<m>}{<a>^<n>} = <a>^?$
 answer: <k>
 hint: $<n>$ facteurs du haut s'annulent avec ceux du bas.
 solution:
-- $<m> - <n> = <k>$.
+- En haut, $<a>$ est écrit $<m>$ fois. En bas, $<n>$ fois.
+- Chaque $<a>$ du bas s'annule avec un $<a>$ du haut, car $\frac{<a>}{<a>} = 1$.
+- Il en reste $<m> - <n> = <k>$ en haut : $<a>^<k>$.
 
 rung: Sous zéro
 with: n = 1..4
@@ -115,7 +119,9 @@ q: $10^{-<m>} \times 10^<n> = 10^?$
 answer: <n-m>
 hint: Les exposants s'ajoutent toujours : $-<m> + <n>$.
 solution:
-- $-<m> + <n> = <n-m>$.
+- $10^<n>$ multiplie $<n>$ fois par $10$. $10^{-<m>}$ divise $<m>$ fois par $10$.
+- Les deux se compensent, il reste $<n> - <m> = <n-m>$.
+- C'est la même règle qu'avant : $-<m> + <n> = <n-m>$.
 
 == ladder root
 title: La racine carrée
@@ -138,7 +144,8 @@ q: $\sqrt{<a*a>} = ?$
 answer: <a>
 hint: Le nombre, positif, dont le carré est $<a*a>$.
 solution:
-- $<a>^2 = <a*a>$.
+- On cherche le côté d'un carré d'aire $<a*a>$.
+- $<a> \times <a> = <a*a>$, donc $\sqrt{<a*a>} = <a>$.
 
 rung: Racine et carré s'annulent
 with: a = 2..30, sqrt(a) != 2, sqrt(a) != 3, sqrt(a) != 4, sqrt(a) != 5
@@ -154,6 +161,7 @@ q: $\sqrt{<t>^2 + <u>^2} = ?$
 answer: <w>
 hint: D'abord ce qui est sous la racine : $<t*t> + <u*u>$.
 solution:
-- $<t*t> + <u*u> = <w*w>$.
-- $\sqrt{<w*w>} = <w>$.
-- Pas $<t> + <u>$ : on prend la racine une fois la somme faite.
+- Les carrés d'abord : $<t>^2 = <t*t>$ et $<u>^2 = <u*u>$.
+- Puis la somme : $<t*t> + <u*u> = <w*w>$.
+- La racine en dernier : $<w> \times <w> = <w*w>$, donc $\sqrt{<w*w>} = <w>$.
+- Et non $<t> + <u> = <t+u>$ : la racine attend que la somme soit faite.

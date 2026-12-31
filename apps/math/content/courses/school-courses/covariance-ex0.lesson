@@ -38,8 +38,9 @@ q: Three points. Gaps of $x$: $-<a>$, $0$, $<a>$. Gaps of $y$: $-<b>$, $<b-c>$, 
 answer: <a*b+a*c>
 hint: First point: $(-<a>) \times (-<b>) = <a*b>$. Second: $0$.
 solution:
-- $<a*b> + 0 + <a> \times <~c>$
-- $= <a*b+a*c>$.
+- Point $1$: $(-<a>) \times (-<b>) = <a*b>$.
+- Point $2$: $0 \times <~b-c> = 0$. Point $3$: $<a> \times <~c> = <a*c>$.
+- The sum: $<a*b> + 0 + <~a*c> = <a*b+a*c>$.
 
 rung: The mean of the products
 with: n = 3..6, k = -4..6, k != 0
@@ -47,7 +48,9 @@ q: For $<n>$ points, the products add up to $<n*k>$. What is the covariance?
 answer: <k>
 hint: It is the mean of the products.
 solution:
+- The covariance is the mean of the products: their sum, shared between the $<n>$ points.
 - $<n*k> \div <n> = <k>$.
+- Positive: $x$ and $y$ tend to go up together. Negative: one goes up when the other goes down.
 
 rung: Without the units
 with: a = 2..5, b = 2..5, k = 1..4, r1 = 0.5 | -0.5 | 0.8 | -0.2
@@ -56,6 +59,6 @@ answer: <r1>
 tolerance: 0.004
 hint: Divide the covariance by $<a> \times <b>$.
 solution:
-- $<a> \times <b> = <a*b>$.
-- $<r1*a*b> \div <a*b> = <r1>$.
-- Always between $-1$ and $1$.
+- The formula: $r = \frac{\Cov(x, y)}{\sigma_x \times \sigma_y}$. Dividing by the standard deviations removes the units.
+- At the bottom: $<a> \times <b> = <a*b>$.
+- $r = <r1*a*b> \div <a*b> = <r1>$, always between $-1$ and $1$.

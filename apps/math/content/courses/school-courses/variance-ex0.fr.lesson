@@ -14,7 +14,9 @@ q: La moyenne est $<m>$. Quel est l'écart de la valeur $<m+s*d>$ ? (valeur moin
 answer: <s*d>
 hint: $<m+s*d> - <m>$
 solution:
+- L'écart dit à quelle distance de la moyenne on est, et de quel côté.
 - $<m+s*d> - <m> = <s*d>$.
+- Positif : au-dessus de la moyenne. Négatif : en dessous.
 
 rung: Au carré
 with: d = 2..9
@@ -31,8 +33,9 @@ q: Les écarts à la moyenne sont $-<a>$, $<a>$, $-<b>$, $<b>$. Quelle est la mo
 answer: <v/2>
 hint: Les carrés : $<a*a>$, $<a*a>$, $<b*b>$, $<b*b>$. Maintenant leur moyenne.
 solution:
-- $<a*a> + <a*a> + <b*b> + <b*b> = <2*v>$.
-- $<2*v> \div 4 = <v/2>$.
+- Les carrés : $(-<a>)^2 = <a*a>$, $<a>^2 = <a*a>$, $(-<b>)^2 = <b*b>$, $<b>^2 = <b*b>$.
+- Leur somme : $<a*a> + <a*a> + <b*b> + <b*b> = <2*v>$.
+- Il y a $4$ écarts, donc la moyenne est $<2*v> \div 4 = <v/2>$.
 
 rung: À partir des valeurs
 with: m = 4..9, d = 1..3, e1 = 1..3
@@ -41,8 +44,9 @@ answer: <d*d/2>
 hint: Les écarts : $-<d>$, $0$, $0$, $<d>$.
 hint: Leurs carrés : $<d*d>$, $0$, $0$, $<d*d>$.
 solution:
-- $<d*d> + 0 + 0 + <d*d> = <2*d*d>$.
-- $<2*d*d> \div 4 = <d*d/2>$.
+- Les écarts : $<m-d> - <m> = -<d>$, puis $0$, $0$, et $<m+d> - <m> = <d>$.
+- Leurs carrés : $<d*d>$, $0$, $0$, $<d*d>$. Leur somme : $<2*d*d>$.
+- La moyenne des $4$ carrés : $<2*d*d> \div 4 = <d*d/2>$.
 
 rung: L'écart-type
 with: d = 2..9
@@ -50,7 +54,8 @@ q: La variance est $<d*d>$. Combien vaut l'écart-type ?
 answer: <d>
 hint: On avait mis les écarts au carré. Pour revenir, on prend la racine carrée.
 solution:
-- $\sqrt{<d*d>} = <d>$.
+- La variance est une moyenne de **carrés**. Pour revenir à un écart ordinaire, on prend la racine carrée.
+- $<d> \times <d> = <d*d>$, donc $\sqrt{<d*d>} = <d>$.
 
 == ladder change
 title: Déplacer et étirer
@@ -69,7 +74,8 @@ q: Chaque écart est multiplié par $<a>$. Par combien leurs carrés sont-ils mu
 answer: <a*a>
 hint: $(<a>e)^2 = <a>e \times <a>e$
 solution:
-- $<a> \times <a> = <a*a>$.
+- Un écart $e$ devient $<a>e$. Son carré devient $<a>e \times <a>e$.
+- $<a> \times <a> = <a*a>$ : le carré est $<a*a>$ fois plus grand.
 
 rung: Les deux
 with: v = 2..6, a = 2..5, b = 1..9
@@ -77,5 +83,6 @@ q: $V(X) = <v>$. Calcule $V(<a>X + <b>)$.
 answer: <a*a*v>
 hint: $+<b>$ ne change rien. $\times <a>$ compte au carré.
 solution:
-- $<a>^2 = <a*a>$.
+- $+<b>$ décale tout ensemble : les écarts ne changent pas, la variance non plus.
+- $\times <a>$ multiplie les écarts par $<a>$, donc leurs carrés par $<a>^2 = <a*a>$.
 - $<a*a> \times <v> = <a*a*v>$.

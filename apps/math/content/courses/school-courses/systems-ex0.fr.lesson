@@ -14,8 +14,9 @@ q: $x = <a>$ et $x + y = <a+b>$. Combien vaut $y$ ?
 answer: <b>
 hint: Mets $<a>$ à la place de $x$ dans la seconde.
 solution:
-- $<a> + y = <a+b>$.
-- $y = <b>$.
+- On sait que $x$ vaut $<a>$ : on l'écrit à sa place dans la seconde ligne, $<a> + y = <a+b>$.
+- On enlève $<a>$ des deux côtés : $y = <a+b> - <a> = <b>$.
+- Vérifie : $<a> + <b> = <a+b>$.
 
 rung: L'une grâce à l'autre
 with: a = 2..8, k = 2..4
@@ -23,8 +24,10 @@ q: $y = <k>x$ et $x + y = <a*(k+1)>$. Combien vaut $x$ ?
 answer: <a>
 hint: Remplace $y$ par $<k>x$ : $x + <k>x = <a*(k+1)>$.
 solution:
-- $x + <k>x = <k+1>x = <a*(k+1)>$.
-- $x = <a>$.
+- On écrit $<k>x$ à la place de $y$ : $x + <k>x = <a*(k+1)>$. Il n'y a plus que $x$.
+- Un $x$ et encore $<k>$, cela fait $<k+1>$ : $<k+1>x = <a*(k+1)>$.
+- On divise par $<k+1>$ : $x = <a*(k+1)> \div <k+1> = <a>$.
+- Vérifie : $y = <k> \times <a> = <k*a>$, et $<a> + <k*a> = <a*(k+1)>$.
 
 rung: Avec un nombre ajouté
 with: a = 2..6, b = 1..6, k = 2..4
@@ -32,9 +35,10 @@ q: $y = x + <b>$ et $<k>x + y = <(k+1)*a+b>$. Combien vaut $x$ ?
 answer: <a>
 hint: Remplace $y$ par $x + <b>$, puis résous : il n'y a plus que $x$.
 solution:
-- $<k>x + x + <b> = <(k+1)*a+b>$.
-- $<k+1>x = <(k+1)*a>$.
-- $x = <a>$.
+- On écrit $x + <b>$ à la place de $y$ : $<k>x + x + <b> = <(k+1)*a+b>$.
+- On regroupe les $x$ : $<k+1>x + <b> = <(k+1)*a+b>$.
+- On enlève $<b>$ des deux côtés : $<k+1>x = <(k+1)*a>$.
+- On divise par $<k+1>$ : $x = <(k+1)*a> \div <k+1> = <a>$.
 
 rung: Additionne les deux lignes
 with: a = 2..9, b = 1..8, a > b
@@ -42,8 +46,10 @@ q: $x + y = <a+b>$ et $x - y = <a-b>$. Combien vaut $x$ ?
 answer: <a>
 hint: Additionne les côtés gauches, puis les côtés droits : $y$ disparaît.
 solution:
-- $x + y + x - y = 2x$, $<a+b> + <~a-b> = <2*a>$.
-- $2x = <2*a>$, donc $x = <a>$ (et $y = <b>$).
+- On additionne les deux lignes parce que $+y$ et $-y$ s'annulent.
+- À gauche : $x + y + x - y = 2x$. À droite : $<a+b> + <a-b> = <2*a>$.
+- $2x = <2*a>$, donc $x = <2*a> \div 2 = <a>$.
+- Pour $y$ : $<a> + y = <a+b>$, donc $y = <b>$.
 
 rung: Prépare, puis additionne
 with: a = 1..6, b = 1..6, m = 2..3, n = 1..4, c = n*a+m*b, d = 2*a-b
@@ -52,6 +58,7 @@ answer: <a>
 hint: Multiplie la seconde par $<m>$, pour que $y$ disparaisse en additionnant.
 hint: $<2*m>x - <m>y = <m*d>$.
 solution:
-- $<2*m>x - <m>y = <m*d>$.
-- On additionne : $<n+2*m>x = <c+m*d>$.
-- $x = <a>$.
+- Pour que $y$ s'annule, on multiplie la seconde ligne par $<m>$ : $<2*m>x - <m>y = <m*d>$.
+- On additionne, les $y$ s'annulent. À gauche : $<*n>x + <2*m>x = <n+2*m>x$. À droite : $<c> + <~m*d> = <c+m*d>$.
+- On divise par $<n+2*m>$ : $x = <c+m*d> \div <n+2*m> = <a>$.
+- Pour $y$ : $2 \times <a> - y = <d>$, donc $y = <2*a> - <~d> = <b>$.

@@ -17,7 +17,9 @@ figure:
 answer: <k>/<n>
 hint: Combien de bonnes boules, sur combien ?
 solution:
-- $\frac{<k>}{<n>}$.
+- Tu peux tirer chacune des $<n>$ boules, avec la même chance : c'est le bas.
+- $<k>$ d'entre elles sont noires : c'est le haut.
+- La probabilité est $\frac{<k>}{<n>}$.
 
 rung: Non
 with: k = 1..9, p = k/10
@@ -28,7 +30,9 @@ figure:
 answer: <1-p>
 hint: Toutes les possibilités réunies font $1$.
 solution:
+- Soit il pleut, soit il ne pleut pas : ensemble, les deux font $1$.
 - $1 - <p> = <1-p>$.
+- Vérifie : $<p> + <1-p> = 1$.
 
 rung: L'un ou l'autre
 with: n = 8..12, a = 1..3, b = 2..4
@@ -36,8 +40,9 @@ q: Parmi $<n>$ boules, $<a>$ sont noires et $<b>$ sont grises. Probabilité d'un
 answer: <a+b>/<n>
 hint: Les deux sortes sont bonnes : compte-les ensemble.
 solution:
-- $<a> + <b> = <a+b>$.
-- $\frac{<a+b>}{<n>}$.
+- Aucune boule n'est noire et grise à la fois : on peut les compter ensemble sans en compter une deux fois.
+- Bonnes boules : $<a> + <b> = <a+b>$, sur $<n>$ en tout.
+- La probabilité est $\frac{<a+b>}{<n>}$.
 
 rung: Compté deux fois
 with: n = 20 | 25 | 30, c = 2..4, a = 6..9, b = 5..8
@@ -45,7 +50,8 @@ q: Sur $<n>$ personnes, $<a>$ jouent aux échecs, $<b>$ jouent aux cartes, et $<
 answer: <a+b-c>
 hint: $<a> + <b>$ compte deux fois les $<c>$ personnes qui font les deux.
 solution:
-- $<a> + <b> - <c> = <a+b-c>$.
+- $<a> + <b> = <a+b>$, mais les $<c>$ personnes qui font les deux sont comptées deux fois.
+- On les enlève une fois : $<a+b> - <c> = <a+b-c>$.
 - Donc la probabilité est $\frac{<a+b-c>}{<n>}$.
 
 == ladder two
@@ -67,6 +73,8 @@ answer: <a*b/100>
 tolerance: 0.0005
 hint: $<a/10>$ **de** $<b/10>$ : multiplie.
 solution:
+- Le premier réussit $<a>$ fois sur $10$. Parmi ces fois-là seulement, le second réussit $<b>$ fois sur $10$.
+- Prendre une part d'une part, c'est multiplier.
 - $<a/10> \times <b/10> = <a*b/100>$.
 
 rung: Au moins un
@@ -77,8 +85,10 @@ tolerance: 0.0005
 hint: Regarde l'autre côté : les deux échouent.
 hint: Un essai échoue avec la probabilité $<q>$, les deux avec $<q*q>$.
 solution:
-- $<q> \times <q> = <q*q>$.
-- $1 - <q*q> = <1-q*q>$.
+- Le contraire, « les deux échouent », est plus facile à calculer.
+- Un essai échoue : $1 - <a/10> = <q>$.
+- Les deux échouent : $<q> \times <q> = <q*q>$.
+- Au moins un réussit : $1 - <q*q> = <1-q*q>$.
 
 == ladder know
 title: Quand on sait quelque chose
@@ -89,7 +99,9 @@ q: Parmi $<a>$ personnes à lunettes, $<b>$ sont gauchères. Tu rencontres quelq
 answer: <b>/<a>
 hint: Oublie tous ceux qui n'ont pas de lunettes.
 solution:
-- $\frac{<b>}{<a>}$.
+- On sait que cette personne porte des lunettes : il ne reste que $<a>$ personnes possibles, c'est le bas.
+- Parmi elles, $<b>$ sont gauchères, c'est le haut.
+- La probabilité est $\frac{<b>}{<a>}$.
 
 rung: Choisis le bon groupe
 with: n = 30 | 40 | 50, a = 10..15, b = 2..8
@@ -97,5 +109,6 @@ q: Sur $<n>$ élèves, $<a>$ font de la musique, et parmi eux $<b>$ chantent aus
 answer: <b>/<a>
 hint: On sait quelque chose : il ne reste que les $<a>$ musiciens.
 solution:
-- $\frac{<b>}{<a>}$
-- $<n>$ ne compte plus.
+- Lou fait de la musique : c'est l'un des $<a>$ musiciens. Les autres élèves ne comptent plus, donc le bas n'est pas $<n>$ mais $<a>$.
+- Parmi ces $<a>$, $<b>$ chantent : c'est le haut.
+- La probabilité est $\frac{<b>}{<a>}$.

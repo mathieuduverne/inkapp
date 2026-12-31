@@ -27,8 +27,9 @@ q: $f(x) = <a>x + <b>$. Calcule $f(<n>)$.
 answer: <a*n+b>
 hint: D'abord $<a> \times <n>$, puis $+ <b>$.
 solution:
-- $f(<n>) = <a> \times <n> + <b>$.
-- $<a*n> + <b> = <a*n+b>$.
+- $f(<n>)$ veut dire : mets $<n>$ à la place de $x$. Donc $f(<n>) = <a> \times <n> + <b>$.
+- Le produit d'abord : $<a> \times <n> = <a*n>$.
+- Puis la somme : $<a*n> + <b> = <a*n+b>$.
 
 rung: Un nombre négatif entre
 with: a = 2..6, b = 1..9, n = 1..5
@@ -36,8 +37,9 @@ q: $f(x) = <a>x + <b>$. Calcule $f(-<n>)$.
 answer: <b-a*n>
 hint: Mets $-<n>$ entre parenthèses : $<a> \times (-<n>) + <b>$.
 solution:
-- $<a> \times (-<n>) = <-a*n>$.
-- $<-a*n> + <b> = <b-a*n>$.
+- On met $-<n>$ à la place de $x$, entre parenthèses : $f(-<n>) = <a> \times (-<n>) + <b>$.
+- Le produit d'abord : $<a> \times (-<n>) = <-a*n>$.
+- Puis la somme : $<-a*n> + <b> = <b-a*n>$.
 
 rung: Avec un carré
 with: a = 2..5, n = 1..5, b = 1..6
@@ -46,8 +48,10 @@ answer: <n*n+a*n+b>
 hint: $(-<n>)^2 = <n*n>$.
 hint: $-<a> \times (-<n>) = +<a*n>$.
 solution:
-- $(-<n>)^2 - <a> \times (-<n>) + <b>$
-- $= <n*n> + <a*n> + <b> = <n*n+a*n+b>$.
+- On met $-<n>$ à la place de chaque $x$ : $(-<n>)^2 - <a> \times (-<n>) + <b>$.
+- Le carré : $(-<n>) \times (-<n>) = <n*n>$.
+- Le produit : $-<a> \times (-<n>) = +<a*n>$, car deux signes moins donnent plus.
+- La somme : $<n*n> + <a*n> + <b> = <n*n+a*n+b>$.
 
 == ladder back
 title: Qu'a-t-on mis ?
@@ -58,7 +62,9 @@ q: La machine ajoute $<a>$. Il sort $<n+a>$. Quel nombre est entré ?
 answer: <n>
 hint: Reviens en arrière : enlève $<a>$.
 solution:
+- La machine a ajouté $<a>$. Pour revenir en arrière, on fait le contraire : on enlève $<a>$.
 - $<n+a> - <a> = <n>$.
+- Vérifie dans le bon sens : $<n> + <a> = <n+a>$.
 
 rung: Image ou antécédent ?
 with: a = 2..9, n = 2..9, n != a, a != 2
@@ -74,8 +80,10 @@ q: $f(x) = <a>x - <b>$. Pour quel $x$ a-t-on $f(x) = <a*n-b>$ ?
 answer: <n>
 hint: Résous $<a>x - <b> = <a*n-b>$ : défais d'abord $-<b>$.
 solution:
-- $<a>x = <a*n-b> + <b> = <a*n>$.
-- $x = <a*n> \div <a> = <n>$.
+- On veut $f(x) = <a*n-b>$, donc $<a>x - <b> = <a*n-b>$.
+- On ajoute $<b>$ des deux côtés : $<a>x = <a*n-b> + <b> = <a*n>$.
+- On divise par $<a>$ : $x = <a*n> \div <a> = <n>$.
+- Vérifie : $f(<n>) = <a> \times <n> - <b> = <a*n-b>$.
 
 == ladder graph
 title: Lire une courbe

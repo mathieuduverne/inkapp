@@ -18,7 +18,8 @@ figure:
 answer: <x1>
 hint: Take $<a>$ away from both sides.
 solution:
-- $x = <x1+a> - <a> = <x1>$.
+- We want $x$ alone: take $<a>$ away on both sides, to keep them equal.
+- $x + <a> - <a> = <x1+a> - <a>$, so $x = <x1>$.
 - Check: $<x1> + <a> = <x1+a>$.
 
 rung: What was multiplied?
@@ -30,7 +31,9 @@ figure:
 answer: <x1>
 hint: $<a>x$ is $<a>$ equal parts. How much is one?
 solution:
+- $<a>x$ is $<a>$ parts equal to $x$. We want just one: divide both sides by $<a>$.
 - $x = <a*x1> \div <a> = <x1>$.
+- Check: $<a> \times <x1> = <a*x1>$.
 
 rung: Two steps
 with: x1 = 2..9, a = 2..6, b = 2..9, c = a*x1+b
@@ -39,9 +42,9 @@ answer: <x1>
 hint: First get rid of $+<b>$: take $<b>$ away from both sides.
 hint: $<a>x = <a*x1>$. Now divide.
 solution:
-- $<a>x = <c> - <b> = <a*x1>$.
-- $x = <a*x1> \div <a> = <x1>$.
-- Check: $<a> \times <x1> + <b> = <c>$.
+- Take $<b>$ away on both sides: $<a>x = <c> - <b> = <a*x1>$.
+- Divide both sides by $<a>$: $x = <a*x1> \div <a> = <x1>$.
+- Check: $<a> \times <x1> + <b> = <a*x1> + <b> = <c>$.
 
 rung: A minus in front of x
 with: x1 = 2..9, a = 1..5, c = 1..6, b = c+a*x1
@@ -50,9 +53,10 @@ answer: <x1>
 hint: Add $<*a>x$ to both sides: the minus sign disappears.
 hint: $<b> = <c> + <*a>x$.
 solution:
-- $<b> = <c> + <*a>x$.
-- $<*a>x = <b> - <c> = <a*x1>$.
-- $x = <x1>$.
+- Add $<*a>x$ on both sides, so that the minus sign goes away: $<b> = <c> + <*a>x$.
+- Take $<c>$ away on both sides: $<*a>x = <b> - <c> = <a*x1>$.
+- Divide by $<a>$: $x = <a*x1> \div <a> = <x1>$.
+- Check: $<b> - <a> \times <x1> = <b> - <a*x1> = <c>$.
 
 rung: x on both sides
 with: x1 = 2..9, a = 4..8, c = 2..3, b = 1..9, d = a*x1+b-c*x1
@@ -61,9 +65,10 @@ answer: <x1>
 hint: Take $<c>x$ away from both sides, so that $x$ is on one side only.
 hint: $<a-c>x + <b> = <d>$.
 solution:
-- $<a-c>x + <b> = <d>$.
-- $<a-c>x = <d-b>$.
-- $x = <x1>$.
+- Take $<c>x$ away on both sides: $<a>x - <c>x = <*a-c>x$, so $<*a-c>x + <b> = <d>$.
+- Take $<b>$ away on both sides: $<*a-c>x = <d> - <b> = <d-b>$.
+- Divide by $<a-c>$: $x = <d-b> \div <a-c> = <x1>$.
+- Check: on the left $<a> \times <x1> + <b> = <a*x1+b>$, on the right $<c> \times <x1> + <d> = <c*x1+d>$.
 
 == ladder zero
 title: When a product is zero
@@ -82,8 +87,9 @@ q: $<k>(x - <a>) = 0$. What is $x$?
 answer: <a>
 hint: $<k>$ is not zero, so the bracket must be: $x - <a> = 0$.
 solution:
-- $x - <a> = 0$.
-- $x = <a>$. Check: $<k> \times (<a> - <a>) = <k> \times 0 = 0$.
+- A product is zero when one of its factors is zero. $<k>$ is not, so the bracket is: $x - <a> = 0$.
+- Add $<a>$ on both sides: $x = <a>$.
+- Check: $<k> \times (<a> - <a>) = <k> \times 0 = 0$.
 
 rung: A minus in front changes nothing
 with: k = 2..9, b = 2..5, x1 = 2..6, a = b*x1
@@ -92,9 +98,10 @@ answer: <x1>
 hint: $-<k>$ is not zero. So which part is?
 hint: $<a> - <b>x = 0$.
 solution:
-- The bracket is zero: $<a> - <b>x = 0$. We do not expand.
-- $<b>x = <a>$.
-- $x = <a> \div <b> = <x1>$.
+- $-<k>$ is not zero, so the bracket is: $<a> - <b>x = 0$. No need to expand.
+- Add $<b>x$ on both sides: $<a> = <b>x$.
+- Divide by $<b>$: $x = <a> \div <b> = <x1>$.
+- Check: $<a> - <b> \times <x1> = <a> - <a> = 0$.
 
 rung: Two brackets, two answers
 with: a = 1..9, b = 1..9
@@ -102,8 +109,9 @@ q: $(x - <a>)(x + <b>) = 0$ has two solutions. Give the negative one.
 answer: <-b>
 hint: Either the first bracket is zero, or the second one is.
 solution:
-- $x - <a> = 0$ gives $x = <a>$.
-- $x + <b> = 0$ gives $x = -<b>$.
+- A product is zero when one of its factors is zero: one of the two brackets is $0$.
+- If $x - <a> = 0$, then $x = <a>$.
+- If $x + <b> = 0$, then $x = -<b>$. That is the negative solution.
 
 == ladder letters
 title: Letters like numbers
@@ -114,7 +122,9 @@ q: $<n*m> = <n> \times a$. What is $a$?
 answer: <m>
 hint: Divide both sides by $<n>$.
 solution:
+- $a$ is multiplied by $<n>$. To leave it alone, divide both sides by $<n>$.
 - $a = \frac{<n*m>}{<n>} = <m>$.
+- Check: $<n> \times <m> = <n*m>$.
 
 rung: One letter instead
 with: k = 2..9

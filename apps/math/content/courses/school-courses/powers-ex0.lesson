@@ -40,7 +40,8 @@ q: $<a>^<n> = ?$
 answer: <a^n>
 hint: Go step by step: $<a>$, $<a^2>$, $<a^3>$, ...
 solution:
-- $<a>^3 = <a^3>$.
+- $<a>^2 = <a> \times <a> = <a^2>$.
+- $<a>^3 = <a^2> \times <a> = <a^3>$.
 - $<a>^4 = <a^3> \times <a> = <a^4>$.
 
 == ladder sign
@@ -77,9 +78,9 @@ q: $<c> + <b> \times (-<a>)^2 = ?$
 answer: <c+b*a*a>
 hint: The power first: $(-<a>)^2 = <a*a>$.
 solution:
-- $(-<a>)^2 = <a*a>$.
-- $<b> \times <a*a> = <b*a*a>$.
-- $<c> + <b*a*a> = <c+b*a*a>$.
+- The power first: $(-<a>)^2 = (-<a>) \times (-<a>) = <a*a>$.
+- Then the product: $<b> \times <a*a> = <b*a*a>$.
+- The sum last: $<c> + <b*a*a> = <c+b*a*a>$.
 
 == ladder rules
 title: Counting the factors
@@ -90,7 +91,8 @@ q: $<a>^<m> \times <a>^<n> = <a>^?$
 answer: <m+n>
 hint: How many times is $<a>$ written in all?
 solution:
-- $<m>$ factors, then $<n>$ more: $<m> + <n> = <m+n>$.
+- $<a>^<m>$ is $<a>$ written $<m>$ times. $<a>^<n>$ is $<a>$ written $<n>$ times.
+- End to end, $<a>$ is written $<m> + <n> = <m+n>$ times: $<a>^<m+n>$.
 
 rung: Take some away
 with: a = 2..9, n = 2..4, k = 1..4, m = n+k
@@ -98,7 +100,9 @@ q: $\frac{<a>^<m>}{<a>^<n>} = <a>^?$
 answer: <k>
 hint: $<n>$ factors at the top cancel with those at the bottom.
 solution:
-- $<m> - <n> = <k>$.
+- At the top, $<a>$ is written $<m>$ times. At the bottom, $<n>$ times.
+- Each $<a>$ at the bottom cancels one at the top, because $\frac{<a>}{<a>} = 1$.
+- $<m> - <n> = <k>$ of them are left at the top: $<a>^<k>$.
 
 rung: Below zero
 with: n = 1..4
@@ -115,7 +119,9 @@ q: $10^{-<m>} \times 10^<n> = 10^?$
 answer: <n-m>
 hint: The exponents still add up: $-<m> + <n>$.
 solution:
-- $-<m> + <n> = <n-m>$.
+- $10^<n>$ multiplies by $10$, $<n>$ times. $10^{-<m>}$ divides by $10$, $<m>$ times.
+- They make up for each other, and $<n> - <m> = <n-m>$ is left.
+- It is the same rule as before: $-<m> + <n> = <n-m>$.
 
 == ladder root
 title: The square root
@@ -138,7 +144,8 @@ q: $\sqrt{<a*a>} = ?$
 answer: <a>
 hint: The number, positive, whose square is $<a*a>$.
 solution:
-- $<a>^2 = <a*a>$.
+- We want the side of a square of area $<a*a>$.
+- $<a> \times <a> = <a*a>$, so $\sqrt{<a*a>} = <a>$.
 
 rung: Root and square undo each other
 with: a = 2..30, sqrt(a) != 2, sqrt(a) != 3, sqrt(a) != 4, sqrt(a) != 5
@@ -154,6 +161,7 @@ q: $\sqrt{<t>^2 + <u>^2} = ?$
 answer: <w>
 hint: First what is under the root: $<t*t> + <u*u>$.
 solution:
-- $<t*t> + <u*u> = <w*w>$.
-- $\sqrt{<w*w>} = <w>$.
-- Not $<t> + <u>$: the root is taken once the sum is done.
+- The squares first: $<t>^2 = <t*t>$ and $<u>^2 = <u*u>$.
+- Then the sum: $<t*t> + <u*u> = <w*w>$.
+- The root last: $<w> \times <w> = <w*w>$, so $\sqrt{<w*w>} = <w>$.
+- And not $<t> + <u> = <t+u>$: the root waits until the sum is done.

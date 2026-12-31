@@ -14,7 +14,9 @@ q: $f(x) = <m>x + <b>$ est une droite. Quelle est sa pente, $f'(x)$ ?
 answer: <m>
 hint: Quand $x$ avance de $1$, de combien monte $<m>x + <b>$ ?
 solution:
-- Elle monte de $<m>$ à chaque fois. Le $+<b>$ soulève la droite, il ne la penche pas.
+- Quand $x$ avance de $1$, $<m>x$ augmente de $<m>$, et $<b>$ ne change pas.
+- Donc la droite monte de $<m>$ à chaque pas, partout : $f'(x) = <m>$.
+- Le $+<b>$ soulève la droite, il ne la penche pas.
 
 rung: La pente de x²
 with: a = 2..9
@@ -22,7 +24,8 @@ q: La pente de $x^2$ est $2x$. Combien vaut-elle en $x = <a>$ ?
 answer: <2*a>
 hint: Remplace $x$ par $<a>$ dans $2x$.
 solution:
-- $2 \times <a> = <2*a>$.
+- $2x$ veut dire $2 \times x$. On met $<a>$ à la place de $x$ : $2 \times <a> = <2*a>$.
+- Sur la courbe, en $x = <a>$, on monte donc au rythme de $<2*a>$ pour $1$.
 
 rung: Un nombre devant
 with: k = 2..9
@@ -30,6 +33,8 @@ q: $f(x) = <k>x^2$, donc $f'(x) = ?\,x$
 answer: <2*k>
 hint: Le $<k>$ reste devant, $x^2$ devient $2x$.
 solution:
+- La courbe est $<k>$ fois plus haute que $x^2$ partout, donc elle monte $<k>$ fois plus vite.
+- La pente de $x^2$ est $2x$.
 - $<k> \times 2x = <2*k>x$.
 
 rung: L'exposant descend
@@ -38,8 +43,9 @@ q: $f(x) = <*k>x^<n>$, donc $f'(x) = ?\,x^<n-1>$
 answer: <k*n>
 hint: L'exposant $<n>$ passe devant et baisse de un. Il multiplie ce qui y est déjà.
 solution:
-- $x^<n>$ donne $<n>x^<n-1>$.
-- $<k> \times <n> = <k*n>$.
+- La pente de $x^<n>$ est $<n>x^<n-1>$ : l'exposant passe devant, puis baisse de un.
+- Le nombre devant multiplie toujours : $<k> \times <n>x^<n-1>$.
+- $<k> \times <n> = <k*n>$, donc $f'(x) = <k*n>x^<n-1>$.
 
 == ladder sum
 title: Plusieurs termes
@@ -50,8 +56,9 @@ q: $f(x) = <a>x^2 + <b>x$, donc $f'(x) = <2*a>x + ?$
 answer: <b>
 hint: $<a>x^2$ a donné $<2*a>x$. Reste $<b>x$ : une droite. Quelle est sa pente ?
 solution:
-- $(<b>x)' = <b>$.
-- $f'(x) = <2*a>x + <b>$.
+- Terme à terme. $<a>x^2$ donne $<a> \times 2x = <2*a>x$.
+- $<b>x$ est une droite : elle monte de $<b>$ à chaque pas, donc sa pente est $<b>$.
+- On additionne les pentes : $f'(x) = <2*a>x + <b>$.
 
 rung: Une constante disparaît
 with: a = 2..6, b = 2..9, c = 2..9, n = 1..4
@@ -59,8 +66,9 @@ q: $f(x) = <a>x^2 - <b>x + <c>$. Sa pente est $f'(x) = <2*a>x - <b>$. Calcule $f
 answer: <2*a*n-b>
 hint: Mets $<n>$ dans $<2*a>x - <b>$.
 solution:
-- $<2*a> \times <n> - <b> = <2*a*n-b>$.
-- Le $+<c>$ n'a rien donné : une constante a une pente de $0$.
+- On met $<n>$ à la place de $x$ : $f'(<n>) = <2*a> \times <n> - <b>$.
+- $<2*a> \times <n> = <2*a*n>$, puis $<2*a*n> - <b> = <2*a*n-b>$.
+- Le $+<c>$ n'a rien donné : une constante ne bouge pas, sa pente est $0$.
 
 rung: Les deux étapes
 with: a = 1..5, b = 1..9, c = 1..9, n = 1..4
@@ -69,8 +77,9 @@ answer: <2*a*n+b>
 hint: Écris d'abord $f'(x)$, terme à terme.
 hint: $f'(x) = <2*a>x + <b>$.
 solution:
-- $f'(x) = <2*a>x + <b>$.
-- $f'(<n>) = <2*a> \times <n> + <b> = <2*a*n+b>$.
+- Terme à terme : $<*a>x^2$ donne $<a> \times 2x = <2*a>x$, $<b>x$ donne $<b>$, et $-<c>$ donne $0$.
+- Donc $f'(x) = <2*a>x + <b>$.
+- On met $<n>$ à la place de $x$ : $<2*a> \times <n> + <b> = <2*a*n> + <b> = <2*a*n+b>$.
 
 rung: Avec un cube
 with: a = 1..3, b = 1..5, c = 1..9, n = 1..3
@@ -78,8 +87,10 @@ q: $f(x) = <*a>x^3 - <*b>x^2 + <c>$. Calcule $f'(<n>)$.
 answer: <3*a*n*n-2*b*n>
 hint: $f'(x) = <3*a>x^2 - <2*b>x$.
 solution:
-- $f'(x) = <3*a>x^2 - <2*b>x$.
-- $f'(<n>) = <3*a> \times <n*n> - <2*b> \times <n> = <3*a*n*n-2*b*n>$.
+- $<*a>x^3$ donne $<a> \times 3x^2 = <3*a>x^2$. $-<*b>x^2$ donne $-<b> \times 2x = -<2*b>x$. $<c>$ donne $0$.
+- Donc $f'(x) = <3*a>x^2 - <2*b>x$.
+- On met $<n>$ : $<3*a> \times <n>^2 = <3*a> \times <n*n> = <3*a*n*n>$, et $<2*b> \times <n> = <2*b*n>$.
+- $<3*a*n*n> - <2*b*n> = <3*a*n*n-2*b*n>$.
 
 == ladder block
 title: Le carré d'un bloc
@@ -90,7 +101,9 @@ q: Le bloc est $u = <b> <+s*a>x$. Quand $x$ avance de $1$, de combien change le 
 answer: <s*a>
 hint: $<b>$ ne bouge pas. Seul $<s*a>x$ bouge.
 solution:
-- $u' = <s*a>$.
+- Le $<b>$ est fixe : il ne change pas quand $x$ avance.
+- $<s*a>x$ change de $<s*a>$ chaque fois que $x$ avance de $1$.
+- Donc $u' = 0 <+s*a> = <s*a>$ : c'est la pente du bloc.
 
 rung: Deux fois le bloc, fois sa vitesse
 with: a = 2..6, b = 1..9
@@ -98,7 +111,9 @@ q: $f(x) = (<a>x + <b>)^2$, donc $f'(x) = 2 \times (<a>x + <b>) \times ?$
 answer: <a>
 hint: Le nombre qui manque est la vitesse du bloc, $u'$.
 solution:
-- Le bloc $<a>x + <b>$ avance $<a>$ fois plus vite que $x$ : $u' = <a>$.
+- La pente de $u^2$, c'est $2 \times u$ quand le bloc $u$ avance de $1$.
+- Mais ici, quand $x$ avance de $1$, le bloc $<a>x + <b>$ avance de $<a>$ : $u' = <a>$.
+- Tout va $<a>$ fois plus vite : $f'(x) = 2 \times (<a>x + <b>) \times <a>$.
 
 rung: Regroupe les nombres
 with: a = 2..6, b = 1..9, s = 1 | -1
@@ -106,8 +121,10 @@ q: $f(x) = (<b> <+s*a>x)^2$, donc $f'(x) = ? \times (<b> <+s*a>x)$
 answer: <2*s*a>
 hint: $2 \times u'$, avec $u' = <s*a>$.
 solution:
-- $2 \times <~s*a> = <2*s*a>$.
-- $f'(x) = <2*s*a>(<b> <+s*a>x)$.
+- La règle : $2 \times$ le bloc $\times$ sa vitesse. La vitesse du bloc est $u' = <s*a>$.
+- $f'(x) = 2 \times (<b> <+s*a>x) \times <~s*a>$.
+- On regroupe les deux nombres : $2 \times <~s*a> = <2*s*a>$.
+- Donc $f'(x) = <2*s*a>(<b> <+s*a>x)$.
 
 rung: En un point
 with: a = 2..4, b = 1..9, n = 1..3, b != a*n
@@ -116,5 +133,6 @@ answer: <-2*a*(b-a*n)>
 hint: En $x = <n>$, le bloc vaut $<b> - <a*n> = <b-a*n>$.
 hint: $f'(x) = 2 \times (<b> - <a>x) \times (-<a>)$.
 solution:
-- $f'(x) = -<2*a>(<b> - <a>x)$.
+- La vitesse du bloc : $u' = -<a>$. Donc $f'(x) = 2 \times (<b> - <a>x) \times (-<a>) = -<2*a>(<b> - <a>x)$.
+- Le bloc en $x = <n>$ : $<b> - <a> \times <n> = <b> - <a*n> = <b-a*n>$.
 - $f'(<n>) = -<2*a> \times <~b-a*n> = <-2*a*(b-a*n)>$.

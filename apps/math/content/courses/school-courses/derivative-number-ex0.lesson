@@ -14,7 +14,9 @@ q: A runner covers $<v*t>$ metres in $<t>$ seconds. How many metres per second?
 answer: <v>
 hint: Share the metres between the seconds.
 solution:
-- $<v*t> \div <t> = <v>$.
+- We want the metres for **one** second: share the $<v*t>$ metres into $<t>$ equal parts.
+- $<v*t> \div <t> = <v>$ metres per second.
+- Check: $<t>$ seconds at $<v>$ m/s make $<t> \times <v> = <v*t>$ metres.
 
 rung: Between two moments
 with: v = 2..9, t0 = 1..4, d = 1..3, p = 2..9
@@ -22,8 +24,9 @@ q: At second $<t0>$ it is at metre $<p>$. At second $<t0+d>$, at metre $<p+v*d>$
 answer: <v>
 hint: Distance covered: $<p+v*d> - <p>$. Time taken: $<t0+d> - <t0>$.
 solution:
-- Distance: $<v*d>$ m. Time: $<d>$ s.
-- $\frac{<v*d>}{<d>} = <v>$.
+- Distance covered: $<p+v*d> - <p> = <v*d>$ m.
+- Time taken: $<t0+d> - <t0> = <d>$ s.
+- For one second, share: $\frac{<v*d>}{<d>} = <v>$ m/s.
 
 rung: Between two points of a curve
 with: a = 1..2, b = 3
@@ -36,11 +39,12 @@ figure:
   line <-3*a> <a+3>
   point <a> <a*a> A
   point 3 9 B
-  height 350
+  height 285
 answer: <a+b>
 hint: Up: $9 - <a*a>$. Across: $3 - <a>$. Divide.
 solution:
-- $\frac{9 - <a*a>}{3 - <a>} = \frac{<9-a*a>}{<3-a>} = <a+3>$.
+- Up: $9 - <a*a> = <9-a*a>$. Across: $3 - <a> = <3-a>$.
+- For one step: $\frac{<9-a*a>}{<3-a>} = <a+3>$.
 
 rung: With f(a) and f(b)
 with: a = 1..4, d = 1..4, b = a+d
@@ -48,8 +52,10 @@ q: $f(x) = x^2$. Compute $\frac{f(<b>) - f(<a>)}{<b> - <a>}$.
 answer: <a+b>
 hint: First the heights: $f(<b>) = <b*b>$ and $f(<a>) = <a*a>$.
 solution:
-- $<b*b> - <a*a> = <b*b-a*a>$, $<b> - <a> = <d>$.
-- $\frac{<b*b-a*a>}{<d>} = <a+b>$.
+- The heights: $f(<b>) = <b> \times <b> = <b*b>$ and $f(<a>) = <a> \times <a> = <a*a>$.
+- Up, at the top: $<b*b> - <a*a> = <b*b-a*a>$.
+- Across, at the bottom: $<b> - <a> = <d>$.
+- For one step: $\frac{<b*b-a*a>}{<d>} = <a+b>$.
 
 == ladder step
 title: A smaller and smaller step
@@ -60,7 +66,9 @@ q: $f(x) = x^2$. You go from $<a>$ to $<a+1>$. How much does $f$ go up?
 answer: <2*a+1>
 hint: $<a+1>^2 - <a>^2$
 solution:
-- $<(a+1)^2> - <a*a> = <2*a+1>$, in a step of $1$: rate $<2*a+1>$.
+- Height at the start: $<a>^2 = <a*a>$. At the end: $<a+1>^2 = <(a+1)^2>$.
+- Up: $<(a+1)^2> - <a*a> = <2*a+1>$.
+- The step is $1$, so the rate is $<2*a+1> \div 1 = <2*a+1>$.
 
 rung: A step of 0.1
 with: a = 1..6
@@ -70,8 +78,9 @@ tolerance: 0.0005
 hint: The change is $<(a+0.1)^2-a*a>$.
 hint: Dividing by $0.1$ is multiplying by $10$.
 solution:
-- $<(a+0.1)^2> - <a*a> = <(a+0.1)^2-a*a>$.
-- $<(a+0.1)^2-a*a> \div 0.1 = <2*a+0.1>$.
+- The change: $<(a+0.1)^2> - <a*a> = <(a+0.1)^2-a*a>$. It is small, because the step is small.
+- We want the rate for a step of $1$, and $1$ holds $10$ steps of $0.1$: dividing by $0.1$ is multiplying by $10$.
+- $<(a+0.1)^2-a*a> \div 0.1 = <(a+0.1)^2-a*a> \times 10 = <2*a+0.1>$.
 
 rung: Which number do we approach?
 with: a = 1..9
@@ -79,7 +88,9 @@ q: With steps of $1$, $0.1$, $0.01$ the rates are $<2*a+1>$, $<2*a+0.1>$, $<2*a+
 answer: <2*a>
 hint: What will be left when the last bit has become tiny?
 solution:
-- They approach $<2*a>$. That is the derivative: $f'(<a>) = <2*a>$.
+- Each rate is $<2*a>$ plus a small bit: $1$, then $0.1$, then $0.01$.
+- The bit is always equal to the step: the shorter the step, the smaller it is.
+- The $<2*a>$ does not move, so we get close to $<2*a>$. That number has a name: $f'(<a>) = <2*a>$.
 
 rung: Call the step h
 with: a = 2..9

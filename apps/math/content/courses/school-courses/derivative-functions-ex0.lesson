@@ -14,7 +14,9 @@ q: $f(x) = <m>x + <b>$ is a line. What is its slope, $f'(x)$?
 answer: <m>
 hint: When $x$ goes up by $1$, how much does $<m>x + <b>$ go up?
 solution:
-- It goes up by $<m>$ each time. The $+<b>$ only lifts the line: it does not tilt it.
+- When $x$ moves by $1$, $<m>x$ grows by $<m>$, and $<b>$ does not change.
+- So the line rises by $<m>$ at each step, everywhere: $f'(x) = <m>$.
+- The $+<b>$ lifts the line, it does not tilt it.
 
 rung: The slope of x²
 with: a = 2..9
@@ -22,7 +24,8 @@ q: The slope of $x^2$ is $2x$. What is it at $x = <a>$?
 answer: <2*a>
 hint: Replace $x$ by $<a>$ in $2x$.
 solution:
-- $2 \times <a> = <2*a>$.
+- $2x$ means $2 \times x$. Put $<a>$ in place of $x$: $2 \times <a> = <2*a>$.
+- So on the curve, at $x = <a>$, we climb at a rate of $<2*a>$ for $1$.
 
 rung: A number in front
 with: k = 2..9
@@ -30,6 +33,8 @@ q: $f(x) = <k>x^2$, so $f'(x) = ?\,x$
 answer: <2*k>
 hint: $<k>$ stays in front, $x^2$ becomes $2x$.
 solution:
+- The curve is $<k>$ times higher than $x^2$ everywhere, so it climbs $<k>$ times faster.
+- The slope of $x^2$ is $2x$.
 - $<k> \times 2x = <2*k>x$.
 
 rung: The exponent comes down
@@ -38,8 +43,9 @@ q: $f(x) = <*k>x^<n>$, so $f'(x) = ?\,x^<n-1>$
 answer: <k*n>
 hint: The exponent $<n>$ comes to the front and goes down by one. It multiplies what is already there.
 solution:
-- $x^<n>$ gives $<n>x^<n-1>$.
-- $<k> \times <n> = <k*n>$.
+- The slope of $x^<n>$ is $<n>x^<n-1>$: the exponent goes in front, then drops by one.
+- The number in front still multiplies: $<k> \times <n>x^<n-1>$.
+- $<k> \times <n> = <k*n>$, so $f'(x) = <k*n>x^<n-1>$.
 
 == ladder sum
 title: Several terms
@@ -50,8 +56,9 @@ q: $f(x) = <a>x^2 + <b>x$, so $f'(x) = <2*a>x + ?$
 answer: <b>
 hint: $<a>x^2$ has given $<2*a>x$. Now $<b>x$: a line. What is its slope?
 solution:
-- $(<b>x)' = <b>$.
-- $f'(x) = <2*a>x + <b>$.
+- Term by term. $<a>x^2$ gives $<a> \times 2x = <2*a>x$.
+- $<b>x$ is a line: it rises by $<b>$ at each step, so its slope is $<b>$.
+- Add the slopes: $f'(x) = <2*a>x + <b>$.
 
 rung: A constant disappears
 with: a = 2..6, b = 2..9, c = 2..9, n = 1..4
@@ -59,8 +66,9 @@ q: $f(x) = <a>x^2 - <b>x + <c>$. Its slope is $f'(x) = <2*a>x - <b>$. Compute $f
 answer: <2*a*n-b>
 hint: Put $<n>$ in $<2*a>x - <b>$.
 solution:
-- $<2*a> \times <n> - <b> = <2*a*n-b>$.
-- The $+<c>$ gave nothing: a constant has a slope of $0$.
+- Put $<n>$ in place of $x$: $f'(<n>) = <2*a> \times <n> - <b>$.
+- $<2*a> \times <n> = <2*a*n>$, then $<2*a*n> - <b> = <2*a*n-b>$.
+- The $+<c>$ gave nothing: a constant does not move, its slope is $0$.
 
 rung: Both steps
 with: a = 1..5, b = 1..9, c = 1..9, n = 1..4
@@ -69,8 +77,9 @@ answer: <2*a*n+b>
 hint: First write $f'(x)$, term by term.
 hint: $f'(x) = <2*a>x + <b>$.
 solution:
-- $f'(x) = <2*a>x + <b>$.
-- $f'(<n>) = <2*a> \times <n> + <b> = <2*a*n+b>$.
+- Term by term: $<*a>x^2$ gives $<a> \times 2x = <2*a>x$, $<b>x$ gives $<b>$, and $-<c>$ gives $0$.
+- So $f'(x) = <2*a>x + <b>$.
+- Put $<n>$ in place of $x$: $<2*a> \times <n> + <b> = <2*a*n> + <b> = <2*a*n+b>$.
 
 rung: With a cube
 with: a = 1..3, b = 1..5, c = 1..9, n = 1..3
@@ -78,8 +87,10 @@ q: $f(x) = <*a>x^3 - <*b>x^2 + <c>$. Compute $f'(<n>)$.
 answer: <3*a*n*n-2*b*n>
 hint: $f'(x) = <3*a>x^2 - <2*b>x$.
 solution:
-- $f'(x) = <3*a>x^2 - <2*b>x$.
-- $f'(<n>) = <3*a> \times <n*n> - <2*b> \times <n> = <3*a*n*n-2*b*n>$.
+- $<*a>x^3$ gives $<a> \times 3x^2 = <3*a>x^2$. $-<*b>x^2$ gives $-<b> \times 2x = -<2*b>x$. $<c>$ gives $0$.
+- So $f'(x) = <3*a>x^2 - <2*b>x$.
+- Put $<n>$: $<3*a> \times <n>^2 = <3*a> \times <n*n> = <3*a*n*n>$, and $<2*b> \times <n> = <2*b*n>$.
+- $<3*a*n*n> - <2*b*n> = <3*a*n*n-2*b*n>$.
 
 == ladder block
 title: The square of a block
@@ -90,7 +101,9 @@ q: The block is $u = <b> <+s*a>x$. When $x$ goes up by $1$, how much does the bl
 answer: <s*a>
 hint: $<b>$ does not move. Only $<s*a>x$ does.
 solution:
-- $u' = <s*a>$.
+- The $<b>$ is fixed: it does not change when $x$ moves.
+- $<s*a>x$ changes by $<s*a>$ each time $x$ moves by $1$.
+- So $u' = 0 <+s*a> = <s*a>$: it is the slope of the block.
 
 rung: Twice the block, times its speed
 with: a = 2..6, b = 1..9
@@ -98,7 +111,9 @@ q: $f(x) = (<a>x + <b>)^2$, so $f'(x) = 2 \times (<a>x + <b>) \times ?$
 answer: <a>
 hint: The missing number is the speed of the block, $u'$.
 solution:
-- The block $<a>x + <b>$ moves $<a>$ times as fast as $x$: $u' = <a>$.
+- The slope of $u^2$ is $2 \times u$ when the block $u$ moves by $1$.
+- But here, when $x$ moves by $1$, the block $<a>x + <b>$ moves by $<a>$: $u' = <a>$.
+- Everything goes $<a>$ times faster: $f'(x) = 2 \times (<a>x + <b>) \times <a>$.
 
 rung: Group the numbers
 with: a = 2..6, b = 1..9, s = 1 | -1
@@ -106,8 +121,10 @@ q: $f(x) = (<b> <+s*a>x)^2$, so $f'(x) = ? \times (<b> <+s*a>x)$
 answer: <2*s*a>
 hint: $2 \times u'$, with $u' = <s*a>$.
 solution:
-- $2 \times <~s*a> = <2*s*a>$.
-- $f'(x) = <2*s*a>(<b> <+s*a>x)$.
+- The rule: $2 \times$ the block $\times$ its speed. The speed of the block is $u' = <s*a>$.
+- $f'(x) = 2 \times (<b> <+s*a>x) \times <~s*a>$.
+- Group the two numbers: $2 \times <~s*a> = <2*s*a>$.
+- So $f'(x) = <2*s*a>(<b> <+s*a>x)$.
 
 rung: At a point
 with: a = 2..4, b = 1..9, n = 1..3, b != a*n
@@ -116,5 +133,6 @@ answer: <-2*a*(b-a*n)>
 hint: At $x = <n>$ the block is worth $<b> - <a*n> = <b-a*n>$.
 hint: $f'(x) = 2 \times (<b> - <a>x) \times (-<a>)$.
 solution:
-- $f'(x) = -<2*a>(<b> - <a>x)$.
+- The speed of the block: $u' = -<a>$. So $f'(x) = 2 \times (<b> - <a>x) \times (-<a>) = -<2*a>(<b> - <a>x)$.
+- The block at $x = <n>$: $<b> - <a> \times <n> = <b> - <a*n> = <b-a*n>$.
 - $f'(<n>) = -<2*a> \times <~b-a*n> = <-2*a*(b-a*n)>$.

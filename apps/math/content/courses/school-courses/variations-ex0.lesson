@@ -23,8 +23,8 @@ q: $f'(x) = 2x - <2*h>$. Compute $f'(<n>)$, then think: is the curve going up th
 answer: <2*n-2*h>
 hint: $2 \times <n> - <2*h>$
 solution:
-- $2 \times <n> - <2*h> = <2*n-2*h>$.
-- Positive: it goes up. Negative: it goes down.
+- Put $<n>$ in place of $x$: $2 \times <n> - <2*h> = <2*n> - <2*h> = <2*n-2*h>$.
+- $f'(<n>)$ is the slope at $x = <n>$. Positive, the curve goes up here. Negative, it goes down.
 
 rung: Which side?
 with: h = 2..6, a = 2..4
@@ -32,8 +32,9 @@ q: $f'(x) = <a>x - <a*h>$. The curve goes down, then up. At which $x$ does it tu
 answer: <h>
 hint: It turns where the slope is $0$: $<a>x - <a*h> = 0$.
 solution:
-- $<a>x = <a*h>$.
-- $x = <h>$.
+- Between going down (negative slope) and going up (positive slope), the slope goes through $0$: $<a>x - <a*h> = 0$.
+- Add $<a*h>$ on both sides: $<a>x = <a*h>$.
+- Divide by $<a>$: $x = <a*h> \div <a> = <h>$.
 
 == ladder minimum
 title: Finding the lowest point
@@ -58,8 +59,9 @@ q: $f(x) = x^2 - <2*h>x$ and $f'(x) = 2x - <2*h>$. Where is the minimum?
 answer: <h>
 hint: Solve $2x - <2*h> = 0$.
 solution:
-- $2x = <2*h>$.
-- $x = <h>$.
+- At the bottom of the bowl the ground is flat: the slope is $0$. So $2x - <2*h> = 0$.
+- Add $<2*h>$ on both sides: $2x = <2*h>$.
+- Divide by $2$: $x = <2*h> \div 2 = <h>$.
 
 rung: Find the slope yourself
 with: a = 1..4, h = 1..6, c = 1..9
@@ -68,9 +70,10 @@ answer: <h>
 hint: First $f'(x)$, term by term.
 hint: $f'(x) = <2*a>x - <2*a*h> = 0$.
 solution:
-- $f'(x) = <2*a>x - <2*a*h>$.
-- $<2*a>x = <2*a*h>$.
-- $x = <h>$.
+- The slope, term by term: $<*a>x^2$ gives $<2*a>x$, $-<2*a*h>x$ gives $-<2*a*h>$, $<c>$ gives $0$.
+- At the bottom, the slope is zero: $<2*a>x - <2*a*h> = 0$.
+- Add $<2*a*h>$ on both sides: $<2*a>x = <2*a*h>$.
+- Divide by $<2*a>$: $x = <2*a*h> \div <2*a> = <h>$.
 
 rung: How low does it go?
 with: h = 1..5, c = 1..9, m = c-h*h
@@ -78,8 +81,9 @@ q: $f(x) = x^2 - <2*h>x + <c>$ is lowest at $x = <h>$. How high is it there?
 answer: <m>
 hint: Put $<h>$ in $f$, not in $f'$.
 solution:
-- $<h>^2 - <2*h> \times <h> + <c>$
-- $= <h*h> - <2*h*h> + <c> = <m>$.
+- The height is $f$ (and $f'$ gives the slope). Put $<h>$ in place of $x$: $<h>^2 - <2*h> \times <h> + <c>$.
+- $<h>^2 = <h*h>$ and $<2*h> \times <h> = <2*h*h>$.
+- $<h*h> - <2*h*h> = <-h*h>$, then $<-h*h> + <c> = <m>$.
 
 rung: The square of a block
 with: a = 2..5, h = 1..6, b = a*h
@@ -87,6 +91,7 @@ q: Where is the minimum of $f(x) = (<b> - <a>x)^2$?
 answer: <h>
 hint: A square is never below $0$. When is the block worth $0$?
 solution:
-- $<b> - <a>x = 0$.
-- $x = <b> \div <a> = <h>$.
-- With the slope: $-<2*a>(<b> - <a>x) = 0$ says the same thing.
+- A square never goes below $0$: the lowest is when the block is $0$, $<b> - <a>x = 0$.
+- Add $<a>x$ on both sides: $<b> = <a>x$.
+- Divide by $<a>$: $x = <b> \div <a> = <h>$.
+- With the slope: $-<2*a>(<b> - <a>x) = 0$ gives the same zero bracket.

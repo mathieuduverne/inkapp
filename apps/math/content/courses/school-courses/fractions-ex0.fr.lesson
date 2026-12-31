@@ -64,8 +64,10 @@ q: $\frac{<a>}{<b>} - \frac{<c>}{<d>} = ?$ (la réponse peut être négative)
 answer: <a*d-c*b:b*d>
 hint: Exactement comme avant : $<b*d>$ en bas des deux, puis soustrais les hauts.
 solution:
-- $\frac{<a>}{<b>} = \frac{<a*d>}{<b*d>}$, $\frac{<c>}{<d>} = \frac{<c*b>}{<b*d>}$.
-- $\frac{<a*d>}{<b*d>} - \frac{<c*b>}{<b*d>} = \frac{<a*d-c*b>}{<b*d>}$.
+- Il faut des parts de même taille : $<b> \times <d> = <b*d>$ en bas des deux.
+- $\frac{<a>}{<b>} = \frac{<a> \times <d>}{<b> \times <d>} = \frac{<a*d>}{<b*d>}$.
+- $\frac{<c>}{<d>} = \frac{<c> \times <b>}{<d> \times <b>} = \frac{<c*b>}{<b*d>}$.
+- On soustrait les hauts : $<a*d> - <c*b> = <a*d-c*b>$. Réponse : $\frac{<a*d-c*b>}{<b*d>}$.
 
 == ladder times
 title: Une fraction de quelque chose
@@ -79,7 +81,9 @@ figure:
 answer: <k>
 hint: Partage $<n>$ en $<d>$ parts égales.
 solution:
-- $<n> \div <d> = <k>$.
+- $\frac{1}{<d>}$ veut dire : couper en $<d>$ parts égales et en prendre une.
+- Une part : $<n> \div <d> = <k>$.
+- Vérifie : $<d>$ parts de $<k>$ font bien $<d> \times <k> = <n>$.
 
 rung: Plusieurs parts
 with: d = 3 | 4 | 5, a = 2..4, a < d, k = 2..9, n = d*k
@@ -99,7 +103,9 @@ q: $\frac{<a>}{<b>} \times \frac{<c>}{<d>} = ?$
 answer: <a*c>/<b*d>
 hint: Pas besoin du même bas : haut fois haut, bas fois bas.
 solution:
-- $\frac{<a> \times <c>}{<b> \times <d>} = \frac{<a*c>}{<b*d>}$.
+- On coupe chacune des $<b>$ parts en $<d>$ : cela fait $<b> \times <d> = <b*d>$ petites parts en tout.
+- On en garde $<a> \times <c> = <a*c>$.
+- Donc $\frac{<a> \times <c>}{<b> \times <d>} = \frac{<a*c>}{<b*d>}$.
 
 rung: Diviser par une fraction
 with: n = 2..6, d = 2..6
@@ -116,7 +122,9 @@ q: $\frac{<a>}{<b>} \div \frac{<c>}{<d>} = ?$
 answer: <a*d:b*c>
 hint: Garde la première, retourne la seconde : $\frac{<a>}{<b>} \times \frac{<d>}{<c>}$.
 solution:
-- $\frac{<a>}{<b>} \times \frac{<d>}{<c>} = \frac{<a*d>}{<b*c>}$.
+- Diviser par $\frac{1}{<d>}$, c'est multiplier par $<d>$ (palier précédent). Des parts $<c>$ fois plus grandes rentrent $<c>$ fois moins : on divise aussi par $<c>$.
+- Fois $<d>$ et divisé par $<c>$, c'est fois $\frac{<d>}{<c>}$ : la seconde est retournée.
+- $\frac{<a>}{<b>} \times \frac{<d>}{<c>} = \frac{<a> \times <d>}{<b> \times <c>} = \frac{<a*d>}{<b*c>}$.
 - Forme la plus simple : $<a*d:b*c>$.
 
 == ladder percent
@@ -131,6 +139,7 @@ figure:
 answer: <k>
 hint: $10\,\%$, c'est une part sur dix : divise par $10$.
 solution:
+- $10\,\%$, c'est $10$ sur $100$, donc $1$ part sur $10$.
 - $<n> \div 10 = <k>$.
 
 rung: Le double, le triple
@@ -142,8 +151,8 @@ figure:
 answer: <p*k>
 hint: Pars de $10\,\%$, puis prends-le $<p>$ fois.
 solution:
-- $10\,\% : \; <k>$.
-- $<10*p>\,\% : \; <p> \times <k> = <p*k>$.
+- $10\,\%$, c'est une part sur dix : $<n> \div 10 = <k>$.
+- $<10*p>\,\%$, c'est $<p>$ fois $10\,\%$ : $<p> \times <k> = <p*k>$.
 
 rung: La moitié de dix
 with: p = 1 | 2 | 3, k = 2..10, n = 20*k
@@ -154,8 +163,10 @@ figure:
 answer: <2*k*p+k>
 hint: $10\,\%$ font $<2*k>$, donc $5\,\%$ en font la moitié.
 solution:
-- $10\,\% : \; <2*k>$. $\quad 5\,\% : \; <k>$.
-- $<10*p+5>\,\%$, c'est $<p>$ fois $10\,\%$ plus $5\,\%$ : $<2*k*p> + <k> = <2*k*p+k>$.
+- $10\,\%$ : $<n> \div 10 = <2*k>$.
+- $5\,\%$, c'est la moitié : $<2*k> \div 2 = <k>$.
+- $<10*p>\,\%$, c'est $<p>$ fois $10\,\%$ : $<p> \times <2*k> = <2*k*p>$.
+- On ajoute les $5\,\%$ : $<2*k*p> + <k> = <2*k*p+k>$.
 
 rung: Un nouveau prix
 with: p = 1 | 2 | 3, k = 3..12, n = 10*k, s = 1 | -1
@@ -163,8 +174,9 @@ q: Un prix de $<n>$ euros change de $<+10*s*p>\,\%$. Quel est le nouveau prix ?
 answer: <n+s*p*k>
 hint: Cherche d'abord $<10*p>\,\%$ de $<n>$. Puis ajoute si le prix monte, retire s'il baisse.
 solution:
-- $<10*p>\,\%$ de $<n>$ font $<p*k>$.
-- $<n> <+s*p*k> = <n+s*p*k>$.
+- $10\,\%$ de $<n>$ font $<n> \div 10 = <k>$.
+- $<10*p>\,\%$ font $<p> \times <k> = <p*k>$ : c'est le changement, pas encore le prix.
+- Le nouveau prix : $<n> <+s*p*k> = <n+s*p*k>$.
 
 rung: En une seule multiplication
 with: p = 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40, s = 1 | -1
@@ -172,8 +184,9 @@ q: Par quel nombre multiplie-t-on un prix qui change de $<+s*p>\,\%$ ?
 answer: <1+s*p/100>
 hint: Le prix entier, c'est $100\,\%$. À la fin il en reste $<100+s*p>\,\%$.
 solution:
-- $100\,\% <+s*p>\,\% = <100+s*p>\,\%$.
-- $<100+s*p>\,\% = \frac{<100+s*p>}{100} = <1+s*p/100>$.
+- L'ancien prix, c'est $100\,\%$. Après le changement : $100\,\% <+s*p>\,\% = <100+s*p>\,\%$ de l'ancien.
+- « Pour cent » veut dire divisé par $100$ : $\frac{<100+s*p>}{100} = <1+s*p/100>$.
+- Vérifie avec un prix de $100$ euros : $100 \times <1+s*p/100> = <100+s*p>$.
 
 == ladder proportion
 title: Trouve le prix d'un seul
@@ -184,6 +197,7 @@ q: Un cahier coûte $<u>$ euros. Combien pour $<n>$ ?
 answer: <u*n>
 hint: Ajoute $<u>$ euros, $<n>$ fois.
 solution:
+- Chaque cahier ajoute $<u>$ euros, et il y en a $<n>$.
 - $<n> \times <u> = <u*n>$.
 
 rung: De plusieurs à un seul
@@ -195,7 +209,9 @@ figure:
 answer: <u>
 hint: Partage $<u*n>$ en $<n>$ parts égales.
 solution:
+- Les $<n>$ cahiers ont le même prix : on partage $<u*n>$ en $<n>$ parts égales.
 - $<u*n> \div <n> = <u>$.
+- Vérifie : $<n> \times <u> = <u*n>$.
 
 rung: En passant par un seul
 with: u = 2..9, n = 2..6, m = 3..9, m != n
@@ -204,6 +220,7 @@ answer: <u*m>
 hint: Cherche d'abord le prix d'un seul.
 hint: Un seul coûte $<u*n> \div <n> = <u>$ euros.
 solution:
+- On passe par le prix d'un seul, car on sait ensuite en compter autant qu'on veut.
 - Un seul : $<u*n> \div <n> = <u>$.
 - $<m>$ cahiers : $<m> \times <u> = <u*m>$.
 
@@ -213,8 +230,9 @@ q: $<n>$ litres de jus coûtent $<u*n>$ euros. Combien pour $<m>$ litres ?
 answer: <u*m>
 hint: Même chemin : le prix d'un litre, puis de $<m>$.
 solution:
-- $<u*n> \div <n> = <u>$.
-- $<m> \times <u> = <u*m>$.
+- Le prix d'un litre : $<u*n> \div <n> = <u>$.
+- Le prix de $<m>$ litres : $<m> \times <u> = <u*m>$.
+- Vérifie avec l'énoncé : $<n> \times <u> = <u*n>$.
 
 rung: Écrit avec des fractions
 with: a = 2..9, b = 2..6, k = 2..6, a != b
@@ -222,5 +240,6 @@ q: $\frac{x}{<b*k>} = \frac{<a>}{<b>}$. Combien vaut $x$ ?
 answer: <a*k>
 hint: Par combien a-t-on multiplié $<b>$ pour obtenir $<b*k>$ ?
 solution:
-- $<b> \times <k> = <b*k>$.
-- Le haut est aussi multiplié par $<k>$ : $x = <a> \times <k> = <a*k>$.
+- Pour passer de $<b>$ à $<b*k>$, on a multiplié par $<b*k> \div <b> = <k>$.
+- Une fraction garde sa valeur si on multiplie le haut par le même nombre : $x = <a> \times <k> = <a*k>$.
+- Vérifie : $\frac{<a*k>}{<b*k>} = \frac{<a> \times <k>}{<b> \times <k>} = \frac{<a>}{<b>}$.

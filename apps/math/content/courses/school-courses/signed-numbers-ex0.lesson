@@ -49,7 +49,8 @@ q: $<a> - (-<b>) = ?$
 answer: <a+b>
 hint: Someone cancels a debt of $<b>$ euros. Are you richer or poorer?
 solution:
-- Taking away $-<b>$ is adding $<b>$.
+- A debt of $<b>$ euros is taken away from you: you are $<b>$ euros richer.
+- So $- (-<b>)$ becomes $+ <b>$.
 - $<a> + <b> = <a+b>$.
 
 rung: All together
@@ -81,8 +82,9 @@ q: $(-<a>) \times (-<b>) = ?$
 answer: <a*b>
 hint: Two minus signs cancel each other.
 solution:
-- The sign: minus times minus gives plus.
 - The size: $<a> \times <b> = <a*b>$.
+- The sign: $<a> \times (-<b>) = <-a*b>$, that is $<a>$ debts. With $-<a>$ we **take away** those $<a>$ debts, so we gain.
+- Minus times minus gives plus: $<a*b>$.
 
 rung: Count the minus signs
 with: a = 2..4, b = 2..4, c = 2..4, k = 1 | -1
@@ -90,8 +92,9 @@ q: $(-<a>) \times (-<b>) \times <~k*c> = ?$
 answer: <a*b*k*c>
 hint: Do the first two only: $(-<a>) \times (-<b>) = <a*b>$.
 solution:
-- $(-<a>) \times (-<b>) = <a*b>$.
-- $<a*b> \times <~k*c> = <a*b*k*c>$.
+- Two at a time, from left to right.
+- $(-<a>) \times (-<b>) = <a*b>$: two minus signs give plus.
+- $<a*b> \times <~k*c> = <a*b*k*c>$. Two minus signs: plus. Three: minus.
 
 rung: Dividing
 with: b = 2..9, q = 2..9, k = 1 | -1
@@ -100,7 +103,8 @@ answer: <-q*k>
 hint: Same sign rule as for $\times$. First the size: $<b*q> \div <b>$.
 solution:
 - The size: $<b*q> \div <b> = <q>$.
-- The sign: same signs give plus, different signs give minus. The answer is $<-q*k>$.
+- The sign: same signs, plus; different signs, minus. So $<-q*k>$.
+- Check by multiplying: $<~-q*k> \times <~k*b> = <-b*q>$.
 
 == ladder order
 title: Which operation first?
@@ -119,6 +123,7 @@ q: $<a> + <b> \times <c> = ?$
 answer: <a+b*c>
 hint: First $<b> \times <c>$.
 solution:
+- $<b> \times <c>$ is one group: $<b>$ packs of $<c>$. We count it first.
 - $<b> \times <c> = <b*c>$.
 - $<a> + <b*c> = <a+b*c>$.
 
@@ -138,6 +143,7 @@ answer: <a-b*(c-d)>
 hint: The bracket first: $<c> - <d> = <c-d>$.
 hint: Then $<b> \times (<c-d>) = <b*(c-d)>$.
 solution:
-- The bracket: $<c> - <d> = <c-d>$.
-- The product: $<b> \times (<c-d>) = <b*(c-d)>$.
-- $<a> - (<b*(c-d)>) = <a> + <b*(d-c)> = <a-b*(c-d)>$.
+- The bracket first: $<c> - <d> = <c-d>$.
+- Then the product: $<b> \times (<c-d>) = <b*(c-d)>$.
+- What is left is $<a> - (<b*(c-d)>)$. Taking away a negative number is adding: $<a> + <b*(d-c)>$.
+- $<a> + <b*(d-c)> = <a-b*(c-d)>$.
