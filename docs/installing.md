@@ -39,6 +39,8 @@ If the folder is ever lost, `git checkout 1a75734 && make package` rebuilds that
 
 ## Using it
 
+inkapp and its apps are in English at first. For French, open **Settings** at the top of the list and tap **Français**.
+
 The scratch paper works like the Kobo Advanced Notebook:
 
 - **Pen**: tap the pen button again to open its menu: ballpoint, fountain pen, calligraphy, brush or highlighter, five sizes, and the notebook's colours (shown in colour on the Libra Colour). The app remembers your choice.

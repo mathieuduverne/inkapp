@@ -34,8 +34,7 @@ check)
 	[ -f "$FAKE/offline" ] && echo "fail wifi" > "$RUN/check" && exit 1
 	cp "$FAKE/store.txt" "$ADDS/inkapp/sync/data/store.txt" ;;
 send)
-	[ -f "$FAKE/models" ] && echo "models 45" > "$RUN/send" && exec sleep 4
-	echo "ok 12 new" > "$RUN/send"; exit ;;
+	echo "ok 12" > "$RUN/send"; exit ;;
 get)
 	mkdir -p "$UPD/part" && echo "$VERSION 1000 x" > "$UPD/part/package"
 	if [ ! -f "$FAKE/fast" ]; then
@@ -96,10 +95,6 @@ MATHLAB='tap 600 1140' HANDWRITING='tap 600 1020' INKAPP='tap 600 780' MAIN='tap
 # opening it only looks for versions; the notes leave on a tap
 run 'shot sync-1-main\ntap 1000 300\nwait 1\nshot sync-2-sent\n'
 calls "check;inkapp;send;inkapp;"
-touch "$TMP/models"
-run 'tap 1000 300\nshot sync-2-models\n'
-rm "$TMP/models"
-calls "check;inkapp;send;inkapp;"
 # the newest Math Lab needs a newer inkapp: it cannot be downloaded, the one before can
 run "$MATHLAB\nshot sync-3-too-old\n$MAIN\n"
 calls "check;inkapp;"
@@ -136,6 +131,13 @@ touch "$TMP/offline"
 run 'shot sync-9-no-wifi\n'
 run "$INKAPP\n$VERSIONS\nshot sync-9-versions\ntap 632 1580\nwait 1000\n"
 [ "$(cat "$APP/version.txt")" = v0.4.0 ] || bad "did not go back"
+
+# more packages than lines one can tap: a second page
+cp "$TMP/store.txt" "$TMP/few.txt" && rm "$TMP/offline" && : > "$TMP/calls"
+for I in a b c d e f g h; do printf '@ more-%s\nname=More %s\nabout=One more\n= v0.1.0 2026-12-30 1100352 v0.4.0\n* First\n' $I $I; done >> "$TMP/store.txt"
+run 'shot sync-10-pages\ntap 797 1618\nshot sync-10-page-2\ntap 600 770\nshot sync-10-more\ntap 632 1320\nwait 1000\n'
+grep -q "^get more" "$TMP/calls" || bad "nothing opens on the second page"
+mv "$TMP/few.txt" "$TMP/store.txt"
 
 # The first starts after an update (trial.sh), with the real helper
 (cd apps/sync/helper && ${GO:-go} build -o "$TMP/helper" .)

@@ -1,0 +1,4 @@
+name=Hello
+icon=☺
+about=A button that counts: the smallest app
+core=v0.4.0

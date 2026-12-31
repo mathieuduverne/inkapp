@@ -53,8 +53,9 @@ mkdir -p "$A/sync/data" && touch "$A/sync/sync.sh"
 printf '@ inkapp\nname=inkapp\n= v0.4.0 2026-12-26 1 -\n@ chess\nname=Chess\nname-fr=Échecs\n= v0.5.0 2026-12-26 1 -\n= v0.4.0 2026-12-26 1 -\n@ other\nname=Other\n= v0.9.0 2026-12-26 1 -\n' > "$A/sync/data/store.txt"
 printf 'shot launcher-02-sync\ntap 632 1570\n' > "$TMP/sync.txt"
 [ "$(launch --sim "$TMP/sync.txt")" = "sync/sync.sh" ] || { echo "launcher: Sync does not start"; exit 1; }
-# without a choice, the language of the Kobo; then the settings, saved as they are tapped, read again by the next start
+# "As the Kobo" on a Kobo in French; then the settings, saved as they are tapped, read again by the next start
 mkdir -p "$TMP/.kobo/Kobo" && printf '[ApplicationPreferences]\nCurrentLocale=fr_FR\n' > "$TMP/.kobo/Kobo/Kobo eReader.conf"
+echo 'lang auto' > "$D/settings.txt"
 launch --sim tests/sim/settings.txt || true
 [ "$(cat "$D/settings.txt")" = "$(printf 'lang fr\nlang-mathlab en\nlang-writing fr\npaper squares\nfinger never\nshapes off\ncleaning rarely')" ] || { cat "$D/settings.txt"; echo "launcher: settings not saved"; exit 1; }
 [ "$(grep -o "app(s), in .*" "$TMP/launcher.log" | uniq | cut -d' ' -f3 | tr '\n' ' ')" = "fr en fr " ] || { cat "$TMP/launcher.log"; echo "launcher: not in the language chosen"; exit 1; }
@@ -62,7 +63,17 @@ launch --sim "$TMP/close.txt" || true
 grep -q "in fr" "$TMP/launcher.log" || { echo "launcher: language not kept"; exit 1; }
 printf 'tap 980 75\ntap 1059 74\nshot launcher-07-reset\ntap 75 75\nshot launcher-08-list\n' > "$TMP/reset.txt"
 launch --sim "$TMP/reset.txt" || true
-[ ! -s "$D/settings.txt" ] || { cat "$D/settings.txt"; echo "launcher: settings not reset"; exit 1; }
+[ "$(cat "$D/settings.txt")" = "lang en" ] || { cat "$D/settings.txt"; echo "launcher: settings not reset"; exit 1; }
+# without a choice, English, also on a Kobo in French, and written down for the older apps
+rm "$D/settings.txt"
+launch --sim "$TMP/close.txt" || true
+grep -q "in en" "$TMP/launcher.log" && [ "$(cat "$D/settings.txt")" = "lang en" ] || { cat "$TMP/launcher.log"; echo "launcher: not in English at first"; exit 1; }
+# more apps than the screen holds: a second page, by its arrow and by the page button
+for I in 1 2 3 4 5 6; do mkdir -p "$A/more$I" && echo "name=More $I" > "$A/more$I/app.txt" && echo v0.1.0 > "$A/more$I/version.txt" && touch "$A/more$I/more$I.sh"; done
+printf 'shot launcher-09-pages\ntap 797 1399\nshot launcher-10-page-2\ntap 632 295\n' > "$TMP/pages.txt"
+[ "$(launch --sim "$TMP/pages.txt")" = "$A/more3/more3.sh" ] || { cat "$TMP/launcher.log"; echo "launcher: the second page does not start its app"; exit 1; }
+printf 'next\nnext\nnext\nprev\ntap 632 295\n' > "$TMP/pages.txt"
+[ "$(launch --sim "$TMP/pages.txt")" = "$A/more3/more3.sh" ] || { echo "launcher: the page buttons do not turn the list"; exit 1; }
 # nothing installed: says where apps come from
 mkdir -p "$TMP/empty/inkapp" && ln -sfn "$(pwd)/core/assets/fonts" "$TMP/empty/inkapp/fonts"
 printf 'shot launcher-05-empty\ntap 1185 75\n' > "$TMP/empty.txt"

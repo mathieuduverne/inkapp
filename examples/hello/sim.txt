@@ -1,0 +1,7 @@
+# What "make shot APP=hello" does: three taps, a picture, and the cross.
+shot 1-start
+tap 632 370
+tap 632 370
+tap 632 370
+shot 2-tapped
+tap 1185 75

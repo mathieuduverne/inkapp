@@ -7,7 +7,6 @@ FOLDER holds what README.md lists: BRUSH.zip, ondb/strokes.npy and sentences.txt
 fonts/, and scans/NAME-*.parquet with NAME one of rimes, iam, belfort, vn, catmus (and their tests, test-NAME-*.parquet).
 """
 import html
-import importlib.util
 import io
 import multiprocessing
 import pathlib
@@ -22,6 +21,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "executorch")]
 import pyarrow.parquet as pq
 from PIL import Image
 
+import app
 import hand
 import scan
 from convert_line import ALPHABET
@@ -31,10 +31,6 @@ KEPT = range(0, 170, 9)      # the writers of BRUSH kept for the tests
 TIMES = {"rimes": 4, "iam": 4, "belfort": 1, "vn": 2, "catmus": 1}
 PLAIN = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "\u202f": " ", "\xa0": " ", "´": "'", "`": "'"})
 SETS = {}
-
-spec = importlib.util.spec_from_file_location("personal", HERE.parent / "personal" / "train.py")
-personal = importlib.util.module_from_spec(spec)  # its picture() is the C code of the app
-spec.loader.exec_module(personal)
 
 
 def tidy(text):
@@ -54,7 +50,7 @@ def png(picture):
 
 
 def drawn(strokes):
-    return personal.picture(strokes)[:, :-80]  # the grey end is put back when training
+    return app.picture(strokes)[:, :-80]  # the grey end is put back when training
 
 
 def rows(path):

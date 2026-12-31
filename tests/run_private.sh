@@ -8,7 +8,7 @@ LIST=$(mktemp)
 trap 'rm -f "$LIST"' EXIT
 git ls-files --cached --others --exclude-standard > "$LIST"
 BAD=0
-# what the apps write on a Kobo, and what tools/personal makes from it
+# what the apps write on a Kobo, and what is trained on it
 NAMES='\.(ink|rec|log|sqlite|nebo)$|(^|/)(data|mine|sessions)/|(^|/)(attempts|progress|mastery)\.(txt|log)$|(^|/)config\.txt$|(^|/)\.env'
 grep -E "$NAMES" "$LIST" && { echo "private: these files are somebody's notes, logs or keys"; BAD=1; }
 # keys of GitHub, Hugging Face, Kaggle and SSH; Kobo serial numbers; home folders; network addresses of a device

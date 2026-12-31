@@ -72,8 +72,8 @@ An AI assistant can do this reading with you, and propose the changes: give it a
 | An interactive problem | `apps/math/src/lab/`: [architecture.md](architecture.md#interactive-exercises) |
 | The screens of Math Lab | `apps/math/src/app/` |
 | The pens, the lasso, the pages | `core/src/paper/`, `core/src/ink/`, for every app |
-| Your handwriting is misread | Below |
-| Something no app does | A new app: the [minimal app](../README.md#a-minimal-app), and [what a package needs](sync.md#publishing-a-version) |
+| Your handwriting is misread | The networks, the same for everyone: [model.md](model.md) |
+| Something no app does | A new app: [your-app.md](your-app.md) |
 
 ```bash
 make check
@@ -91,8 +91,6 @@ draws every card in `build/preview/`, so that you see the change without a Kobo.
 make -j4 test
 ```
 
-**When it is your hand that is misread**, no code will help: the networks learnt from other people. [tools/personal](../tools/personal/README.md) teaches them yours, from the very pages Sync has sent. The new models go in the private repository, in `training/models/`, and Sync brings them to the Kobo. They never go in the fork.
-
 ## 4. Put it on the Kobo
 
 1. Say what is new in `releases/`, in a file with a new version: `releases/mathlab-v0.4.1.md` for Math Lab, `releases/v0.4.1.md` for inkapp itself. Copy the last one for its shape. Only the apps you changed need one.
@@ -108,7 +106,7 @@ If it could serve others, open a pull request from a branch with that change alo
 
 ## What must stay private
 
-- **Your pages, logs, answers and models**: in the private repository only. `.gitignore` cannot guess where you put them, so keep the two clones in different folders and look at `git status` before a commit.
+- **Your pages, logs and answers**: in the private repository only. `.gitignore` cannot guess where you put them, so keep the two clones in different folders and look at `git status` before a commit.
 - **The token**: on the Kobo only. It opens your notes to whoever has it. If the Kobo is lost, delete it on GitHub.
 - **The system trace** (`.adds/inkapp-trace`): it names the books you open. Sync never sends it.
 - In a pull request or an issue, describe the problem in words, or write a fresh page that shows it.

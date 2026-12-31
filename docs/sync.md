@@ -2,7 +2,7 @@
 
 Over Wi-Fi, and only when you tap:
 
-- **My notes**: your notes, answers, progress and the apps' logs go to a **private** GitHub repository of yours. The same tap fetches the models trained on your own handwriting, if there are any.
+- **My notes**: your notes, answers, progress and the apps' logs go to a **private** GitHub repository of yours.
 - **Apps**: choose the apps you want. Each has its own version: see what a new one changes, download it, install it when you want, go back to an older one, or remove the app.
 
 Opening Sync only looks up what is published. Without a key, nothing can be sent and the updates still work.
@@ -50,17 +50,7 @@ To read the notes, turn them into pictures:
 tools/ink2svg.py build/notes path/to/private-repository/mathlab/ink
 ```
 
-`ideas/slope/2-p1.svg` is page 1 of what was written under card `2` of the lesson `slope`. The ink files keep the pen's points and pressure, so they can also serve as training data later.
-
-## Your handwriting models
-
-Models trained on your hand ([tools/personal](../tools/personal/README.md)) go in the folder `training/models/` of the private repository, on its main branch: `math.seq`, `math.pte`, `reader.pte`. After sending the notes, Sync makes `.adds/inkapp/handwriting/mine/` the same as that folder:
-
-- only files that changed are downloaded, and checked against the name git gives to their content;
-- they are used together, once all have arrived, the next time Math Lab opens;
-- a model removed from the folder is removed from the Kobo, and Math Lab goes back to the general one. If the folder does not exist, nothing is touched.
-
-They never go through a release: the releases are public.
+`ideas/slope/2-p1.svg` is page 1 of what was written under card `2` of the lesson `slope`. The ink files keep the pen's points and pressure.
 
 ## Packages
 
@@ -101,10 +91,10 @@ An update needs about five times the size of the package in free space. `handwri
 
 ## Publishing a version
 
-1. Write what is new for the reader in `releases/TAG.md`, under `## English` and `## Français`: short lines, one per change. The tag is `v0.4.0` for inkapp itself and `chess-v0.4.0` for an app. An app that uses something new of inkapp asks for it with `core=` in its `app.txt`.
+1. Write what is new for the reader in `releases/TAG.md`, under `## English` and, for an app that speaks French, `## Français`: short lines, one per change. The tag is `v0.4.0` for inkapp itself and `chess-v0.4.0` for an app. An app that uses something new of inkapp asks for it with `core=` in its `app.txt`.
 2. On GitHub, open **Actions > release > Run workflow**. It tests and builds what is on `main`, then publishes the newest version of each package in `releases/` that is not out yet (`tools/unpublished.sh` lists them). There is nothing to type.
 
-A new app needs a folder with the files above, a target `package-ID` in the `Makefile`, its id in `PACKAGES`, and its notes. The ids `sync`, `fonts` and `data` are taken.
+A new app needs its folder in `apps/` and its notes, nothing else: [your-app.md](your-app.md). The ids `sync`, `fonts` and `data` are taken.
 
 To follow another repository, such as your fork, add `app=your-name/inkapp` to `config.txt` on the Kobo. [improve.md](improve.md) goes through the whole way.
 

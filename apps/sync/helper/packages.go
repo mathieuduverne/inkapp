@@ -94,7 +94,7 @@ func target(id, name string) string {
 }
 
 // keeps tells what is the owner's in the folder of a package: what the app
-// saved, and the models trained on their own hand.
+// saved, and what they put in mine/.
 func keeps(in string) bool {
 	parts := strings.Split(in, "/")
 	return slices.Contains(parts, "data") || slices.Contains(parts, "mine")
