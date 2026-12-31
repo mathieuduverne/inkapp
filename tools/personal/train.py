@@ -203,11 +203,13 @@ def others(n, r):
     return [(unpack(png), text) for lines in sets.values() for png, text in r.sample(lines, min(len(lines), n // len(sets)))]
 
 
-def train_text(annotated, seed, out, made=1500, repeat=12, rest=3000, lr=1e-4, widest=1000):
+def train_text(annotated, seed, out, made=1500, repeat=12, rest=3000, lr=1e-4, widest=1000, whole=True):
     random.seed(seed), np.random.seed(seed), torch.manual_seed(seed)
     torch.set_flush_denormal(True)
     r = random.Random(seed)
     own, letters = synth.own_letters(annotated), synth.other_letters()
+    if not whole:  # letters only, no word as it was written
+        own = {s: drawn for s, drawn in own.items() if s[0] != " "}
     common = {l: [w.split()[0] for w in open(MODELS / f"lexicon-{l}.txt", encoding="utf-8")][:4000] for l in ("fr", "en")}
     samples = []
     for _ in range(made):
@@ -240,6 +242,25 @@ def train_text(annotated, seed, out, made=1500, repeat=12, rest=3000, lr=1e-4, w
         if i % 50 == 49:
             print(f"{i + 1}/{len(batches)}, loss {np.mean(losses[-50:]):.3f}, {time.time() - start:.0f} s", flush=True)
     torch.save({k: v.half() if v.is_floating_point() else v for k, v in net.state_dict().items()}, out)
+
+
+RECIPES = [dict(made=1500, repeat=10, whole=False), dict(made=3000, repeat=10, rest=2500),
+           dict(made=3000, repeat=20, rest=2500, lr=3e-4), dict(made=2000, repeat=20, rest=2500, lr=3e-4, whole=False)]
+
+
+KEEP = 0.3  # share of the weights the trainings started from: without it other people's writing is forgotten
+
+
+def teach_text(annotated, seed, out):
+    """The mean of the weights of a few short trainings reads better than any of them."""
+    mean = {}
+    for recipe in RECIPES:
+        train_text(annotated, seed, out, **recipe)
+        for k, v in torch.load(out, map_location="cpu").items():
+            mean[k] = mean.get(k, 0) + v.float() * (1 - KEEP) / len(RECIPES) if v.is_floating_point() else v
+    for k, v in convert_line.Reader(READER).state_dict().items():
+        mean[k] = mean[k] + v.float() * KEEP if v.is_floating_point() else mean[k]
+    torch.save({k: v.half() if v.is_floating_point() else v for k, v in mean.items()}, out)
 
 
 @torch.no_grad()
@@ -277,7 +298,7 @@ def main(what, how, *args):
     annotated = pages.load(args[0], args[1])
     if how == "score":
         return score_math(annotated) if what == "math" else score_text(annotated)
-    teach = train_math if what == "math" else train_text
+    teach = train_math if what == "math" else teach_text
     if how == "final":
         return teach(annotated, 99, args[2])
     fold = folds([l for l in annotated if l["kind"] == what], FOLDS[what])
