@@ -6,8 +6,7 @@
  *   ink features (seq_features) -> 2 convolutions -> bidirectional LSTM
  *   -> one score per token and per time step -> CTC decoding
  *
- * Trained offline with tools/seqrec/ (formulas: Google's MathWriting; text:
- * French and English lines made from real handwritten letters), stored as an
+ * Trained offline (formulas: tools/formulas/; text: tools/reader/pen.py), stored as an
  * int8 .seq file (layout in tools/seqrec/model.py) that is loaded at run
  * time from the models/ folder. The preprocessing must match
  * tools/seqrec/ink.py exactly.
@@ -22,9 +21,6 @@
 
 typedef struct SeqModel SeqModel;
 
-/* Features of an ink in writing order: malloc'ed (*n x SEQ_NFEAT). */
-float *seq_features(const RStroke *s, int ns, int *n);
-
 SeqModel   *seq_load(const char *path); /* NULL if missing or invalid */
 void        seq_free(SeqModel *m);
 int         seq_vocab(const SeqModel *m); /* tokens, the blank (0) included */
@@ -32,6 +28,8 @@ const char *const *seq_tokens(const SeqModel *m);
 const char *seq_token(const SeqModel *m, int k);
 bool        seq_is_text(const SeqModel *m);
 
+/* What the model sees of an ink in writing order: malloc'ed (*n x SEQ_NFEAT). */
+float *seq_features(const SeqModel *m, const RStroke *s, int ns, int *n);
 /* Log-probabilities, malloc'ed (*tout x seq_vocab). */
 float *seq_run(const SeqModel *m, const float *feat, int n, int *tout);
 /* How many runs fell back from ExecuTorch to the C network (0 without it). */

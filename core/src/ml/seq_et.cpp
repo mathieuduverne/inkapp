@@ -57,7 +57,7 @@ extern "C" const char *seq_et_error(void) { return g_err; }
 
 struct SeqEt {
 	Module mod;
-	int    steps = 0, nfeat = 0, c2 = 0, hidden = 0, layers = 0, vocab = 0;
+	int    steps = 0, wide = 0, nfeat = 0, c2 = 0, hidden = 0, layers = 0, vocab = 0;
 	/* INKAPP_ET_LOAD=file reads the program into memory instead of mapping
 	 * it (a diagnostic for devices where the mapped program fails). */
 	explicit SeqEt(const char *p) : mod(p, load_mode()) {}
@@ -93,8 +93,10 @@ extern "C" SeqEt *seq_et_load(const char *path)
 		e->c2     = e->size("front", false, 0, 1);
 		e->hidden = e->size("layer0", true, 2, 1);
 		e->vocab  = e->size("out", false, 0, 1);
+		/* a convolution sees `wide` points, 3 or 5 */
+		e->wide = (e->size("front", true, 0, 1) - 2 * e->steps + 3) / 2;
 	}
-	if (e->steps && e->nfeat && e->c2 && e->hidden && e->vocab && e->size("front", true, 0, 1) == 2 * e->steps + 3) return e;
+	if (e->steps && e->nfeat && e->c2 && e->hidden && e->vocab && (e->wide == 3 || e->wide == 5)) return e;
 	std::snprintf(g_err, sizeof g_err, "not a line network in pieces (convert_seq.py)");
 	delete e;
 	return nullptr;
@@ -134,17 +136,17 @@ extern "C" float *seq_et_run(SeqEt *e, const float *feat, int n, int vocab, int 
 		std::snprintf(g_err, sizeof g_err, "%d tokens, expected %d", e->vocab, vocab);
 		return nullptr;
 	}
-	const int    S = e->steps, F = e->nfeat, H = e->hidden, t2 = (n - 1) / 2 + 1, pieces = (t2 + S - 1) / S;
+	const int    S = e->steps, K = e->wide, F = e->nfeat, H = e->hidden, t2 = (n - 1) / 2 + 1, pieces = (t2 + S - 1) / S;
 	const size_t all = (size_t) S * pieces, state = (size_t) H;
 
-	/* two empty points before the ink, and as many as needed after */
-	std::vector<float> x((2 * all + 4) * F, 0.0f), real(2 * all + 4, 0.0f), y(all * e->c2);
-	std::memcpy(x.data() + 2 * F, feat, sizeof(float) * (size_t) n * F);
-	std::fill(real.begin() + 2, real.begin() + 2 + n, 1.0f);
+	/* K - 1 empty points before the ink, and as many as needed after */
+	std::vector<float> x((2 * all + 2 * K) * F, 0.0f), real(2 * all + 2 * K, 0.0f), y(all * e->c2);
+	std::memcpy(x.data() + (size_t) (K - 1) * F, feat, sizeof(float) * (size_t) n * F);
+	std::fill(real.begin() + K - 1, real.begin() + K - 1 + n, 1.0f);
 	for (int p = 0; p < pieces; p++) {
 		size_t at = (size_t) 2 * S * p, size = (size_t) S * e->c2;
-		auto   tx = from_blob(x.data() + at * F, { 1, 2 * S + 3, F });
-		auto   tm = from_blob(real.data() + at + 1, { 1, 1, 2 * S + 1 });
+		auto   tx = from_blob(x.data() + at * F, { 1, 2 * S + 2 * K - 3, F });
+		auto   tm = from_blob(real.data() + at + K / 2, { 1, 1, 2 * S + K - 2 });
 		float *to = y.data() + size * p;
 		if (!run(e, "front", { EValue(tx), EValue(tm) }, &to, &size, 1)) return nullptr;
 	}

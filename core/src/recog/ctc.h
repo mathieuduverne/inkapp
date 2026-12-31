@@ -41,6 +41,7 @@ int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexi
 typedef struct {
 	const float *lp;
 	int          steps;
+	float        weight; /* how much this network counts beside the others */
 } CtcScores;
 char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const Lexicon *lx, Phrases *const ph[2],
                 const char *tight);

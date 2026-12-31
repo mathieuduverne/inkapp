@@ -63,3 +63,49 @@ def features(strokes):
     f = np.stack([d[:, 0], d[:, 1], pen, pts[:, 1] - ymed], 1)
     f[:, [0, 1, 3]] = np.clip(f[:, [0, 1, 3]], -CLIP, CLIP)
     return f.astype(np.float32)
+
+
+# ---- text: pen.seq -------------------------------------------------------------------------------
+
+TEXT_STEP, TEXT_CLIP, LEAST = 0.25, 20.0, 4
+
+
+def text_size(P, jump):
+    """(height of an x, about, slope of the line, a point of it): the height is twice the spread of the writing around its
+    line, along the pen's way. jump[i]: the pen was up between the points i and i + 1."""
+    d = np.diff(P, axis=0)
+    w = np.hypot(d[:, 0], d[:, 1]) * ~jump
+    if w.sum() <= 0:
+        return 1.0, 0.0, P.mean(0)
+    m = (P[1:] + P[:-1]) / 2
+    middle = w @ m / w.sum()
+    x, y = (m - middle).T
+    sxx, syy, sxy = (w @ v / w.sum() for v in (x * x, y * y, x * y))
+    slope = np.clip(sxy / sxx, -0.25, 0.25) if sxx > 16 * syy else 0.0  # a long line may climb
+    size, whole = 2 * np.sqrt(max(syy - 2 * slope * sxy + slope * slope * sxx, 0)), np.ptp(P, 0).max()
+    return size if size > 0.02 * whole else max(whole, 1.0), slope, middle
+
+
+def text_features(strokes, zoom=1.0):
+    """Points at an even distance along each stroke, LEAST for a dot. zoom: as if the letters were so much bigger."""
+    st = [np.asarray(s, np.float64) for s in strokes if len(s)]
+    n = np.array([len(s) for s in st])
+    P, first = np.concatenate(st), np.r_[0, np.cumsum(n)[:-1]]
+    jump = np.zeros(len(P) - 1, bool)
+    jump[first[1:] - 1] = True
+    size, slope, middle = text_size(P, jump)
+    x, y = ((P - middle) / (size * zoom)).T
+    Q = np.stack([x, y - slope * x], 1)
+    d = np.diff(Q, axis=0)
+    way = np.r_[0, np.cumsum(np.hypot(d[:, 0], d[:, 1]) * ~jump)]
+    begin = way[first]
+    length = way[first + n - 1] - begin
+    k = np.maximum(np.ceil(length / TEXT_STEP).astype(int) + 1, LEAST)
+    of, j = np.repeat(np.arange(len(k)), k), np.arange(k.sum()) - np.repeat(np.r_[0, np.cumsum(k)[:-1]], k)
+    # on the axis of the way, a stroke starts 1 after the end of the one before
+    at = (begin + np.arange(len(n)))[of] + length[of] * j / (k[of] - 1)
+    axis = way + np.repeat(np.arange(len(n)), n)
+    X = np.stack([np.interp(at, axis, Q[:, i]) for i in (0, 1)], 1)
+    move = np.zeros_like(X)
+    move[1:] = np.diff(X, axis=0) / TEXT_STEP
+    return np.stack([*np.clip(move, -TEXT_CLIP, TEXT_CLIP).T, j == 0, X[:, 1]], 1).astype(np.float32)

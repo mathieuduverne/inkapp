@@ -95,7 +95,7 @@ void lex_free(Lexicon *lx)
 
 /* ---- beam search ---- */
 
-#define BEAM      16
+#define BEAM      48
 #define MAXPREFIX 480
 /* Tuned on held-out synthetic FR/EN lines (tools/seqrec/eval_seq.c): a
  * stronger lexicon helps those, but real notes hold names and symbols, so
@@ -385,7 +385,8 @@ char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const 
                 const char *tight)
 {
 	char *best = NULL;
-	float top  = -INFINITY;
+	float top  = -INFINITY, all = 0;
+	for (int i = 0; i < n; i++) all += r[i].weight;
 	for (int i = 0; i < n; i++) {
 		char *c[WITH_WORDS + WITHOUT];
 		int   nc = ctc_search(tok, V, r[i].lp, r[i].steps, lx, false, NULL, c, WITH_WORDS);
@@ -393,8 +394,8 @@ char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const 
 		for (int k = 0; k < nc; k++) {
 			float sc = 0;
 			tidy(c[k], tight);
-			for (int j = 0; j < n; j++) sc += ctc_score(tok, V, r[j].lp, r[j].steps, c[k]);
-			sc = sc / (float) n + sense(lx, ph, c[k]);
+			for (int j = 0; j < n; j++) sc += r[j].weight / all * ctc_score(tok, V, r[j].lp, r[j].steps, c[k]);
+			sc += sense(lx, ph, c[k]);
 			if (!best || sc > top) {
 				free(best);
 				best = c[k], top = sc;

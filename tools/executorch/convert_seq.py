@@ -1,12 +1,12 @@
 # convert_seq.py - turn a .seq line model (core/models/*.seq, read by core/src/recog/seq.c)
 # into an ExecuTorch program (.pte) for the XNNPACK backend, and prove it computes the same.
 #
-#   python convert_seq.py core/models/math.seq math.pte [STEPS]      (default 32)
+#   python convert_seq.py core/models/math.seq math.pte [STEPS]      (default 16)
 #
 # The network is cut in pieces of STEPS steps (2 points each), run one after the other, so an
 # ink of any length fits and the program stays small. core/src/ml/seq_et.cpp drives them:
-#   front (1, 2*STEPS+3, 4) features, (1, 1, 2*STEPS+1) mask -> (STEPS, c2)
-#         both convolutions, for steps s.. of the network: points 2s-2.. ; the mask is 0 on
+#   front (1, 2*STEPS+2*K-3, 4) features, (1, 1, 2*STEPS+K-2) mask -> (STEPS, c2), K = 3 or 5: points a convolution sees
+#         both convolutions, for steps s.. of the network: points 2s-K+1.. ; the mask is 0 on
 #         the points outside the ink, so both convolutions see what seq.c sees
 #   layer<l> (STEPS, in) x, (STEPS, in) reversed x, then h and c of each direction (1, H)
 #         -> (STEPS, H) forward, (STEPS, H) backward, and the four states for the next piece
@@ -43,9 +43,10 @@ def read_seq(path):
             bv = np.frombuffer(b, "<f4", rows, p).copy(); p += 4 * rows
         return w, bv
 
-    m = dict(nfeat=nfeat, H=H, L=L, c1=c1, c2=c2, V=V, flags=flags, tok=tok)
-    m["conv1"] = mat(c1, nfeat * 3, True)
-    m["conv2"] = mat(c2, c1 * 3, True)
+    K = 5 if flags & 2 else 3
+    m = dict(nfeat=nfeat, H=H, L=L, c1=c1, c2=c2, V=V, K=K, tok=tok)
+    m["conv1"] = mat(c1, nfeat * K, True)
+    m["conv2"] = mat(c2, c1 * K, True)
     m["lstm"] = []
     for l in range(L):
         inp = 2 * H if l else c2
@@ -62,15 +63,15 @@ class Seq(nn.Module):
     """Reference network, same layers and math as seq.c."""
     def __init__(s, m):
         super().__init__()
-        H = m["H"]
-        s.c1 = nn.Conv1d(m["nfeat"], m["c1"], 3, padding=1)
-        s.c2 = nn.Conv1d(m["c1"], m["c2"], 3, stride=2, padding=1)
+        H, K = m["H"], m["K"]
+        s.c1 = nn.Conv1d(m["nfeat"], m["c1"], K, padding=K // 2)
+        s.c2 = nn.Conv1d(m["c1"], m["c2"], K, stride=2, padding=K // 2)
         s.lstm = nn.LSTM(m["c2"], H, m["L"], batch_first=True, bidirectional=True)
         s.out = nn.Linear(2 * H, m["V"])
         with torch.no_grad():
             for conv, (w, bv), cin in ((s.c1, m["conv1"], m["nfeat"]), (s.c2, m["conv2"], m["c1"])):
                 # seq.c's window is [k][in]: W[o][k*in + i] = torch weight[o, i, k]
-                conv.weight.copy_(torch.from_numpy(w.reshape(-1, 3, cin).transpose(0, 2, 1).copy()))
+                conv.weight.copy_(torch.from_numpy(w.reshape(-1, K, cin).transpose(0, 2, 1).copy()))
                 conv.bias.copy_(torch.from_numpy(bv))
             for l in range(m["L"]):
                 for d, sfx in enumerate(("", "_reverse")):
@@ -90,7 +91,8 @@ class Seq(nn.Module):
 class Front(nn.Module):
     def __init__(s, ref):
         super().__init__()
-        s.c1, s.c2 = nn.Conv1d(ref.c1.in_channels, ref.c1.out_channels, 3), nn.Conv1d(ref.c2.in_channels, ref.c2.out_channels, 3, stride=2)
+        K = ref.c1.kernel_size[0]
+        s.c1, s.c2 = nn.Conv1d(ref.c1.in_channels, ref.c1.out_channels, K), nn.Conv1d(ref.c2.in_channels, ref.c2.out_channels, K, stride=2)
         s.c1.load_state_dict(ref.c1.state_dict()); s.c2.load_state_dict(ref.c2.state_dict())
 
     def forward(s, x, mask):
@@ -130,12 +132,12 @@ class Out(nn.Module):
         return torch.log_softmax(s.out(x), -1)
 
 
-def drive(run, feat, H, layers, S):
+def drive(run, feat, H, layers, S, K):
     """What seq_et.cpp does: run(piece, inputs) -> outputs."""
     n = feat.shape[0]; t2 = (n - 1) // 2 + 1; pieces = (t2 + S - 1) // S
-    x = torch.zeros(2 * S * pieces + 4, feat.shape[1]); x[2:2 + n] = torch.from_numpy(feat)  # two empty points before the ink
-    real = torch.zeros(1, 1, x.shape[0]); real[..., 2:2 + n] = 1
-    y = torch.cat([run("front", (x[None, 2 * S * p:2 * S * p + 2 * S + 3].contiguous(), real[..., 2 * S * p + 1:2 * S * p + 2 * S + 2].contiguous()))[0]
+    x = torch.zeros(2 * S * pieces + 2 * K, feat.shape[1]); x[K - 1:K - 1 + n] = torch.from_numpy(feat)  # K - 1 empty points before the ink
+    real = torch.zeros(1, 1, x.shape[0]); real[..., K - 1:K - 1 + n] = 1
+    y = torch.cat([run("front", (x[None, 2 * S * p:2 * S * p + 2 * S + 2 * K - 3].contiguous(), real[..., 2 * S * p + K // 2:2 * S * p + K // 2 + 2 * S + K - 2].contiguous()))[0]
                    for p in range(pieces)])
     for l in range(layers):
         back = torch.zeros_like(y); back[:t2] = y[:t2].flip(0)
@@ -168,7 +170,7 @@ def check(name, d, limit):
 
 def main():
     src, dst = sys.argv[1], sys.argv[2]
-    S = int(sys.argv[3]) if len(sys.argv) > 3 else 32
+    S = int(sys.argv[3]) if len(sys.argv) > 3 else 16
     m = read_seq(src); H, L = m["H"], m["L"]
     print(f"{src}: H={H} layers={L} conv {m['c1']}/{m['c2']} vocab {m['V']}")
     ref = Seq(m).eval()
@@ -182,7 +184,7 @@ def main():
         check("1. PyTorch vs golden", np.abs(r - glp).max(), 2e-3)
         long = np.concatenate([feat] * (6 * S // n + 1))
         for name, f in (("golden", feat), ("long", long), ("odd length", long[:2 * S + 1]), ("one point", feat[:1])):
-            d = np.abs(drive(in_torch, f, H, L, S) - ref(torch.from_numpy(f)[None])[0].numpy()).max()
+            d = np.abs(drive(in_torch, f, H, L, S, m["K"]) - ref(torch.from_numpy(f)[None])[0].numpy()).max()
             check(f"2. in pieces vs nn.LSTM, {name} ({len(f)} points)", d, 1e-4)
 
     torch.set_grad_enabled(False)
@@ -190,7 +192,7 @@ def main():
     from executorch.exir import to_edge_transform_and_lower
     from executorch.backends.xnnpack.partition.xnnpack_partitioner import XnnpackPartitioner
     state = [torch.zeros(1, H) for _ in range(4)]  # four tensors: the same one four times would become one input
-    shapes = {"front": (torch.zeros(1, 2 * S + 3, m["nfeat"]), torch.ones(1, 1, 2 * S + 1)), "out": (torch.zeros(S, 2 * H),),
+    shapes = {"front": (torch.zeros(1, 2 * S + 2 * m["K"] - 3, m["nfeat"]), torch.ones(1, 1, 2 * S + m["K"] - 2)), "out": (torch.zeros(S, 2 * H),),
               **{f"layer{l}": (torch.zeros(S, 2 * H if l else m["c2"]), torch.zeros(S, 2 * H if l else m["c2"]), *state) for l in range(L)}}
     edge = to_edge_transform_and_lower({k: export(nets[k].eval(), shapes[k]) for k in nets}, partitioner=[XnnpackPartitioner()])
     for name in nets:
@@ -210,8 +212,8 @@ def main():
     pr = Runtime.get().load_program(dst); methods = {k: pr.load_method(k) for k in nets}
     # the next run of a method writes over its answer: copy it
     on_et = lambda name, a: [v.clone() for v in methods[name].execute(list(a))]
-    check("3. ExecuTorch runtime vs PyTorch, long", np.abs(drive(on_et, long, H, L, S) - drive(in_torch, long, H, L, S)).max(), 2e-3)
-    o = drive(on_et, feat, H, L, S)
+    check("3. ExecuTorch runtime vs PyTorch, long", np.abs(drive(on_et, long, H, L, S, m["K"]) - drive(in_torch, long, H, L, S, m["K"])).max(), 2e-3)
+    o = drive(on_et, feat, H, L, S, m["K"])
     check("3. ExecuTorch runtime vs golden", np.abs(o - glp).max(), 2e-3)
     same = (o.argmax(1) == glp.argmax(1)).all()
     print(f"  greedy tokens identical: {same}")

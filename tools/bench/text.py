@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scores the reader of text on 300 lines of real handwriting, as the app reads them: drawn by its C code, then its word lists.
 
-  tools/bench/text.py FOLDER [READER.pt]      core/models/reader.pt unless told
+  tools/bench/text.py FOLDER [READER.pt [PEN.seq]]      those of core/models unless told; - for PEN.seq: without it
 
 FOLDER holds strokes.npy and sentences.txt, an extract of IAM-OnDB (English, non-commercial research):
   https://raw.githubusercontent.com/swechhachoudhary/Handwriting-synthesis/master/data/strokes.npy   (and sentences.txt)
@@ -43,13 +43,14 @@ def read(job):
     strokes, truth = job
     x = torch.from_numpy(app.picture(strokes).astype(np.float32) / 255)[None, None]
     with torch.no_grad():
-        return truth, app.words(NET(x).numpy(), KNOWN)
+        return truth, app.words(NET(x).numpy(), KNOWN, strokes, PEN)
 
 
 if __name__ == "__main__":
     folder, weights = pathlib.Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else ROOT / "core/models/reader.pt"
     lines = [(s, make.tidy(t)) for t, s in hand.ondb(folder / "strokes.npy", folder / "sentences.txt")[5700:] if s and make.good(make.tidy(t))]
     NET, KNOWN = app.convert_line.Reader(weights), app.words_list()
+    PEN = app.pen() if len(sys.argv) < 4 else app.pen(sys.argv[3]) if sys.argv[3] != "-" else None
     with multiprocessing.get_context("fork").Pool(max(1, (os.cpu_count() or 2) - 1)) as pool:
         out = pool.map(read, lines, chunksize=4)
     letters = sum(edits(t, g) for t, g in out) / sum(len(t) for t, _ in out)

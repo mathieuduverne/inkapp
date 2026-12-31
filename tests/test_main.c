@@ -1032,7 +1032,7 @@ static void test_ctc_agree(void)
 	/* the first is a little wrong on the last letter, the second sure of it */
 	fake_reader(one, "b-a-d-", "b-a-c-", 0.5f);
 	fake_reader(two, "bb-a--c", "bb-a--c", 0);
-	CtcScores r[] = { { one, 6 }, { two, 7 } };
+	CtcScores r[] = { { one, 6, 1 }, { two, 7, 1 } };
 	char     *s   = ctc_agree(tok, 6, r, 1, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "bad"));
 	free(s);
@@ -1060,7 +1060,7 @@ static void test_phrases(void)
 	const char *tok[] = { "", "t", "o", "i", "f", "s" };
 	float       lp[4 * 6];
 	fake_reader(lp, "ab-d", "ab-c", 0.6f); /* the 1st, 2nd... of tok: "tof" a little surer than "toi" */
-	CtcScores r = { lp, 4 };
+	CtcScores r = { lp, 4, 1 };
 	char     *s = ctc_agree(tok, 6, &r, 1, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "tof"));
 	free(s);
@@ -1191,7 +1191,7 @@ static void check_golden(const char *model)
 	CHECK(fread(el, 4, (size_t) lh[0] * (size_t) lh[1], f) == (size_t) lh[0] * (size_t) lh[1]);
 	fclose(f);
 	int    n;
-	float *ft = seq_features(s, ns, &n);
+	float *ft = seq_features(m, s, ns, &n);
 	CHECK(n == sh[0]);
 	float d = 0;
 	for (int i = 0; i < n * 4 && n == sh[0]; i++) d = fmaxf(d, fabsf(ft[i] - ef[i]));
@@ -1212,6 +1212,7 @@ static void test_line_models(void)
 {
 	check_golden("core/models/math.seq");
 	check_golden("core/models/text.seq");
+	check_golden("core/models/pen.seq");
 	SeqModel *m = seq_load("core/models/text.seq");
 	CHECK(m && seq_is_text(m));
 	CHECK(!seq_load("core/models/LICENSES.md"));

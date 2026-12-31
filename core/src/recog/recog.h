@@ -77,7 +77,7 @@ char *recog_expression(const RStroke *s, int ns);
 char *recog_expression_symbols(const RStroke *s, int ns);
 
 /* ---- line models (seq.h) ---- */
-/* Loads models/math.seq, models/text.seq and the word lists
+/* Loads models/math.seq, models/pen.seq and the word lists
  * models/lexicon-<lang>.txt from dir. Missing files are skipped: the symbol
  * engine is then used. Returns true if a model was loaded. */
 bool recog_load_models(const char *dir);

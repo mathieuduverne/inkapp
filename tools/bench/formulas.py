@@ -143,6 +143,7 @@ def main(folder, model):
             items.append((ink[0], [ink[1][t] for t in sorted(ink[1], key=order_key) if ink[1][t]]))
     if not items:
         sys.exit(f"no formulas in {folder}")
+    lm = [p for p in [os.path.splitext(model)[0] + ".lm"] if os.path.exists(p)]
     jobs = max(1, (os.cpu_count() or 2) - 1)
     with tempfile.TemporaryDirectory() as tmp:
         c = sorted(map(str, [*(ROOT / "core/src/recog").glob("*.c"), *(ROOT / "core/src/util").glob("*.c")]))
@@ -150,7 +151,7 @@ def main(folder, model):
         start, running = time.time(), []
         for k in range(jobs):
             write(items[k::jobs], f"{tmp}/{k}.bin")
-            running.append(subprocess.Popen([f"{tmp}/read", model, f"{tmp}/{k}.bin"], stdout=subprocess.PIPE, text=True))
+            running.append(subprocess.Popen([f"{tmp}/read", model, f"{tmp}/{k}.bin", *lm], stdout=subprocess.PIPE, text=True))
         pairs = [line.split("\t", 1) for p in running for line in p.communicate()[0].split("\n")[:-1]]
         took = time.time() - start
     if len(pairs) != len(items) or any(p.returncode for p in running):

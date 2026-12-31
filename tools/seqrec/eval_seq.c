@@ -34,7 +34,7 @@ int main(int argc, char **argv)
 			s[i].pts = p;
 		}
 		int    nf, t;
-		float *ft  = seq_features(s, ns, &nf);
+		float *ft  = seq_features(m, s, ns, &nf);
 		float *lp  = seq_run(m, ft, nf, &t);
 		char  *got = !lp ? calloc(1, 1) : seq_is_text(m) ? seq_decode_text(m, lp, t, lx) : seq_decode_latex(m, lp, t, fl);
 		printf("%s\t%s\n", want, got);

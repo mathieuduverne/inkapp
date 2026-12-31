@@ -1,7 +1,8 @@
 """The C code of the app (core/src/recog/) for Python, so that training and scoring see exactly what the Kobo sees:
 
   picture(strokes)          the picture the reader gets
-  words(answer, KNOWN)      the text the app makes of its answer, with KNOWN = words_list()
+  words(answer, KNOWN)      the text the app makes of its answer, with KNOWN = words_list(); given the strokes too, the
+                            network that follows the pen (core/models/pen.seq) has its say, as on the Kobo
 """
 import ctypes as C
 import os
@@ -29,8 +30,9 @@ def library():
     subprocess.run(["cc", "-O2", "-std=c11", "-D_GNU_SOURCE", "-shared", "-fPIC", "-o", so, HERE / "app.c", *files, "-lm"], check=True)
     lib = C.CDLL(str(so))
     so.unlink()
-    lib.reader_picture.restype = lib.reader_words.restype = lib.lex_new.restype = lib.phrases_load.restype = C.c_void_p
+    lib.reader_picture.restype = lib.reader_words.restype = lib.lex_new.restype = lib.phrases_load.restype = lib.seq_load.restype = C.c_void_p
     lib.lex_add_file.argtypes = [C.c_void_p, C.c_char_p, C.c_float]
+    lib.seq_load.argtypes = [C.c_char_p]
     return lib
 
 
@@ -62,11 +64,16 @@ def words_list():
     return lx, (C.c_void_p * 2)(*(LIB.phrases_load(str(MODELS / f"phrases-{l}.lm").encode(), l == "fr") for l in ("fr", "en")))
 
 
-def words(answer, known):
+def pen(path=MODELS / "pen.seq"):
+    return C.c_void_p(LIB.seq_load(str(path).encode()))
+
+
+def words(answer, known, strokes=(), pen=None):
     """The text the app makes of the answers of the reader, with its word lists."""
     tok = (C.c_char_p * (len(convert_line.ALPHABET) + 1))(b"", *(c.encode() for c in convert_line.ALPHABET))
     lp = np.ascontiguousarray(answer, np.float32)
-    p = LIB.reader_words(tok, len(tok), address(lp), len(lp), C.c_void_p(known[0]), known[1])
+    xy, n = flat(strokes) if len(strokes) else (np.zeros((1, 2), "<f4"), np.zeros(1, np.int32))
+    p = LIB.reader_words(tok, len(tok), address(lp), len(lp), pen, address(xy), address(n), len(n), C.c_void_p(known[0]), known[1])
     text = C.string_at(p).decode("utf-8", "replace")
     LIBC.free(p)
     return text
