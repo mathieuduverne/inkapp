@@ -315,7 +315,7 @@ package-inkapp: $(addprefix build/kobo/,launcher-bin sync-bin inkapp-sync inkapp
 	tools/pack.sh inkapp $(VERSION) $(LAUNCHER)/app.txt $(LAUNCHER)/packaging/* build/kobo/launcher-bin build/kobo/inkapp-traced \
 		fonts/: $(FONTS)/*.ttf $(FONTS)/LICENSES.md sync/: $(SYNC)/packaging/* build/kobo/sync-bin build/kobo/inkapp-sync
 package-handwriting:
-	tools/pack.sh handwriting $(VERSION) $(MODELS)/app.txt $(MODELS)/*.seq $(MODELS)/lexicon-*.txt $(MODELS)/phrases-*.lm $(MODELS)/LICENSES.md \
+	tools/pack.sh handwriting $(VERSION) $(MODELS)/app.txt $(MODELS)/*.seq $(MODELS)/math.lm $(MODELS)/lexicon-*.txt $(MODELS)/phrases-*.lm $(MODELS)/LICENSES.md \
 		$(if $(filter executorch,$(ML)),$(PTE_DIR)/*.pte) $(ET_LICENSES)
 package-mathlab: $(KOBO_BIN) check
 	tools/pack.sh mathlab $(VERSION) $(MATH)/app.txt $(MATH)/packaging/* $(KOBO_BIN) $(ET_LICENSES) content/: $(CONTENT)/*

@@ -37,7 +37,7 @@ Open the address it prints. The mouse is the pen; hold Shift for a finger, and u
 
 `make play` also works with the other apps: `APP=playground`, `APP=chess`, `APP=math`.
 
-> On a computer, text is read by the older, much weaker C network. The good reader needs ExecuTorch, which is built for the Kobo only. Formulas are read by the same network in both.
+> On a computer, text is read by one of the two networks, so a little less well. The other needs ExecuTorch, which is built for the Kobo only. Formulas are read by the same network in both.
 
 ## 3. Write it
 

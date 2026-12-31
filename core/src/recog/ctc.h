@@ -9,6 +9,7 @@
 #ifndef MB_RECOG_CTC_H
 #define MB_RECOG_CTC_H
 
+#include "formula_lm.h"
 #include "phrases.h"
 
 #include <stdbool.h>
@@ -26,8 +27,10 @@ float lex_score(const Lexicon *lx, const char *text);
 
 /* The best readings of t steps x V tokens, best first: up to max malloc'ed
  * strings in out; returns how many. Text: words of the lexicon win (lx may be
- * NULL). LaTeX (lx unused): only well-formed formulas, possibly none. */
-int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx, bool latex, char **out, int max);
+ * NULL). LaTeX (lx unused): only well-formed formulas, and the likely ones
+ * win (fl may be NULL). A formula cut short gets its closing braces. */
+int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx, bool latex, const FormulaLm *fl,
+               char **out, int max);
 
 /* The text that n networks with the same tokens agree on, each with its own
  * number of steps: every one proposes readings, then all score them, and the
@@ -38,6 +41,7 @@ int ctc_search(const char *const *tok, int V, const float *lp, int t, const Lexi
 typedef struct {
 	const float *lp;
 	int          steps;
+	float        weight; /* how much this network counts beside the others */
 } CtcScores;
 char *ctc_agree(const char *const *tok, int V, const CtcScores *r, int n, const Lexicon *lx, Phrases *const ph[2],
                 const char *tight);

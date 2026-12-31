@@ -12,12 +12,12 @@
 
 | Formulas | Exactly right |
 |---|---|
-| **inkapp today** | **52.3%** |
+| **inkapp today** | **72.5%** |
 | To beat: MyScript, who makes Kobo's recogniser | 79.2% |
 
 | Text | Wrong characters |
 |---|---|
-| **inkapp today** | **2.9%** |
+| **inkapp today** | **2.2%** |
 | To beat: MyScript | never published |
 
 <sub>Formulas: CROHME 2019 test, 1,199 formulas; MyScript's score is from the 2019 competition, not from a Kobo. Text: 300 lines of real English. [Details](docs/benchmarks.md)</sub>
@@ -29,7 +29,7 @@ python3 tools/bench/formulas.py crohme2019/test
 python3 tools/bench/text.py iam-ondb
 ```
 
-These two commands give our numbers, in under a minute each. Beat one, and open a pull request.
+These two commands give our numbers, in about a minute each. Beat one, and open a pull request.
 
 How the networks are built, trained, and what to try next: **[docs/model.md](docs/model.md)**.
 

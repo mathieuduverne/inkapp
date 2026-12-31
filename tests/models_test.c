@@ -40,8 +40,8 @@ static int compare(const char *dir, const char *name)
 		}
 		float *lc = seq_run(c, f, n, &tc), *le = seq_run(e, f, n, &te);
 		for (int j = 0; j < tc * seq_vocab(c) && tc == te; j++) d = fmaxf(d, fabsf(lc[j] - le[j]));
-		char *sc = seq_is_text(c) ? seq_decode_text(c, lc, tc, NULL) : seq_decode_latex(c, lc, tc);
-		char *se = seq_is_text(e) ? seq_decode_text(e, le, te, NULL) : seq_decode_latex(e, le, te);
+		char *sc = seq_is_text(c) ? seq_decode_text(c, lc, tc, NULL) : seq_decode_latex(c, lc, tc, NULL);
+		char *se = seq_is_text(e) ? seq_decode_text(e, le, te, NULL) : seq_decode_latex(e, le, te, NULL);
 		bool  ok = tc == te && d < 1e-3f && !strcmp(sc, se);
 		printf("%s, %d points: largest difference %.1e%s\n", name, n, d, ok ? "" : "  NOT THE SAME");
 		bad += !ok;
@@ -90,7 +90,7 @@ int main(int argc, char **argv)
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	if (argc == 4) return read_lines(argv[1], argv[2], argv[3]);
 	if (argc != 2) return 2;
-	int bad = compare(argv[1], "math") + compare(argv[1], "text");
+	int bad = compare(argv[1], "math") + compare(argv[1], "pen");
 	/* a run that fails goes to the C network: equal results prove nothing then */
 	if (seq_et_fallbacks()) printf("ExecuTorch failed %d time(s)\n", seq_et_fallbacks());
 	return bad || seq_et_fallbacks() ? 1 : 0;

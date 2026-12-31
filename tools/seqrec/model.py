@@ -12,11 +12,13 @@ import data, ink
 
 
 class Net(nn.Module):
-    def __init__(self, vocab, hidden=160, layers=2, conv=(64, 128), chars=True):
+    def __init__(self, vocab, hidden=160, layers=2, conv=(64, 128), chars=True, pen=False):
         super().__init__()
         self.vocab, self.chars = list(vocab), chars  # chars: one token per character; else LaTeX tokens
-        self.c1 = nn.Conv1d(ink.NFEAT, conv[0], 3, padding=1)
-        self.c2 = nn.Conv1d(conv[0], conv[1], 3, stride=2, padding=1)
+        self.pen = pen  # reads ink.text_features, with wider convolutions
+        wide = 5 if pen else 3
+        self.c1 = nn.Conv1d(ink.NFEAT, conv[0], wide, padding=wide // 2)
+        self.c2 = nn.Conv1d(conv[0], conv[1], wide, stride=2, padding=wide // 2)
         self.rnn = nn.LSTM(conv[1], hidden, num_layers=layers, bidirectional=True, batch_first=True)
         self.out = nn.Linear(2 * hidden, len(self.vocab) + 1)  # token 0: the blank of CTC
 
@@ -113,15 +115,15 @@ def train(net, rounds, get, lr, points=16000, save=os.path.join(WORK, 'last.pt')
 
 
 # ---- the .seq file: int8 weights, read by core/src/recog/seq.c -----------------------------------
-# little endian: "MBSQ", u32 version=1 nfeat hidden layers c1 c2 ntokens flags(1: characters); the tokens but
+# little endian: "MBSQ", u32 version=1 nfeat hidden layers c1 c2 ntokens flags(1: characters, 2: pen); the tokens but
 # the blank, u8 length + UTF-8; then each matrix as f32 scale[rows], i8 data[rows*cols] and f32 bias[rows]:
-# conv1 (c1 x 3*nfeat), conv2 (c2 x 3*c1); for each layer, forward then backward: W_ih (4H x in, no bias),
+# conv1 (c1 x 3*nfeat), conv2 (c2 x 3*c1), 5 instead of 3 with pen; for each layer, forward then backward: W_ih (4H x in, no bias),
 # W_hh (4H x H; its bias is the sum of both); the output layer (ntokens x 2H).
 
 def matrices(net):
     """(weight name, shape in the file, bias names) in the order of the file."""
     for c in (net.c1, net.c2):
-        yield ('c1' if c is net.c1 else 'c2') + '.weight', (c.out_channels, 3 * c.in_channels), ['c1.bias' if c is net.c1 else 'c2.bias']
+        yield ('c1' if c is net.c1 else 'c2') + '.weight', (c.out_channels, c.kernel_size[0] * c.in_channels), ['c1.bias' if c is net.c1 else 'c2.bias']
     H = net.rnn.hidden_size
     for l in range(net.rnn.num_layers):
         for d in ('', '_reverse'):
@@ -136,7 +138,7 @@ def save_seq(net, path):
     sd = {k: v.numpy().copy() for k, v in net.state_dict().items()}
     with open(path, 'wb') as f:
         f.write(b'MBSQ' + struct.pack('<8I', 1, ink.NFEAT, net.rnn.hidden_size, net.rnn.num_layers, net.c1.out_channels,
-                                      net.c2.out_channels, len(net.vocab) + 1, net.chars))
+                                      net.c2.out_channels, len(net.vocab) + 1, net.chars + 2 * net.pen))
         for t in net.vocab:
             f.write(bytes([len(t.encode())]) + t.encode())
         for name, shape, bias in matrices(net):
@@ -150,13 +152,13 @@ def save_seq(net, path):
             if bias:
                 f.write(sum(sd[b] for b in bias).astype('<f4').tobytes())
             w = scale[:, None] * q.astype(np.float32)
-            sd[name] = w.reshape(shape[0], 3, -1).transpose(0, 2, 1) if conv else w
-    small = Net(net.vocab, net.rnn.hidden_size, net.rnn.num_layers, (net.c1.out_channels, net.c2.out_channels))
+            sd[name] = w.reshape(shape[0], net.c1.kernel_size[0], -1).transpose(0, 2, 1) if conv else w
+    small = Net(net.vocab, net.rnn.hidden_size, net.rnn.num_layers, (net.c1.out_channels, net.c2.out_channels), pen=net.pen)
     small.load_state_dict({k: torch.from_numpy(v.copy()) for k, v in sd.items()})
     t = np.linspace(0, 2 * np.pi, 40)
     test = [np.stack([100 + 30 * np.cos(t), 100 + 40 * np.sin(t)], 1), [[150, 60], [160, 140]], [[170, 100], [200, 100], [230, 98]], [[250, 70]]]
     test = [np.asarray(s, np.float32) for s in test]
-    x = ink.features(test)
+    x = (ink.text_features if net.pen else ink.features)(test)
     with torch.no_grad():
         y = small.eval()(torch.from_numpy(x)[None])[0].numpy()
     with open(path + '.golden', 'wb') as f:
@@ -173,7 +175,7 @@ def load_seq(path):
     pos, vocab = 36, []
     for _ in range(n - 1):
         vocab.append(d[pos + 1:pos + 1 + d[pos]].decode()); pos += 1 + d[pos]
-    net = Net(vocab, hidden, layers, (c1, c2), bool(chars & 1))
+    net = Net(vocab, hidden, layers, (c1, c2), bool(chars & 1), bool(chars & 2))
     sd = {}
 
     def take(kind, *shape):
@@ -182,7 +184,7 @@ def load_seq(path):
         return a
     for name, shape, bias in matrices(net):
         w = take('<f4', shape[0], 1) * take(np.int8, *shape).astype(np.float32)
-        sd[name] = w.reshape(shape[0], 3, -1).transpose(0, 2, 1) if name[0] == 'c' else w
+        sd[name] = w.reshape(shape[0], net.c1.kernel_size[0], -1).transpose(0, 2, 1) if name[0] == 'c' else w
         if bias:
             sd[bias[0]] = take('<f4', shape[0]).copy()
             sd.update({b: np.zeros(shape[0], np.float32) for b in bias[1:]})
@@ -201,7 +203,7 @@ def read_lines(seq, samples, lexicons=()):
     util = [os.path.join(src, 'util', f) for f in sorted(os.listdir(os.path.join(src, 'util'))) if f.endswith('.c')]
     subprocess.run(['cc', '-O2', '-std=c11', '-D_GNU_SOURCE', '-o', tool, os.path.join(HERE, 'eval_seq.c'),
                     os.path.join(src, 'recog', 'seq.c'), os.path.join(src, 'recog', 'ctc.c'),
-                    os.path.join(src, 'recog', 'phrases.c'), *util, '-lm'], check=True)
+                    os.path.join(src, 'recog', 'phrases.c'), os.path.join(src, 'recog', 'formula_lm.c'), *util, '-lm'], check=True)
     jobs = []
     for k in range(n):
         path = f'{tool}.{k}'

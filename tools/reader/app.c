@@ -20,8 +20,13 @@ float *reader_picture(const float *xy, const int *n, int ns, const int *shape, i
 	return p;
 }
 
-/* What the app makes of the answers of the reader; malloc'ed. */
-char *reader_words(const char *const *tok, int V, const float *lp, int t, const Lexicon *lx, Phrases *const ph[2])
+/* What the app makes of the answers of the reader, with what the network that follows the pen (seq_load, or NULL) says
+ * of the strokes; malloc'ed. */
+char *reader_words(const char *const *tok, int V, const float *lp, int t, const SeqModel *pen, const float *xy, const int *n, int ns,
+                   const Lexicon *lx, Phrases *const ph[2])
 {
-	return ctc_agree(tok, V, &(CtcScores) { lp, t }, 1, lx, ph, ",.");
+	RStroke *s    = strokes_of(xy, n, ns);
+	char    *text = agree(tok, V, lp, t, pen, s, ns, lx, ph, ",.");
+	free(s);
+	return text;
 }

@@ -1,8 +1,8 @@
 /*
  * lines.c - picks the recogniser. Text: the reader of pictures
- * (ml/line_et.h) when it is installed (models/), else the line model of
- * seq.c. Formulas: the line model. Without any model: the older symbol engine
- * (segment.c, layout.c, text.c).
+ * (ml/line_et.h) and the line model that follows the pen (seq.c) agree on it;
+ * without ExecuTorch, the line model alone. Formulas: the line model. Without
+ * any model: the older symbol engine (segment.c, layout.c, text.c).
  */
 #include "recog.h"
 #include "seq.h"
@@ -20,6 +20,7 @@
 #include <time.h>
 
 static SeqModel *g_math, *g_text;
+static FormulaLm *g_formulas; /* what is likely in a formula, for the tokens of g_math */
 static Lexicon  *g_lex;
 static char     *g_dir;
 static char      g_lang[8] = "en";
@@ -66,17 +67,62 @@ static SeqModel *load_line_model(const char *name)
 	return m;
 }
 
+static float *run(const SeqModel *m, const RStroke *s, int ns, int *t);
+
+/* ---- text: what is likely, and two networks that agree ---- */
+
+static Phrases *g_phrases[2]; /* French, English: what makes sense */
+static bool     g_phrases_tried;
+
+static void free_phrases(void)
+{
+	for (int i = 0; i < 2; i++) phrases_free(g_phrases[i]), g_phrases[i] = NULL;
+	g_phrases_tried = false;
+}
+
+static void load_phrases(void)
+{
+	if (g_phrases_tried || !g_dir) return;
+	g_phrases_tried = true;
+	for (int i = 0; i < 2; i++) {
+		const char *name = i ? "phrases-en.lm" : "phrases-fr.lm";
+		char       *p    = path_join(g_dir, name);
+		g_phrases[i]     = phrases_load(p, !i);
+		if (!g_phrases[i]) LOG_WARN("recognition: no %s", name);
+		free(p);
+	}
+}
+
+/* French puts a space before ? ! ; : and English does not */
+static const char *tight(void) { return !strcmp(g_lang, "fr") ? ",." : ",.?!;:"; }
+
+#define PEN_WEIGHT 0.3f /* of the network that follows the pen, beside the reader of pictures; tuned with tools/bench/text.py */
+#define PEN_SHORT  0.9f /* steps of the first for one of the second, at least: a stroke far away makes the writing look tiny */
+
+/* The line that the reader of pictures (V tokens, t steps) and the network
+ * that follows the pen (NULL without it) agree on. */
+static char *agree(const char *const *tok, int V, const float *lp, int t, const SeqModel *pen, const RStroke *s, int ns,
+                   const Lexicon *lx, Phrases *const ph[2], const char *signs)
+{
+	CtcScores r[2] = { { lp, t, 1 - PEN_WEIGHT } };
+	bool      same = pen && seq_vocab(pen) == V;
+	for (int k = 1; k < V && same; k++) same = !strcmp(tok[k], seq_token(pen, k));
+	float *own = same ? run(pen, s, ns, &r[1].steps) : NULL;
+	r[1].lp = own, r[1].weight = PEN_WEIGHT;
+	char *text = ctc_agree(tok, V, r, own && (float) r[1].steps >= PEN_SHORT * (float) t ? 2 : 1, lx, ph, signs);
+	free(own);
+	return text;
+}
+
 #ifdef INKAPP_EXECUTORCH
 /* The network that reads a picture of a line, French or English: reader.pte,
  * or line.pte in a package of models from before it. Loaded when the first text is read. */
 static LineEt *g_reader;
 static bool    g_reader_tried;
-static Phrases *g_phrases[2]; /* French, English: what makes sense */
 
 static void free_reader(void)
 {
 	line_et_free(g_reader);
-	for (int i = 0; i < 2; i++) phrases_free(g_phrases[i]), g_phrases[i] = NULL;
 	g_reader       = NULL;
 	g_reader_tried = false;
 }
@@ -93,13 +139,6 @@ static void load_reader(void)
 			if (g_reader) LOG_INFO("recognition: %s loaded", names[i]);
 			else LOG_WARN("recognition: %s: %s", p, line_et_error());
 		}
-		free(p);
-	}
-	for (int i = 0; i < 2 && g_reader; i++) {
-		const char *name = i ? "phrases-en.lm" : "phrases-fr.lm";
-		char       *p    = path_join(g_dir, name);
-		g_phrases[i]     = phrases_load(p, !i);
-		if (!g_phrases[i]) LOG_WARN("recognition: no %s", name);
 		free(p);
 	}
 }
@@ -123,9 +162,10 @@ static char *read_picture(const RStroke *s, int ns)
 		return NULL;
 	}
 	LOG_INFO("recognition: reader, %d strokes, %d pixels wide, %.0f ms", ns, w, (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6);
-	/* French puts a space before ? ! ; : and English does not */
-	const char *tight = !strcmp(g_lang, "fr") ? ",." : ",.?!;:";
-	char       *text  = ctc_agree(line_et_tokens(g_reader), line_et_vocab(g_reader), &(CtcScores) { lp, t }, 1, g_lex, g_phrases, tight);
+	/* the C network would take seconds for a second opinion */
+	load_phrases();
+	char *text = agree(line_et_tokens(g_reader), line_et_vocab(g_reader), lp, t, seq_with_et(g_text, 1) ? g_text : NULL, s, ns, g_lex,
+	                   g_phrases, tight());
 	free(lp);
 	return text;
 }
@@ -162,7 +202,14 @@ bool recog_load_models(const char *dir)
 	recog_unload_models();
 	g_dir  = xstrdup(dir);
 	g_math = load_line_model("math.seq");
-	g_text = load_line_model("text.seq");
+	if (g_math) {
+		char *p    = path_join(g_dir, "math.lm");
+		g_formulas = flm_load(p, seq_tokens(g_math), seq_vocab(g_math));
+		if (!g_formulas) LOG_WARN("recognition: no math.lm for this formula model");
+		free(p);
+	}
+	g_text = load_line_model("pen.seq");
+	if (!g_text) g_text = load_line_model("text.seq"); /* of a package from before it */
 	if (g_text && !seq_is_text(g_text)) {
 		seq_free(g_text);
 		g_text = NULL;
@@ -183,7 +230,10 @@ void recog_set_language(const char *code)
 void recog_unload_models(void)
 {
 	free_reader();
+	free_phrases();
 	seq_free(g_math);
+	flm_free(g_formulas);
+	g_formulas = NULL;
 	seq_free(g_text);
 	lex_free(g_lex);
 	free(g_dir);
@@ -197,7 +247,7 @@ static float *run(const SeqModel *m, const RStroke *s, int ns, int *t)
 	struct timespec a, b;
 	clock_gettime(CLOCK_MONOTONIC, &a);
 	int    nf;
-	float *ft = seq_features(s, ns, &nf);
+	float *ft = seq_features(m, s, ns, &nf);
 	int    before = seq_et_fallbacks();
 	float *lp = seq_run(m, ft, nf, t);
 	g_engine  = seq_with_et(m, nf) && seq_et_fallbacks() == before ? "ExecuTorch" : "C";
@@ -310,7 +360,7 @@ static char *read_expression(const RStroke *s, int ns)
 	for (int i = 0; i < ns; i++) free((void *) way[i].pts);
 	free(way);
 	free(ord);
-	char  *tex = lp ? seq_decode_latex(g_math, lp, t) : xstrdup("");
+	char  *tex = lp ? seq_decode_latex(g_math, lp, t, g_formulas) : xstrdup("");
 	free(lp);
 	if (!tex[0]) {
 		free(tex);
@@ -372,7 +422,8 @@ static int read_text(const RStroke *s, int ns, RTextLine *out, int max)
 		if (!text) {
 			int    t;
 			float *lp = run(g_text, ls, m, &t);
-			text      = lp ? seq_decode_text(g_text, lp, t, g_lex) : xstrdup("");
+			load_phrases();
+			text = ctc_agree(seq_tokens(g_text), seq_vocab(g_text), &(CtcScores) { lp, t, 1 }, lp ? 1 : 0, g_lex, g_phrases, tight());
 			free(lp);
 		}
 		if (!text[0]) {

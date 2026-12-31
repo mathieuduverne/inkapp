@@ -1032,12 +1032,16 @@ static void test_ctc_agree(void)
 	/* the first is a little wrong on the last letter, the second sure of it */
 	fake_reader(one, "b-a-d-", "b-a-c-", 0.5f);
 	fake_reader(two, "bb-a--c", "bb-a--c", 0);
-	CtcScores r[] = { { one, 6 }, { two, 7 } };
+	CtcScores r[] = { { one, 6, 1 }, { two, 7, 1 } };
 	char     *s   = ctc_agree(tok, 6, r, 1, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "bad"));
 	free(s);
 	s = ctc_agree(tok, 6, r, 2, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "bac"));
+	free(s);
+	r[1].weight = 0.001f; /* the second hardly counts */
+	s           = ctc_agree(tok, 6, r, 2, NULL, NULL, ",.");
+	CHECK(!strcmp(s, "bad"));
 	free(s);
 	s = ctc_agree(tok, 6, r, 0, NULL, NULL, ",.");
 	CHECK(!s[0]);
@@ -1060,7 +1064,7 @@ static void test_phrases(void)
 	const char *tok[] = { "", "t", "o", "i", "f", "s" };
 	float       lp[4 * 6];
 	fake_reader(lp, "ab-d", "ab-c", 0.6f); /* the 1st, 2nd... of tok: "tof" a little surer than "toi" */
-	CtcScores r = { lp, 4 };
+	CtcScores r = { lp, 4, 1 };
 	char     *s = ctc_agree(tok, 6, &r, 1, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "tof"));
 	free(s);
@@ -1191,7 +1195,7 @@ static void check_golden(const char *model)
 	CHECK(fread(el, 4, (size_t) lh[0] * (size_t) lh[1], f) == (size_t) lh[0] * (size_t) lh[1]);
 	fclose(f);
 	int    n;
-	float *ft = seq_features(s, ns, &n);
+	float *ft = seq_features(m, s, ns, &n);
 	CHECK(n == sh[0]);
 	float d = 0;
 	for (int i = 0; i < n * 4 && n == sh[0]; i++) d = fmaxf(d, fabsf(ft[i] - ef[i]));
@@ -1208,10 +1212,55 @@ static void check_golden(const char *model)
 	seq_free(m);
 }
 
+/* Scores that are sure of these tokens, but for one step that hesitates. malloc'ed, 2 steps a token. */
+static float *sure_of(const SeqModel *m, const char *const *want, int n, int at, const char *other)
+{
+	int    V  = seq_vocab(m);
+	float *lp = calloc((size_t) (2 * n) * (size_t) V, sizeof(float));
+	for (int t = 0; t < 2 * n; t++)
+		for (int k = 0; k < V; k++) {
+			const char *c = seq_token(m, k);
+			bool        blank = t % 2, first = !blank && k && !strcmp(c, want[t / 2]), second = t == 2 * at && k && !strcmp(c, other);
+			lp[t * V + k] = (blank ? k == 0 : first) ? (t == 2 * at ? -0.8f : -0.01f) : second ? -0.6f : -12;
+		}
+	return lp;
+}
+
+static void test_formula_lm(void)
+{
+	SeqModel  *m  = seq_load("core/models/math.seq");
+	FormulaLm *fl = m ? flm_load("core/models/math.lm", seq_tokens(m), seq_vocab(m)) : NULL;
+	CHECK(m && fl);
+	if (!m || !fl) return;
+	/* f(x) or f(X): the ink says X a little louder, formulas say x */
+	const char *f[] = { "f", "(", "x", ")", "=", "x", "+", "1" };
+	float      *lp  = sure_of(m, f, 8, 2, "X");
+	char       *a = seq_decode_latex(m, lp, 16, NULL), *b = seq_decode_latex(m, lp, 16, fl);
+	CHECK(!strcmp(a, "f(X)=x+1") && !strcmp(b, "f(x)=x+1"));
+	free(lp), free(a), free(b);
+	/* the name of a function, also right after a letter */
+	const char *c[] = { "x", "c", "o", "s", "x" };
+	lp              = sure_of(m, c, 5, 9, "");
+	a               = seq_decode_latex(m, lp, 10, fl);
+	CHECK(!strcmp(a, "x\\cos x"));
+	free(lp), free(a);
+	/* another model, a file cut short: refused */
+	CHECK(!flm_load("core/models/math.lm", seq_tokens(m), seq_vocab(m) - 1));
+	CHECK(!flm_load("core/models/phrases-fr.lm", seq_tokens(m), seq_vocab(m)));
+	size_t n;
+	char  *d = file_read_all("core/models/math.lm", &n);
+	CHECK(file_write_atomic("/tmp/mb-test-bad.lm", d, n / 2) && !flm_load("/tmp/mb-test-bad.lm", seq_tokens(m), seq_vocab(m)));
+	remove("/tmp/mb-test-bad.lm");
+	free(d);
+	flm_free(fl);
+	seq_free(m);
+}
+
 static void test_line_models(void)
 {
 	check_golden("core/models/math.seq");
 	check_golden("core/models/text.seq");
+	check_golden("core/models/pen.seq");
 	SeqModel *m = seq_load("core/models/text.seq");
 	CHECK(m && seq_is_text(m));
 	CHECK(!seq_load("core/models/LICENSES.md"));
@@ -1614,6 +1663,7 @@ int main(void)
 	test_ctc_agree();
 	test_phrases();
 	test_text_lines();
+	test_formula_lm();
 	test_line_models();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);

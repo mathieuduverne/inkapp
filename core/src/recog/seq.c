@@ -21,6 +21,10 @@
 #define SEQ_STEP 0.15
 #define SEQ_CLIP 8.0
 
+#define TEXT_STEP  0.25
+#define TEXT_CLIP  20.0
+#define TEXT_LEAST 4 /* points of a dot */
+
 static int cmp_double(const void *a, const void *b)
 {
 	double x = *(const double *) a, y = *(const double *) b;
@@ -34,9 +38,10 @@ static double median(double *v, int n)
 	return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
 }
 
-static double clipd(double v) { return v < -SEQ_CLIP ? -SEQ_CLIP : v > SEQ_CLIP ? SEQ_CLIP : v; }
+static double clamp(double v, double most) { return v < -most ? -most : v > most ? most : v; }
 
-float *seq_features(const RStroke *s, int ns, int *n)
+/* A point every SEQ_STEP of the usual size of a stroke. */
+static float *step_features(const RStroke *s, int ns, int *n)
 {
 	*n = 0;
 	/* strokes without repeated points */
@@ -130,12 +135,90 @@ float *seq_features(const RStroke *s, int ns, int *n)
 	free(ys);
 	float *f = xmalloc(sizeof(float) * (size_t) m * SEQ_NFEAT);
 	for (int k = 0; k < m; k++) {
-		f[k * 4 + 0] = (float) clipd(k ? rx[k] - rx[k - 1] : 0);
-		f[k * 4 + 1] = (float) clipd(k ? ry[k] - ry[k - 1] : 0);
+		f[k * 4 + 0] = (float) clamp(k ? rx[k] - rx[k - 1] : 0, SEQ_CLIP);
+		f[k * 4 + 1] = (float) clamp(k ? ry[k] - ry[k - 1] : 0, SEQ_CLIP);
 		f[k * 4 + 2] = pen[k] ? 1.0f : 0.0f;
-		f[k * 4 + 3] = (float) clipd(ry[k] - ymed);
+		f[k * 4 + 3] = (float) clamp(ry[k] - ymed, SEQ_CLIP);
 	}
 	free(rx), free(ry), free(pen), free(px), free(py), free(beg);
+	*n = m;
+	return f;
+}
+
+/* The height of an x, about: twice the spread of the writing around its line, along the pen's way. The
+ * line goes through (*mx, *my) and climbs by *slope. */
+static double text_size(const RStroke *s, int ns, double *mx, double *my, double *slope)
+{
+	double W = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+	double x0 = INFINITY, x1 = -INFINITY, y0 = INFINITY, y1 = -INFINITY, all_x = 0, all_y = 0;
+	int    n = 0;
+	for (int i = 0; i < ns; i++)
+		for (int k = 0; k < s[i].n; k++) {
+			double x = s[i].pts[k].x, y = s[i].pts[k].y;
+			x0 = fmin(x0, x), x1 = fmax(x1, x), y0 = fmin(y0, y), y1 = fmax(y1, y);
+			all_x += x, all_y += y, n++;
+			if (!k) continue;
+			double px = s[i].pts[k - 1].x, py = s[i].pts[k - 1].y, w = hypot(x - px, y - py);
+			W += w, sx += w * (x + px) / 2, sy += w * (y + py) / 2;
+		}
+	*slope = 0;
+	if (W <= 0) {
+		*mx = all_x / n, *my = all_y / n;
+		return 1;
+	}
+	*mx = sx / W, *my = sy / W;
+	for (int i = 0; i < ns; i++)
+		for (int k = 1; k < s[i].n; k++) {
+			double x = s[i].pts[k].x, y = s[i].pts[k].y, px = s[i].pts[k - 1].x, py = s[i].pts[k - 1].y;
+			double w = hypot(x - px, y - py), dx = (x + px) / 2 - *mx, dy = (y + py) / 2 - *my;
+			sxx += w * dx * dx, syy += w * dy * dy, sxy += w * dx * dy;
+		}
+	sxx /= W, syy /= W, sxy /= W;
+	if (sxx > 16 * syy) *slope = clamp(sxy / sxx, 0.25); /* a long line may climb */
+	double size = 2 * sqrt(fmax(syy - 2 * *slope * sxy + *slope * *slope * sxx, 0)), whole = fmax(x1 - x0, y1 - y0);
+	return size > 0.02 * whole ? size : fmax(whole, 1);
+}
+
+/* For text: sized by the height of the letters, whatever the strokes; every dot has TEXT_LEAST points. */
+static float *text_features(const RStroke *s, int ns, int *n)
+{
+	*n        = 0;
+	int total = 0;
+	for (int i = 0; i < ns; i++) total += s[i].n;
+	if (total <= 0) return xcalloc(1, sizeof(float));
+	double mx, my, slope, size = text_size(s, ns, &mx, &my, &slope), lx = 0, ly = 0;
+	int    cap = 256, m = 0;
+	float *f = xmalloc(sizeof(float) * (size_t) cap * SEQ_NFEAT);
+	for (int i = 0; i < ns; i++) {
+		const RPoint *p   = s[i].pts;
+		double        way = 0, before = 0;
+		if (s[i].n <= 0) continue;
+		for (int k = 1; k < s[i].n; k++) {
+			double dx = (p[k].x - p[k - 1].x) / size;
+			way += hypot(dx, (p[k].y - p[k - 1].y) / size - slope * dx);
+		}
+		int count = (int) ceil(way / TEXT_STEP) + 1, at = 0;
+		if (count < TEXT_LEAST) count = TEXT_LEAST;
+		while (m + count > cap) f = xrealloc(f, sizeof(float) * (size_t) (cap *= 2) * SEQ_NFEAT);
+		double step = 0; /* the length of the segment that starts at point `at`; `before`: the way to it */
+		for (int j = 0; j < count; j++, m++) {
+			double t = way * j / (count - 1);
+			for (; at < s[i].n - 1; at++, before += step) {
+				double dx = (p[at + 1].x - p[at].x) / size;
+				step      = hypot(dx, (p[at + 1].y - p[at].y) / size - slope * dx);
+				if (before + step > t) break;
+			}
+			double part = at < s[i].n - 1 && step > 0 ? (t - before) / step : 0;
+			double px = p[at].x, py = p[at].y;
+			if (part > 0) px += part * (p[at + 1].x - px), py += part * (p[at + 1].y - py);
+			double x = (px - mx) / size, y = (py - my) / size - slope * x;
+			f[m * 4 + 0] = (float) clamp(m ? (x - lx) / TEXT_STEP : 0, TEXT_CLIP);
+			f[m * 4 + 1] = (float) clamp(m ? (y - ly) / TEXT_STEP : 0, TEXT_CLIP);
+			f[m * 4 + 2] = j == 0;
+			f[m * 4 + 3] = (float) y;
+			lx = x, ly = y;
+		}
+	}
 	*n = m;
 	return f;
 }
@@ -150,7 +233,9 @@ typedef struct {
 } Mat;
 
 struct SeqModel {
-	int    nfeat, hidden, layers, c1, c2, nvocab, flags;
+	int    nfeat, hidden, layers, c1, c2, nvocab;
+	bool   text, pen; /* pen: text_features */
+	int    wide;      /* points each convolution sees: 3, 5 with those */
 	char **tok;
 	Mat    conv1, conv2, out;
 	Mat   *wih, *whh; /* [layer * 2 + direction] */
@@ -209,7 +294,8 @@ SeqModel *seq_load(const char *path)
 	}
 	SeqModel *m = xcalloc(1, sizeof(SeqModel));
 	m->nfeat = (int) h[1], m->hidden = (int) h[2], m->layers = (int) h[3];
-	m->c1 = (int) h[4], m->c2 = (int) h[5], m->nvocab = (int) h[6], m->flags = (int) h[7];
+	m->c1 = (int) h[4], m->c2 = (int) h[5], m->nvocab = (int) h[6];
+	m->text = h[7] & 1, m->pen = h[7] & 2, m->wide = m->pen ? 5 : 3;
 	m->tok    = xcalloc((size_t) m->nvocab, sizeof(char *));
 	m->tok[0] = xstrdup("");
 	const char *p = blob + 36, *end = blob + size;
@@ -240,8 +326,8 @@ SeqModel *seq_load(const char *path)
 		 * every matrix we write (rows are multiples of 4: 4H gates, or
 		 * checked below) */
 		int H = m->hidden;
-		ok    = read_mat(&m->conv1, m->c1, m->nfeat * 3, true, &p, end) &&
-		     read_mat(&m->conv2, m->c2, m->c1 * 3, true, &p, end);
+		ok    = read_mat(&m->conv1, m->c1, m->nfeat * m->wide, true, &p, end) &&
+		     read_mat(&m->conv2, m->c2, m->c1 * m->wide, true, &p, end);
 		m->wih = xcalloc((size_t) m->layers * 2, sizeof(Mat));
 		m->whh = xcalloc((size_t) m->layers * 2, sizeof(Mat));
 		for (int l = 0; l < m->layers && ok; l++)
@@ -251,7 +337,7 @@ SeqModel *seq_load(const char *path)
 				     read_mat(&m->whh[l * 2 + d], 4 * H, H, true, &p, end);
 			}
 		ok = ok && read_mat(&m->out, m->nvocab, 2 * H, true, &p, end) && p == end;
-		if (ok && ((m->nfeat * 3 * m->c1) % 4 || (m->c1 * 3 * m->c2) % 4 || (2 * H * m->nvocab) % 4)) ok = false;
+		if (ok && ((m->nfeat * m->wide * m->c1) % 4 || (m->c1 * m->wide * m->c2) % 4 || (2 * H * m->nvocab) % 4)) ok = false;
 	}
 	m->blob = blob;
 	if (!ok) {
@@ -266,7 +352,7 @@ SeqModel *seq_load(const char *path)
 		char *pte = xstrdup(path);
 		memcpy(pte + len - 4, ".pte", 4);
 		m->et = seq_et_load(pte);
-		if (m->et) LOG_INFO("%s: ExecuTorch backend, inks up to %d points", pte, seq_et_max_points(m->et));
+		if (m->et) LOG_INFO("%s: ExecuTorch backend", pte);
 		else LOG_INFO("%s: no ExecuTorch program, using the C network", pte);
 		free(pte);
 	}
@@ -285,36 +371,54 @@ void seq_free(SeqModel *m)
 }
 
 int         seq_vocab(const SeqModel *m) { return m->nvocab; }
+const char *const *seq_tokens(const SeqModel *m) { return (const char *const *) m->tok; }
 const char *seq_token(const SeqModel *m, int k) { return (k >= 0 && k < m->nvocab) ? m->tok[k] : ""; }
-bool        seq_is_text(const SeqModel *m) { return m->flags & 1; }
+bool        seq_is_text(const SeqModel *m) { return m->text; }
 
-/* y = W x (+ bias), x of m->cols floats */
+float *seq_features(const SeqModel *m, const RStroke *s, int ns, int *n)
+{
+	return m->pen ? text_features(s, ns, n) : step_features(s, ns, n);
+}
+
+/* y = W x (+ bias), x of m->cols floats. Eight at a time, in the vector types of GCC and Clang: twice as
+ * faster than what the compiler finds alone, as it may not change the order of the sums. */
+typedef float  F8 __attribute__((vector_size(32)));
+typedef int8_t I8 __attribute__((vector_size(8)));
+typedef short  S8 __attribute__((vector_size(16)));
+typedef int    L8 __attribute__((vector_size(32)));
+
+#define TO_F8(q) __builtin_convertvector(__builtin_convertvector(__builtin_convertvector(q, S8), L8), F8) /* GCC wants the steps */
+
 static void matvec(const Mat *m, const float *x, float *y)
 {
 	for (int r = 0; r < m->rows; r++) {
 		const int8_t *w = m->q + (size_t) r * (size_t) m->cols;
-		float         a0 = 0, a1 = 0, a2 = 0, a3 = 0;
-		int           j  = 0;
-		for (; j + 3 < m->cols; j += 4) {
-			a0 += w[j] * x[j];
-			a1 += w[j + 1] * x[j + 1];
-			a2 += w[j + 2] * x[j + 2];
-			a3 += w[j + 3] * x[j + 3];
+		F8            a = { 0 }, b = { 0 }, v[2];
+		I8            q[2];
+		int           j = 0;
+		for (; j + 15 < m->cols; j += 16) {
+			memcpy(q, w + j, sizeof q);
+			memcpy(v, x + j, sizeof v);
+			a += TO_F8(q[0]) * v[0];
+			b += TO_F8(q[1]) * v[1];
 		}
-		for (; j < m->cols; j++) a0 += w[j] * x[j];
-		y[r] = (a0 + a1 + a2 + a3) * m->scale[r] + (m->bias ? m->bias[r] : 0);
+		a += b;
+		float sum = 0;
+		for (int k = 0; k < 8; k++) sum += a[k];
+		for (; j < m->cols; j++) sum += w[j] * x[j];
+		y[r] = sum * m->scale[r] + (m->bias ? m->bias[r] : 0);
 	}
 }
 
-/* 1-D convolution, kernel 3, padding 1, then ReLU. x: n x in -> *tout x out */
-static float *conv(const Mat *w, const float *x, int n, int in, int stride, int *tout)
+/* 1-D convolution over `wide` points, as many steps as points (/ stride), then ReLU. x: n x in -> *tout x out */
+static float *conv(const Mat *w, const float *x, int n, int in, int wide, int stride, int *tout)
 {
 	int    t2  = (n - 1) / stride + 1;
 	float *y   = xmalloc(sizeof(float) * (size_t) t2 * (size_t) w->rows);
-	float *win = xmalloc(sizeof(float) * (size_t) in * 3);
+	float *win = xmalloc(sizeof(float) * (size_t) (in * wide));
 	for (int t = 0; t < t2; t++) {
-		for (int k = 0; k < 3; k++) {
-			int src = t * stride + k - 1;
+		for (int k = 0; k < wide; k++) {
+			int src = t * stride + k - wide / 2;
 			if (src < 0 || src >= n) memset(win + k * in, 0, sizeof(float) * (size_t) in);
 			else memcpy(win + k * in, x + (size_t) src * (size_t) in, sizeof(float) * (size_t) in);
 		}
@@ -359,7 +463,7 @@ static void lstm_dir(const Mat *wih, const Mat *whh, const float *x, int n, int 
 bool seq_with_et(const SeqModel *m, int n)
 {
 #ifdef INKAPP_EXECUTORCH
-	return m->et && n <= seq_et_max_points(m->et);
+	return m && m->et && n > 0;
 #else
 	return (void) m, (void) n, false;
 #endif
@@ -373,7 +477,7 @@ float *seq_run(const SeqModel *m, const float *feat, int n, int *tout)
 	*tout = 0;
 	if (n <= 0) return NULL;
 #ifdef INKAPP_EXECUTORCH
-	if (m->et && n <= seq_et_max_points(m->et)) {
+	if (m->et) {
 		float *lp = seq_et_run(m->et, feat, n, m->nvocab, tout);
 		if (lp) return lp;
 		g_et_fallbacks++;
@@ -381,8 +485,8 @@ float *seq_run(const SeqModel *m, const float *feat, int n, int *tout)
 	}
 #endif
 	int    t1, t2;
-	float *a = conv(&m->conv1, feat, n, m->nfeat, 1, &t1);
-	float *b = conv(&m->conv2, a, t1, m->c1, 2, &t2);
+	float *a = conv(&m->conv1, feat, n, m->nfeat, m->wide, 1, &t1);
+	float *b = conv(&m->conv2, a, t1, m->c1, m->wide, 2, &t2);
 	free(a);
 	int    H  = m->hidden, in = m->c2;
 	float *x  = b;
@@ -422,21 +526,25 @@ static bool alpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= '
 static char *function_names(char *s)
 {
 	static const char *names[] = { "sin", "cos", "tan", "log", "lim", "exp", "ln" };
-	size_t n = strlen(s), cap = n * 2 + 1, len = 0;
+	size_t n = strlen(s), cap = n * 3 + 1, len = 0;
 	char  *o = xmalloc(cap);
 	for (size_t i = 0; i < n;) {
 		bool done = false;
-		if (i == 0 || (!alpha(s[i - 1]) && s[i - 1] != '\\')) {
-			for (size_t k = 0; k < sizeof names / sizeof *names && !done; k++) {
-				size_t l = strlen(names[k]);
-				if (strncmp(s + i, names[k], l)) continue;
-				o[len++] = '\\';
-				memcpy(o + len, names[k], l);
-				len += l;
-				i += l;
-				if (alpha(s[i])) o[len++] = ' ';
-				done = true;
-			}
+		if (s[i] == '\\') { /* a command goes through whole */
+			do o[len++] = s[i++];
+			while (alpha(s[i]));
+			continue;
+		}
+		/* also after a letter: x cos x is written "xcosx" */
+		for (size_t k = 0; k < sizeof names / sizeof *names && !done; k++) {
+			size_t l = strlen(names[k]);
+			if (strncmp(s + i, names[k], l)) continue;
+			o[len++] = '\\';
+			memcpy(o + len, names[k], l);
+			len += l;
+			i += l;
+			if (alpha(s[i])) o[len++] = ' ';
+			done = true;
 		}
 		if (!done) o[len++] = s[i++];
 	}
@@ -484,17 +592,17 @@ static char *latex_greedy(const SeqModel *m, const float *lp, int t)
 	return function_names(s);
 }
 
-char *seq_decode_latex(const SeqModel *m, const float *lp, int t)
+char *seq_decode_latex(const SeqModel *m, const float *lp, int t, const FormulaLm *fl)
 {
 	char *s;
-	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, NULL, true, &s, 1)) return latex_greedy(m, lp, t);
+	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, NULL, true, fl, &s, 1)) return latex_greedy(m, lp, t);
 	return function_names(s);
 }
 
 char *seq_decode_text(const SeqModel *m, const float *lp, int t, const Lexicon *lx)
 {
 	char *out;
-	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, lx, false, &out, 1)) return xstrdup("");
+	if (!ctc_search((const char *const *) m->tok, m->nvocab, lp, t, lx, false, NULL, &out, 1)) return xstrdup("");
 	/* trim spaces */
 	size_t n = strlen(out);
 	while (n && out[n - 1] == ' ') out[--n] = 0;

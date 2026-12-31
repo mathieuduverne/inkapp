@@ -1,6 +1,7 @@
 /* eval_seq.c - what the line recogniser (core/src/recog/seq.c) reads, for tools/seqrec/model.py.
  *
- *   eval_seq MODEL.seq LINES.bin [LEXICON..]     prints "truth<TAB>read" for each line
+ *   eval_seq MODEL.seq LINES.bin [LEXICON..]     prints "truth<TAB>read" for each line; for a model of
+ *                                                formulas, math.lm instead of the lexicons
  *
  * LINES.bin, for each line: i32 length and bytes of the truth, i32 strokes; for each stroke i32 points
  * and f32 x, y pairs. */
@@ -18,7 +19,9 @@ int main(int argc, char **argv)
 	FILE     *f  = fopen(argv[2], "rb");
 	Lexicon  *lx = lex_new();
 	if (!m || !f) return 1;
-	for (int i = 3; i < argc; i++) lex_add_file(lx, argv[i], 0);
+	FormulaLm *fl = !seq_is_text(m) && argc > 3 ? flm_load(argv[3], seq_tokens(m), seq_vocab(m)) : NULL;
+	if (!seq_is_text(m) && argc > 3 && !fl) return 1;
+	for (int i = 3; i < argc && seq_is_text(m); i++) lex_add_file(lx, argv[i], 0);
 	int len, ns;
 	while (rd(f, &len, 4)) {
 		char *want = calloc((size_t) len + 1, 1);
@@ -31,9 +34,9 @@ int main(int argc, char **argv)
 			s[i].pts = p;
 		}
 		int    nf, t;
-		float *ft  = seq_features(s, ns, &nf);
+		float *ft  = seq_features(m, s, ns, &nf);
 		float *lp  = seq_run(m, ft, nf, &t);
-		char  *got = !lp ? calloc(1, 1) : seq_is_text(m) ? seq_decode_text(m, lp, t, lx) : seq_decode_latex(m, lp, t);
+		char  *got = !lp ? calloc(1, 1) : seq_is_text(m) ? seq_decode_text(m, lp, t, lx) : seq_decode_latex(m, lp, t, fl);
 		printf("%s\t%s\n", want, got);
 		free(got), free(lp), free(ft);
 		for (int i = 0; i < ns; i++) free((void *) s[i].pts);
@@ -41,6 +44,7 @@ int main(int argc, char **argv)
 		free(want);
 	}
 	seq_free(m);
+	flm_free(fl);
 	lex_free(lx);
 	return 0;
 }

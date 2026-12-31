@@ -25,7 +25,7 @@ done
 M=$K/.adds/inkapp/handwriting
 [ "$1" = executorch ] || exit 0
 
-for m in math.pte text.pte reader.pte LICENSES-executorch.txt; do
+for m in math.pte pen.pte reader.pte LICENSES-executorch.txt; do
 	[ -s "$M/$m" ] || { echo "package: no $m"; exit 1; }
 done
 for b in mathlab-bin playground-bin $([ ! -f $K/reader-bin ] || echo reader-bin); do

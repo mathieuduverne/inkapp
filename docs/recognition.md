@@ -12,52 +12,32 @@ This picture was made with the symbol engine. The line model, used today when th
 
 The Kobo Advanced Notebook converts with MyScript (`libiink.so` and its language files). That engine is proprietary and licensed to Kobo, so we cannot ship or call it. Open engines such as [Seshat](https://github.com/falvaro/seshat) (C++, GPL) or the large "ink to LaTeX" research models need a desktop-class runtime. So the app has its own engines, in plain C, offline:
 
-- **Line models** (`core/src/recog/seq.c`, `lines.c`), used when the package `handwriting` (`core/models/`) is installed. A small neural network reads a whole line of strokes at once, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
-- **Reader of text** (`core/src/ml/line_et.cpp`, `core/src/recog/picture.c`), in builds with ExecuTorch. A network that looks at the picture of a line, trained by us on real handwriting. It replaces the text line model when its file is installed.
+- **Line models** (`core/src/recog/seq.c`, `lines.c`), used when the package `handwriting` (`core/models/`) is installed. A small neural network follows the pen along a whole line, so there is no fragile "cut into symbols first" step. One model for formulas, one for French and English text.
+- **Reader of text** (`core/src/ml/line_et.cpp`, `core/src/recog/picture.c`), in builds with ExecuTorch. A network that looks at the picture of a line, trained by us on real handwriting. It and the text line model agree on what is written.
 - **Symbol engine** (`features.c`, `classify.c`, `segment.c`, `layout.c`, `text.c`), compiled into the binary. It is the fallback when the models are missing, or when the formula model writes something the formula engine cannot typeset (a matrix, for example).
 
 ## Line models
 
-1. **Preprocessing** (`seq_features`, same code as `tools/seqrec/ink.py`). The writing is scaled by the median stroke size, each stroke is resampled every 0.15 units, and each point becomes 4 numbers: the pen movement (dx, dy), "pen just touched down", and the height against the middle of the line.
-2. **Network**: two 1-D convolutions (the second halves the length), two bidirectional LSTM layers of 160 units, and one score per token and per step. About 1.1 M weights, stored as int8 (about 1 MB per model).
-3. **Decoding** (CTC):
-   - formulas: a beam search that only keeps well-formed LaTeX (every `\frac`, `^`, `_`, `\sqrt`, accent gets its braces), then `sin`, `cos`, `log`... become `\sin`, `\cos`, `\log`. Strokes added afterwards entirely to the left of the rest (an `x =` put in front) are read first, and a 1 or a 7 written from its foot, flag last, is turned round before it is read;
-   - text: a beam search over characters that favours words of the word lists (`core/models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). The lists come from film subtitles; `tools/seqrec/lexicon.py` adds the words of the courses, makes them count as common words, and leaves out vulgar words, so that a badly written word never turns into one. Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
+1. **Preprocessing** (`seq_features`, same code as `tools/seqrec/ink.py`). Each stroke is resampled at an even distance, and each point becomes 4 numbers: the pen movement (dx, dy), "pen just touched down", and the height against the middle of the line. Formulas are scaled by the median size of a stroke. Text is scaled by the height of its letters, along a line that may climb.
+2. **Network**: two 1-D convolutions (the second halves the length), three bidirectional LSTM layers of 256 units, and one score per token and per step. 4.1 M weights, stored as int8 (4 MB per model).
+3. **Decoding** (CTC, `ctc.c`), a beam search that keeps the 48 best readings:
+   - formulas: only well-formed LaTeX (every `\frac`, `^`, `_`, `\sqrt`, accent gets its braces). `math.lm` knows which symbols follow each other, up to four in a row, and a likely formula wins over an odd one ([formula_lm.c](../core/src/recog/formula_lm.c)). Then `sin`, `cos`, `log`... become `\sin`, `\cos`, `\log`, also after a letter (`x\cos x`). Strokes added afterwards entirely to the left of the rest (an `x =` put in front) are read first, and a 1 or a 7 written from its foot, flag last, is turned round before it is read;
+   - text: a search over characters that favours words of the word lists (`core/models/lexicon-fr.txt` and `lexicon-en.txt`, 30,000 words each). The lists come from film subtitles; `tools/seqrec/lexicon.py` adds the words of the courses, makes them count as common words, and leaves out vulgar words, so that a badly written word never turns into one. Words of the app's language weigh a little more. Unknown words (names, numbers) are still possible, at a cost.
 
-The formula model is trained on Google's [MathWriting](https://arxiv.org/abs/2404.10690) (230,000 handwritten and 396,000 synthetic expressions), then fine-tuned with CROHME. There is no free French handwriting set with pen strokes, so the text model learns from lines made of real handwritten characters (CROHME and MathWriting), with accents (é è ê ë à â î ï ô ù û ü ç) drawn by the script and words from the word lists. In half of the lines some letters are joined: the pen goes on to the next letter in one stroke, corners are cut and small loops close up as in fast writing, dots and bars may come at the end of the word, and some letters look like others (an e like a c), so that the word list decides.
-
-### Accuracy
-
-Measured on writing the models never saw, against the symbol engine on the same files:
-
-| Test | Symbol engine | Line models |
-|---|---|---|
-| CROHME expressions held out from training (1,742), exactly right | 34% | 49% |
-| of which short ones (8 symbols or fewer) | 52% | 67% |
-| MathWriting test set (1,000 expressions), exactly right | 5% | 36% |
-| Lines of French and English text (1,000), separate letters, exactly right | 24% | 93% |
-| the same, characters right | 81% | 99% |
-| Lines with most letters joined (1,000), exactly right | 7% | 85% |
-| the same, written fast: corners cut, small loops closed | 6% | 83% |
-| **Real lines of English** by 48 people, on other tablets, exactly right | - | **6%** |
-| the same, characters right | - | 74% |
-
-The first four lines of text are assembled by a script, from letters written by 51 people who are in no training of the line model and from words of the word lists. **Real writing scores far lower**, as the last two rows show: count on the text model for a short word, not for a sentence. Large ready-made vision models read such lines far better (GLM-OCR, 1.1 billion weights: 69% of 48 lines without a mistake), but they do not fit in the memory of the Kobo, or would need half a minute per line. On a PC one formula takes about 50 ms; the Kobo's ARM CPU is slower, and the app logs the time of each conversion (`recognition: N strokes, N points, N ms`).
-
-The joined letters are drawn by a script, not by people, so true cursive writing still reads worse than separate letters: leaving clear loops in e and l helps.
+How they are trained and how good they are: [model.md](model.md).
 
 ## The reader of text
 
-The text line model learnt from lines that a script put together from single letters. On lines people really wrote it falls to 7% exactly right. `reader.pte` reads the *picture* of a line instead, French or English alike. It is PP-OCRv6 small (PaddlePaddle, Apache 2.0), which knew print best, trained further on 625,000 lines that look like the ink of the Kobo: [tools/reader](../tools/reader/README.md) lists where they come from and how to do it again.
+`reader.pte` reads the *picture* of a line, French or English alike. It is PP-OCRv6 small (PaddlePaddle, Apache 2.0), which knew print best, trained further on 625,000 lines that look like the ink of the Kobo: [tools/reader](../tools/reader/README.md) lists where they come from and how to do it again.
 
 For each line of writing (`lines.c`):
 
 1. **Drawing** (`recog_picture`). The strokes are drawn 48 pixels high and a fifth wider than they are, with a pen 4% as wide as the line is high, whatever pen was used.
 2. **Reading**. The network gives a score to every character at every step.
-3. **Words** (`ctc_agree`). It proposes up to 24 readings, 16 with the word lists and 8 without.
+3. **Words** (`ctc_agree`). It proposes up to 56 readings, 48 with the word lists and 8 without. `pen.seq`, which follows the pen, proposes its own, and both networks score all of them: 70% for the picture, 30% for the pen. When the pen's network sees far fewer steps than the picture has, a stray stroke has fooled its scale, and it keeps quiet.
 4. **Sense** (`phrases.c`). `phrases-fr.lm` and `phrases-en.lm` know which one, two and three words people write in a row. Each reading is worth what the network gives it, plus what it is worth in the language it fits best. A word that nobody knows costs a lot, more when it is long, so "directeur lévé" loses to "directeur levé"; a name can still win when it is clearly written. The language of the app only breaks ties ("a", "à").
 
-Formulas stay with `math.seq`. Without the file, or without ExecuTorch, text goes to `text.seq` as before.
+Formulas stay with `math.seq`. Without `reader.pte`, or without ExecuTorch, `pen.seq` reads text alone. (`text.seq`, older and much weaker, stays in the package for the apps published before `pen.seq`.)
 
 ### Accuracy
 
@@ -79,7 +59,7 @@ The weights of the phrases were tuned on these lines, so the last column is a li
 
 Training longer did not help: after 4.8 million lines instead of about one, the light network stays within 4 points of these figures. PP-OCRv6 medium, five times the operations, reaches 84%, 81%, 67% and 56%: not worth waiting several seconds for a line. More hands would help more than more hours.
 
-A second network that follows the pen instead of looking at the picture (`math.seq` for text, trained on BRUSH, IAM-OnDB, UNIPEN and PluColl) was tried together with this one. It adds up to 5 points on IAM-OnDB and nothing on the new lines, so it is not in the app.
+These tables were made before `pen.seq`. What it adds is in [model.md](model.md#scores).
 
 The short sentences are made of pieces that those people wrote, because no French with pen strokes exists: real quick notes can be harder. A word that is in neither list (a name) is the usual mistake.
 
@@ -160,6 +140,6 @@ cc -O2 -D_GNU_SOURCE -o /tmp/eval tools/recog/eval.c core/src/recog/*.c core/src
 
 ## Retraining the line models
 
-Everything is in one notebook, [tools/seqrec/train.ipynb](../tools/seqrec/train.ipynb): the data and how it is cleaned, how lines are made, the training, the tests read by the C code of the device, and the log of every try. The cleaned letters are in the repository, so the text model can be trained again from a fresh clone, on an ordinary computer; the formula model needs the original sets (2.9 GB).
+[tools/formulas](../tools/formulas/README.md) trains `math.seq` and `pen.seq`, half an hour each on one GPU. The first line models, smaller, came from a notebook that is still there for its log of tries: [tools/seqrec/train.ipynb](../tools/seqrec/train.ipynb).
 
 If you change the preprocessing, change `tools/seqrec/ink.py` and `seq_features` together: `make test` compares them through the `.golden` files.

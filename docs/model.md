@@ -2,10 +2,11 @@
 
 How inkapp reads handwriting: what the networks are made of, what they learnt from, how to train them again, how good they are, and what we tried that failed.
 
-Two networks do the work, both on the Kobo, offline:
+Three networks do the work, all on the Kobo, offline:
 
 - **`reader`** turns a line of French or English into text. It looks at a picture of the ink.
-- **`math`** turns a line of maths into LaTeX. It follows the movement of the pen.
+- **`pen`** reads the same line by following the movement of the pen. The two agree on the text.
+- **`math`** turns a line of maths into LaTeX. It is the same kind of network as `pen`.
 
 The code around them (order of strokes, decoding, fallbacks) is explained in [recognition.md](recognition.md), and how they run on the device in [executorch.md](executorch.md).
 
@@ -27,8 +28,13 @@ It is [PP-OCRv6 small](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_sa
 
 Then comes plain C, with no network:
 
-1. A beam search proposes up to 24 readings, 16 with word lists of 30,000 words per language and 8 without.
-2. Two small tables of which one, two and three words follow each other, counted in 1.3 million sentences per language, choose the reading that makes sense.
+1. A beam search proposes up to 56 readings, 48 with word lists of 30,000 words per language and 8 without.
+2. `pen` proposes its own, and both networks score all of them: 70% for `reader`, 30% for `pen`.
+3. Two small tables of which one, two and three words follow each other, counted in 1.3 million sentences per language, choose the reading that makes sense.
+
+### `pen`, the second opinion
+
+The network of [the formula model](#the-formula-model), with letters instead of LaTeX. It sees what a picture hides: the order and the direction of the strokes, and what was written in one go. It learnt in 26 minutes from 1.5 million lines made of the pen strokes of BRUSH, IAM-OnDB, UNIPEN and PluColl, 750 people in all: [tools/formulas](../tools/formulas/README.md#text).
 
 ### Data
 
@@ -64,9 +70,16 @@ To fine-tune our weights instead of starting from PP-OCRv6, add `--init ../../co
 python3 tools/bench/text.py FOLDER
 ```
 
-reads 300 lines of IAM-OnDB in under a minute: **2.9% of characters wrong**, 11.2% of words, 60% of lines without any mistake. The top of the script says where to get them. It is the number to beat. Some writers may also be in the training lines.
+reads 300 lines of IAM-OnDB in about a minute:
 
-The other tests: lines by people who are in no training set, read by the app's own code. "Exact" means not one wrong character in the line.
+| 300 lines of IAM-OnDB | Characters wrong | Words wrong | Lines without any mistake |
+|---|---|---|---|
+| Before (v0.2.2), `reader` alone | 2.9% | 11.2% | 60% |
+| `reader` and `pen` | **2.2%** | **8.8%** | **68%** |
+
+ The top of the script says where to get them. It is the number to beat. Some writers may also be in the training lines.
+
+The other tests, made with `reader` alone: lines by people who are in no training set, read by the app's own code. "Exact" means not one wrong character in the line.
 
 | 200 lines of each, exact | Network and word lists | With the phrases |
 |---|---|---|
@@ -75,7 +88,7 @@ The other tests: lines by people who are in no training set, read by the app's o
 | BRUSH: odd words and names | **60%** | 58% |
 | IAM-OnDB | 54% | **61%** |
 
-Those tests have wrong labels: in about a third of the "mistakes", the ink itself was badly assembled. So we drew 200 new short lines and read them by eye, without seeing the expected text or the network's answer. On the 186 legible ones: **97% in French, 96% in English**.
+Those tests have wrong labels: in about a third of the "mistakes", the ink itself was badly assembled. So we drew 200 new short lines and read them by eye, without seeing the expected text or the network's answer. On the 186 legible ones: **97% in French, 96% in English**, with or without `pen`.
 
 Two warnings:
 
@@ -90,31 +103,62 @@ Two warnings:
 |---|---|
 | Input | 4 numbers per point: the movement (dx, dy), "the pen just came down", and the height in the line |
 | Convolutions | 64 then 128 channels, 3 wide; the second halves the length |
-| LSTM | 2 layers, both directions, 160 units each |
-| Output | LaTeX tokens and the CTC blank |
+| LSTM | 3 layers, both directions, 256 units each |
+| Output | 221 LaTeX tokens and the CTC blank |
 
-About 1.1 million weights, one byte each: 1.1 MB (`core/models/math.seq`). The beam search only follows LaTeX that is well formed.
+4.1 million weights, one byte each: 4 MB (`core/models/math.seq`).
 
-### Data and training
+The beam search only follows LaTeX that is well formed. **`math.lm` tells it what formulas look like**: how likely each symbol is after the one, two or three before it, counted in 560,000 formulas. It settles what the pen leaves open, such as x or ×.
 
-230,000 handwritten and 396,000 synthetic formulas of Google's [MathWriting](https://arxiv.org/abs/2404.10690), then CROHME. About 3 hours on 4 CPU cores. Section 7 of [the notebook](../tools/seqrec/train.ipynb) does it.
+### Data
+
+| Set | Formulas |
+|---|---|
+| [MathWriting](https://arxiv.org/abs/2404.10690) (Google), handwritten | 230,000 |
+| MathWriting, synthetic | 396,000 |
+| CROHME 2011 to 2013, less all that is in the 2014 and 2019 tests | 7,300 |
+| Pieces of the formulas of CROHME: a fraction gives its top, its bottom, and so on | 95,000 |
+| Sums and equations of school, set from single symbols people wrote | 180,000 |
+
+### Training
+
+Half an hour on one free GPU gives most of the score. Each formula is turned, slanted and stretched, and so is each of its strokes.
+
+```sh
+cd tools/formulas
+python3 make.py mathwriting-2024 CROHME packed --without crohme2019/valid crohme2019/test
+python3 train.py packed a.pt
+python3 export.py packed a.pt
+```
+
+The published weights are the average of four such runs, the later ones started from the first: [tools/formulas](../tools/formulas/README.md).
 
 ### Scores
 
-| Test | Exactly right |
-|---|---|
-| CROHME 2019 test set, 1,199 formulas | **52.3%** |
-| of which up to 5 symbols | 68% |
-| 6 to 10 | 54% |
-| 11 to 20 | 45% |
-| 21 or more | 26% |
-| MathWriting test set, 1,000 of its formulas | 36% |
+| Test | Before (v0.2.2) | Now |
+|---|---|---|
+| **CROHME 2019 test set, 1,199 formulas, exactly right** | 52.3% | **72.5%** |
+| of which up to 5 symbols | 68% | 84% |
+| 6 to 10 | 54% | 77% |
+| 11 to 20 | 45% | 65% |
+| 21 or more | 26% | 50% |
+| MathWriting test set, 1,000 of its formulas | 38% | 53% |
 
 ```sh
 python3 tools/bench/formulas.py crohme2019/test
 ```
 
-gives the first five rows in half a minute. [benchmarks.md](benchmarks.md) puts them beside MyScript, Google and others.
+gives the first five rows in about a minute. [benchmarks.md](benchmarks.md) puts them beside MyScript, Google and others.
+
+Where the 20 points came from, on the CROHME 2019 test:
+
+| Step | Exactly right |
+|---|---|
+| Before | 52.3% |
+| `math.lm`, and function names found after a letter (`x\cos x`) | 59.1% |
+| 256 units and 3 layers instead of 160 and 2, stronger distortions | 68% |
+| Second round, with pieces of formulas and cleaner labels | 71% |
+| School formulas, average of four runs | 72.5% |
 
 ## What we tried
 
@@ -126,7 +170,10 @@ gives the first five rows in half a minute. [benchmarks.md](benchmarks.md) puts 
 | Tables of which words follow each other | 81% to 89% in French, 75% to 84% in English | **Yes** |
 | Training five times longer | Within 4 points | No |
 | PP-OCRv6 medium | 84%, 81%, 67% and 56% on the four tests with word lists, for 5 times the operations | No |
-| A second network that follows the pen, combined with the first | Up to 5 points on IAM-OnDB, nothing on the 186 clean lines | No |
+| A second network that follows the pen, combined with the first | A quarter fewer wrong characters on IAM-OnDB, nothing lost on the 186 clean lines | **Yes** |
+| The same network at 160 units, for half the time | About half of that gain | No |
+| Formulas: the same size as before (160 units, 2 layers), trained the new way | 61%, against 68% for the larger one | No |
+| Formulas: reading each one three times, distorted, and voting | 0.4 points for three times the time | No |
 | Fine-tuning on more people (UNIPEN, PluColl) | Worse on the clean lines: 89% and 90% | No |
 | Large vision models | GLM-OCR, 1.1 billion weights, read 69% of 48 real lines without a mistake, but does not fit in the Kobo | No |
 
@@ -136,8 +183,8 @@ The lesson so far: **more hands and better language beat more hours.** [experime
 
 Most promising first. Each can be done without a Kobo.
 
-1. **Formulas.** The network is small and was trained from scratch, and the published systems that beat it use attention. A small transformer encoder, or a picture model like `reader`, could close much of the 27 points to MyScript. The budget is about half a second on two slow cores.
-2. **A language model for formulas.** Text gained 8 points from knowing which words follow each other. Formulas have nothing of the kind.
+1. **An attention decoder for formulas.** The best published systems write LaTeX symbol by symbol and look back at the ink. 7 points separate us from MyScript. The budget is about half a second on two slow cores.
+2. **A larger teacher.** Train a network too big for the Kobo, then have it teach ours.
 3. **Int8 weights in ExecuTorch.** The programs hold 32-bit weights. Smaller files are certain, and speed is to be measured.
 4. **Real French pen strokes.** Any free set, even small, would first tell us how good the model really is.
 
