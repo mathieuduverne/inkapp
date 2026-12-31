@@ -38,7 +38,7 @@
 typedef enum { V_SEND, V_CHECK, V_GET, V_INSTALL, V_UNDO, V_ERASE, V_REMOVE, NVERBS } Verb;
 static const char *const VERB[NVERBS] = { "send", "check", "get", "install", "undo", "erase", "remove" };
 
-enum { ID_CLOSE = 1, ID_BACK, ID_SEND, ID_CHECK, ID_UNDO, ID_GET, ID_STOP, ID_ERASE, ID_INSTALL, ID_REMOVE, ID_VERSIONS, ID_VERSION, ID_PACK = 100 };
+enum { ID_CLOSE = 1, ID_BACK, ID_SEND, ID_CHECK, ID_UNDO, ID_GET, ID_STOP, ID_ERASE, ID_INSTALL, ID_REMOVE, ID_VERSIONS, ID_VERSION, ID_PREV = 90, ID_NEXT, ID_PACK = 100 };
 
 typedef struct {
 	char  tag[64], date[32], needs[32]; /* needs: the version of inkapp */
@@ -65,7 +65,7 @@ typedef struct {
 	bool  running[NVERBS];
 	char  state[NVERBS][128]; /* "CODE ARG", see helper/main.go */
 	Pack  p[MAX_APPS + 1];    /* inkapp first */
-	int   np;
+	int   np, page;
 	char  open[32];           /* the package shown, "" = the main page */
 	char  version[64];        /* one version of it, "" = the newest */
 	bool  versions;           /* the list of its versions */
@@ -470,7 +470,7 @@ static void row(UI *ui, int id, int top, int h, const char *bold, const char *gr
 	if (id) ui_hit(ui, id, r);
 }
 
-static void main_page(UI *ui, const Sync *y)
+static void main_page(UI *ui, Sync *y)
 {
 	Canvas *c    = ui->c;
 	bool    busy = y->running[V_UNDO] || y->running[V_INSTALL] || y->running[V_REMOVE];
@@ -480,8 +480,22 @@ static void main_page(UI *ui, const Sync *y)
 	card(ui, dp(ui, 460), tr(y, "Apps", "Applications"), a, ID_CHECK, tr(y, "Look again", "Rechercher"), y->running[V_CHECK] || busy);
 	free(s);
 	free(a);
-	int top = dp(ui, 720), h = MB_MIN(dp(ui, 120), (c->h - top - dp(ui, 20)) / y->np);
-	for (int i = 0; i < y->np; i++) {
+	int top = dp(ui, 720), room = c->h - top - dp(ui, 20), thin = dp(ui, 104), fit = y->np;
+	if (y->np * thin > room) {
+		int  s = dp(ui, 104), at = c->h - s - dp(ui, 10);
+		char say[32];
+		room      = at - top;
+		fit       = MB_MAX(1, room / thin);
+		int pages = (y->np + fit - 1) / fit;
+		y->page   = MB_MAX(0, MB_MIN(y->page, pages - 1));
+		snprintf(say, sizeof say, "%d / %d", y->page + 1, pages);
+		ui_icon_button(ui, ID_PREV, rect_make(c->w / 2 - dp(ui, 214), at, s, s), ICON_PREV, false, y->page > 0);
+		ui_icon_button(ui, ID_NEXT, rect_make(c->w / 2 + dp(ui, 110), at, s, s), ICON_NEXT, false, y->page + 1 < pages);
+		draw_text_centered(c, FONT_SANS, dp(ui, FS_LABEL), rect_make(c->w / 2 - dp(ui, 110), at, dp(ui, 220), s), say, GRAY_DARK);
+	} else y->page = 0;
+	int h = MB_MIN(dp(ui, 120), room / MB_MAX(1, fit)), first = y->page * fit;
+	top -= first * h;
+	for (int i = first; i < y->np && i < first + fit; i++) {
 		const Pack *p    = &y->p[i];
 		char       *name = name_of(y, p), *tag = pack_tag(y, p);
 		row(ui, busy ? 0 : ID_PACK + i, top + i * h, h, name, p->installed ? have_of(y, p) : tr(y, "Not installed", "Pas installée"), tag);
@@ -647,6 +661,7 @@ static bool tap(Sync *y, int id)
 		else y->open[0] = 0;
 	} else if (id == ID_SEND) start(y, V_SEND, CORE, "");
 	else if (id == ID_CHECK) start(y, V_CHECK, CORE, "");
+	else if (id == ID_PREV || id == ID_NEXT) y->page += id == ID_NEXT ? 1 : -1;
 	else if (id >= ID_PACK && id < ID_PACK + y->np) snprintf(y->open, sizeof y->open, "%s", y->p[id - ID_PACK].id);
 	else if (!p) return true;
 	else if (id == ID_VERSIONS) y->versions = true;

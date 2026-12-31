@@ -4,7 +4,7 @@
 
 | Row | Choices | What it changes |
 |---|---|---|
-| Language | **As the Kobo**, English, French | The list, Sync, Chess, the Playground, and Math Lab unless it has its own |
+| Language | As the Kobo, **English**, French | The list, Sync, Chess, the Playground, and Math Lab unless it has its own |
 | Language of Math Lab | **As inkapp**, English, French | Its courses, exercises and buttons. The EN and FR buttons on its home screen change the same setting |
 | My handwriting | **As the app**, English, French | The words expected when handwriting becomes text: you can follow a course in English and take notes in French |
 | Paper | **Dots**, squares (5 mm), lines (8 mm), blank | What is printed on the scratch paper. Your pages are not changed, only what is behind the ink |
@@ -13,7 +13,7 @@
 | Cleaning flash | Often, **normal**, rarely | How often the whole screen goes black for an instant to remove what earlier pictures left. Rarely: four times less often, with more traces |
 | Debug mode | **Off**, on | [debug.md](debug.md) |
 
-In bold: without a choice. "As the Kobo" is the language chosen in the Kobo's own settings: French if it is French, English for every other.
+In bold: without a choice. inkapp starts in English on every Kobo. "As the Kobo" is the language chosen in the Kobo's own settings: French if it is French, English for every other.
 
 ## The file
 
@@ -21,14 +21,14 @@ In bold: without a choice. "As the Kobo" is the language chosen in the Kobo's ow
 
 | Key | Values, the first one without a line |
 |---|---|
-| `lang` | `auto` `en` `fr` |
+| `lang` | `en` `auto` `fr` |
 | `lang-mathlab`, `lang-writing` | `auto` `en` `fr` |
 | `paper` | `dots` `squares` `lines` `blank` |
 | `finger` | `writes` `never` |
 | `shapes` | `on` `off` |
 | `cleaning` | `normal` `often` `rarely` |
 
-Until version 0.4 the only setting was the language, in `.adds/mathlab/data/settings.txt`. It is still read as long as the new file does not exist.
+Until version 0.4 the only setting was the language, in `.adds/mathlab/data/settings.txt`. It is still read as long as the new file does not exist. Apps built before version 0.5 take a missing `lang` for "as the Kobo", so the list writes `lang en` when there is none.
 
 Debug mode is not in it, because the start scripts need it before any program runs: it is the file `.adds/inkapp/data/debug`.
 
@@ -48,4 +48,4 @@ To add a setting: a value in `SettingId`, its key and values in `settings.c`, it
 
 ## Two languages
 
-Everything on the screen exists in English and in French. `tests/run_languages.sh` (in `make test`) fails when a lesson, a course title, an app, a network of the Playground or a release note is in one language only, and when the code draws words without choosing a language.
+English comes first, everywhere. The list, Sync, Math Lab, the Playground and Chess also exist in French, and `tests/run_languages.sh` (in `make test`) fails when a lesson, a course title, an app, a network of the Playground or a release note is in one language only, and when the code draws words without choosing a language. Any other app may be in English only; when its `app.txt` has `about-fr`, its release notes need French too.

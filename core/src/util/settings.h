@@ -4,7 +4,7 @@
  *
  * ADDS/inkapp/data/settings.txt, one "key value" per line. A start script
  * gives its path with --settings. Without the file, or for a key that is not
- * there, the first value of the list holds. Apps have versions of their own,
+ * there, the first value of the list holds; for the language, English. Apps have versions of their own,
  * so a line that a program does not know stays as it is.
  */
 #ifndef MB_UTIL_SETTINGS_H
@@ -27,6 +27,7 @@ extern const char *const SETTING_VALUES[SETTING_COUNT][SETTING_VALUES_MAX]; /* N
 typedef struct {
 	char       *path; /* NULL: nothing is saved */
 	int         v[SETTING_COUNT];
+	bool        lang_saved; /* the language was in the file */
 	const char *kobo; /* the language of the Kobo itself, "en" or "fr" */
 } Settings;
 

@@ -1,0 +1,9 @@
+# x + 1, then the word HELLO on a second page
+shot 1-start
+pen 300 900 330 930 360 980 400 1050
+pen 400 900 360 960 320 1020 300 1050
+pen 520 970 600 970
+pen 560 930 560 1010
+pen 720 940 760 890 760 960 760 1050
+wait 900
+shot 2-formula

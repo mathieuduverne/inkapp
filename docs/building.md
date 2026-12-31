@@ -10,7 +10,9 @@ make test       # unit tests + content check + simulator tour
 make preview    # render every card into build/preview/
 ```
 
-The simulator runs a script of taps and pen strokes and writes PNG screenshots. Here is the script format, from `core/src/platform/sim/sim.c`:
+To try an app by hand, in a web browser: `make play APP=chess` (or `math`, `playground`, or [yours](your-app.md)). It only answers to your own computer.
+
+Without anybody, the simulator runs a script of taps and pen strokes and writes PNG screenshots. Here is the script format, from `core/src/platform/sim/sim.c`:
 
 ```
 tap X Y

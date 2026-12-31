@@ -14,13 +14,14 @@ The code is plain C11 with no dependencies other than FBInk (on the device only)
 | lab | `apps/math/src/lab` | Interactive exercises: the kit (`lab.c`), plots (`plot.c`) the small network that some labs train on the spot (`net.c`) and one file of labs per part of the programme. Knows nothing of lessons or progress. |
 | learn | `apps/math/src/learn` | Progress file, lesson stars, Leitner scheduling, streak; the level reached in each lab (`mastery.c`). |
 | ui | `core/src/ui` | Immediate-mode widgets: buttons, icons, stars, progress bars, tap targets. |
-| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is a headless simulator. Apps call it through `io.c`, which writes what crosses it to the trace. `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. `trace.c` writes the system trace, and `kobo/traced.c` (`inkapp-traced`) watches Nickel and the rest of the device beside the apps ([tracing.md](tracing.md)), both only in the [debug version](debug.md). |
+| kit | `core/src/kit` | The shortest way to an app: opens everything, runs the loop, and calls the app to draw and on taps ([your-app.md](your-app.md)). |
+| platform | `core/src/platform` | `platform.h` is the only hardware interface. `kobo/` uses FBInk and evdev. `sim/` is the simulator: headless with a script, or in a web browser (`live.h`). Apps call it through `io.c`, which writes what crosses it to the trace. `job.c` runs one background job in a child process (a chess bot, say) and delivers its result as an `EV_JOB` event. `trace.c` writes the system trace, and `kobo/traced.c` (`inkapp-traced`) watches Nickel and the rest of the device beside the apps ([tracing.md](tracing.md)), both only in the [debug version](debug.md). |
 | app | `apps/math/src/app` | Screens (home, course, lesson, summary), figures and the event loop. |
 | expr | `apps/math/src/expr` | Expression evaluator for answers and plots. |
 
 `platform/screen.c` is the screen helper of every app: draw everything into a canvas, then `screen_update` sends only the bands that changed.
 
-util, gfx, ink, paper, recog, ml, ui and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, lab, learn, app and expr belong to Math Lab (`apps/math/`).
+util, gfx, ink, paper, recog, ml, ui, kit and platform form the **core** (`core/`), shared by every app; `make core` builds them alone as `libinkapp-core.a` and fails if the core includes app code. content, lab, learn, app and expr belong to Math Lab (`apps/math/`).
 
 The other apps:
 
