@@ -41,7 +41,6 @@ MODELS="$ADDS/inkapp/handwriting"
 if [ ! -e "$MODELS/version.txt" ]; then
 	MODELS="$DIR/models"
 elif [ -d "$DIR/models" ]; then
-	[ -d "$DIR/models/mine" ] && [ ! -e "$MODELS/mine" ] && mv "$DIR/models/mine" "$MODELS/mine"
 	rm -f "$DIR"/models/*.seq "$DIR"/models/*.pte "$DIR"/models/*.txt "$DIR"/models/*.md
 	rmdir "$DIR/models" 2> /dev/null
 fi

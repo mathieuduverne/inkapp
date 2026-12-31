@@ -44,6 +44,8 @@ CER is the share of wrong characters, WER the share of wrong words. Lower is bet
 
 Google and Graves rows: [4].
 
+[`tools/bench/text.py`](../tools/bench/text.py) computes the IAM-OnDB row of inkapp.
+
 Why the inkapp rows are not a ranking:
 
 - the 300 lines are the end of a public 6,000-line extract, not the official test. Some of their writers may also be in our training lines;

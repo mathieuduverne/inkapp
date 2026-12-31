@@ -1,5 +1,5 @@
-/* reader.c - the drawing, stroke order and word lists of the app (core/src/recog/) for tools/personal/train.py,
- * so that training sees exactly what the Kobo sees. Built as a shared library by train.py. */
+/* app.c - the drawing and the word lists of the app (core/src/recog/) for app.py,
+ * so that training sees exactly what the Kobo sees. Built as a shared library by app.py. */
 #include "../../core/src/recog/lines.c"
 
 /* xy: the points of all strokes one after the other, n: how many in each of the ns strokes */
@@ -18,19 +18,6 @@ float *reader_picture(const float *xy, const int *n, int ns, const int *shape, i
 	float   *p = recog_picture(s, ns, &f, width);
 	free(s);
 	return p;
-}
-
-/* The strokes as the formula model gets them, into out and nout, as large as xy and n. */
-void reader_order(const float *xy, const int *n, int ns, float *out, int *nout)
-{
-	RStroke *s = strokes_of(xy, n, ns), *way = usual_direction(s, ns), *o = reading_order(way, ns);
-	for (int i = 0; i < ns; i++) {
-		nout[i] = o[i].n;
-		memcpy(out, o[i].pts, sizeof(RPoint) * (size_t) o[i].n);
-		out += 2 * o[i].n;
-	}
-	for (int i = 0; i < ns; i++) free((void *) way[i].pts);
-	free(way), free(o), free(s);
 }
 
 /* What the app makes of the answers of the reader; malloc'ed. */
