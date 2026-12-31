@@ -12,6 +12,7 @@ ANNOTATIONS.txt has one line per line of writing:
 that is: the .ink file without its extension / the page, math or text, then each symbol with the numbers
 of its strokes. "_" alone is a space, letters written in one stroke stay together ("le"), and a LaTeX token
 without strokes stands alone; "_:!" is the _ of an index. Write what is on the paper, missing accents included.
+A page "readings.txt/N" is line N of a readings.txt of the apps, kept beside the annotations.
 Leave out what cannot be read, scribbles and stray dots: a stroke may be in no line, never in two.
 
 Pages and annotations are somebody's handwriting: keep them out of this repository."""
@@ -30,6 +31,12 @@ def strokes_of(ink, page):
     return ink2svg.pages(ink.read_bytes())[page - 1]
 
 
+def reading(path, n):
+    """Line n of the handwriting the apps noted when they read it, in the shape of strokes_of."""
+    row = path.read_text(encoding="utf-8").split("\n")[n - 1].split("\t")
+    return [(0, 0, 0, None, [(*map(float, p.split(",")), 0) for p in s.split()]) for s in row[3].split(";") if s.strip()]
+
+
 def load(folder, path):
     """[{page, kind, text, strokes, units}], units: [(symbol, its strokes)], a space has none"""
     out, cache, seen = [], {}, set()
@@ -39,7 +46,8 @@ def load(folder, path):
         page, kind, symbols = (x.strip() for x in row.split(" | "))
         name, n = page.rsplit("/", 1)
         if page not in cache:
-            cache[page] = strokes_of(pathlib.Path(folder) / (name + ".ink"), int(n))
+            cache[page] = reading(pathlib.Path(path).parent / name, int(n)) if name.endswith(".txt") else \
+                strokes_of(pathlib.Path(folder) / (name + ".ink"), int(n))
         ink, units, text, last = cache[page], [], "", ""
         for s in symbols.split():
             ids = []
