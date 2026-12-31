@@ -62,7 +62,7 @@ q: À quoi sert le signe $\sum$ ?
 - [ ] À calculer plus vite de tête
 - [ ] À multiplier beaucoup de nombres
 hint: Comment écrirais-tu $1 + 2 + 3 + \ldots + 1000$ ?
-why: $\sum$ ne calcule rien tout seul : c'est une consigne courte, « additionne tout ça ». La moyenne, la variance et l'erreur d'une droite en ont besoin.
+why: $\sum$ ne calcule rien tout seul : c'est une consigne courte, « additionne tout ça ». Tu le retrouveras dans beaucoup des chapitres suivants.
 
 == lab terms
 q: Déroule la somme : une case par valeur de $i$, puis le total.

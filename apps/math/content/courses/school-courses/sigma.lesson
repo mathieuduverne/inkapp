@@ -62,7 +62,7 @@ q: What is the $\sum$ sign for?
 - [ ] To calculate faster in your head
 - [ ] To multiply many numbers
 hint: How would you write $1 + 2 + 3 + \ldots + 1000$?
-why: $\sum$ calculates nothing by itself: it is a short instruction, "add all of these". The mean, the variance and the error of a line all need it.
+why: $\sum$ calculates nothing by itself: it is a short instruction, "add all of these". You will meet it in many of the chapters that follow.
 
 == lab terms
 q: Unroll the sum: one cell per value of $i$, then the total.
