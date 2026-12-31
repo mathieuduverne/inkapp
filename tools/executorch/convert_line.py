@@ -3,7 +3,7 @@
 #
 #   python convert_line.py reader.pt reader.pte
 #
-# reader.pt: the weights core/models/reader.pt, or yours (tools/reader and tools/personal make them).
+# reader.pt: the weights core/models/reader.pt, or yours (tools/reader makes them).
 # reader.json: what PP-OCRv6 is made of, from PaddlePaddle on Hugging Face (Apache 2.0).
 # Needs: torch, executorch, transformers.
 #

@@ -2,7 +2,7 @@
 
 Over Wi-Fi, and only when you tap:
 
-- **My notes**: your notes, answers, progress and the apps' logs go to a **private** GitHub repository of yours. The same tap fetches the models trained on your own handwriting, if there are any.
+- **My notes**: your notes, answers, progress and the apps' logs go to a **private** GitHub repository of yours.
 - **Apps**: choose the apps you want. Each has its own version: see what a new one changes, download it, install it when you want, go back to an older one, or remove the app.
 
 Opening Sync only looks up what is published. Without a key, nothing can be sent and the updates still work.
@@ -50,17 +50,7 @@ To read the notes, turn them into pictures:
 tools/ink2svg.py build/notes path/to/private-repository/mathlab/ink
 ```
 
-`ideas/slope/2-p1.svg` is page 1 of what was written under card `2` of the lesson `slope`. The ink files keep the pen's points and pressure, so they can also serve as training data later.
-
-## Your handwriting models
-
-Models trained on your hand ([tools/personal](../tools/personal/README.md)) go in the folder `training/models/` of the private repository, on its main branch: `math.seq`, `math.pte`, `reader.pte`. After sending the notes, Sync makes `.adds/inkapp/handwriting/mine/` the same as that folder:
-
-- only files that changed are downloaded, and checked against the name git gives to their content;
-- they are used together, once all have arrived, the next time Math Lab opens;
-- a model removed from the folder is removed from the Kobo, and Math Lab goes back to the general one. If the folder does not exist, nothing is touched.
-
-They never go through a release: the releases are public.
+`ideas/slope/2-p1.svg` is page 1 of what was written under card `2` of the lesson `slope`. The ink files keep the pen's points and pressure.
 
 ## Packages
 

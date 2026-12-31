@@ -18,14 +18,14 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 if len(sys.argv) < 2:
     sys.exit(__doc__)
-sys.path[:0] = [str(ROOT / "tools/reader"), str(ROOT / "tools/personal")]
+sys.path.insert(0, str(ROOT / "tools/reader"))
 import numpy as np
 import torch
 
+import app
 import hand
 import make
 
-app = make.personal  # the drawing and the word lists of the app
 torch.set_num_threads(1)
 
 

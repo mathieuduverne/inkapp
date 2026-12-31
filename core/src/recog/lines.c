@@ -57,35 +57,18 @@ static void keep(const char *kind, const RStroke *s, int ns, const char *read)
 	fclose(f);
 }
 
-/* Models trained on the owner's own writing (tools/personal/) go in mine/,
- * beside the ones of the app: an update never touches them, and deleting the
- * folder goes back to the general models. own: the one in mine/, else the
- * app's. malloc'ed. */
-static char *model_path(const char *name, bool own)
-{
-	char *file = own ? xasprintf("mine/%s", name) : xstrdup(name);
-	char *p    = path_join(g_dir, file);
-	free(file);
-	return p;
-}
-
 static SeqModel *load_line_model(const char *name)
 {
-	SeqModel *m = NULL;
-	for (int own = 1; own >= 0 && !m; own--) {
-		char *p = model_path(name, own);
-		m       = seq_load(p);
-		if (m && own) LOG_INFO("recognition: %s is your own", name);
-		if (!m && own && file_exists(p)) LOG_WARN("recognition: %s cannot be read, using the general one", p);
-		free(p);
-	}
+	char     *p = path_join(g_dir, name);
+	SeqModel *m = seq_load(p);
+	if (!m && file_exists(p)) LOG_WARN("recognition: %s cannot be read", p);
+	free(p);
 	return m;
 }
 
 #ifdef INKAPP_EXECUTORCH
 /* The network that reads a picture of a line, French or English: reader.pte,
- * or line.pte in a package of models from before it. The one in mine/ if it
- * works, else the one of the app. Loaded when the first text is read. */
+ * or line.pte in a package of models from before it. Loaded when the first text is read. */
 static LineEt *g_reader;
 static bool    g_reader_tried;
 static Phrases *g_phrases[2]; /* French, English: what makes sense */
@@ -103,12 +86,11 @@ static void load_reader(void)
 	if (g_reader_tried || !g_dir) return;
 	g_reader_tried       = true;
 	const char *names[2] = { "reader.pte", "line.pte" };
-	for (int i = 0; i < 4 && !g_reader; i++) {
-		bool  own = i % 2 == 0;
-		char *p   = model_path(names[i / 2], own);
+	for (int i = 0; i < 2 && !g_reader; i++) {
+		char *p = path_join(g_dir, names[i]);
 		if (file_exists(p)) {
 			g_reader = line_et_load(p);
-			if (g_reader) LOG_INFO("recognition: %s loaded%s", names[i / 2], own ? ", your own" : "");
+			if (g_reader) LOG_INFO("recognition: %s loaded", names[i]);
 			else LOG_WARN("recognition: %s: %s", p, line_et_error());
 		}
 		free(p);

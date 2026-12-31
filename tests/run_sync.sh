@@ -34,8 +34,7 @@ check)
 	[ -f "$FAKE/offline" ] && echo "fail wifi" > "$RUN/check" && exit 1
 	cp "$FAKE/store.txt" "$ADDS/inkapp/sync/data/store.txt" ;;
 send)
-	[ -f "$FAKE/models" ] && echo "models 45" > "$RUN/send" && exec sleep 4
-	echo "ok 12 new" > "$RUN/send"; exit ;;
+	echo "ok 12" > "$RUN/send"; exit ;;
 get)
 	mkdir -p "$UPD/part" && echo "$VERSION 1000 x" > "$UPD/part/package"
 	if [ ! -f "$FAKE/fast" ]; then
@@ -95,10 +94,6 @@ MATHLAB='tap 600 1140' HANDWRITING='tap 600 1020' INKAPP='tap 600 780' MAIN='tap
 
 # opening it only looks for versions; the notes leave on a tap
 run 'shot sync-1-main\ntap 1000 300\nwait 1\nshot sync-2-sent\n'
-calls "check;inkapp;send;inkapp;"
-touch "$TMP/models"
-run 'tap 1000 300\nshot sync-2-models\n'
-rm "$TMP/models"
 calls "check;inkapp;send;inkapp;"
 # the newest Math Lab needs a newer inkapp: it cannot be downloaded, the one before can
 run "$MATHLAB\nshot sync-3-too-old\n$MAIN\n"

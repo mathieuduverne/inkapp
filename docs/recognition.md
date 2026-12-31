@@ -87,10 +87,6 @@ To score the binary of the Kobo itself, `make models-test` builds `tests/models_
 
 A conversion replaces the strokes, so `readings.txt` in the data folder of the app keeps them beside what was read (`recog_keep`): a mistake can then be looked at, and taught.
 
-## A model of one's own
-
-A model of the same name in `handwriting/mine/` is preferred to the one of the app. [tools/personal](../tools/personal/README.md) makes them from annotated pages of one person: it measures every page with a model that never saw it, and keeps an eye on what the model still reads of other people.
-
 ## Symbol engine
 
 The fallback engine, compiled into the binary.
