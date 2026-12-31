@@ -113,10 +113,10 @@ void lex_free(Lexicon *lx)
 /* Formulas: how much formula_lm.c counts, and what each token earns, or the
  * shortest reading would win. Tuned on the CROHME 2014 test. */
 #ifndef FLM_WEIGHT
-#define FLM_WEIGHT 0.3f
+#define FLM_WEIGHT 0.2f
 #endif
 #ifndef FLM_TOKEN
-#define FLM_TOKEN 0.6f
+#define FLM_TOKEN 0.5f
 #endif
 
 typedef struct {
@@ -217,11 +217,7 @@ static bool latex_step(const char *tok, Beam *b)
 		}
 		return false;
 	}
-	if (open) {
-		if (b->depth >= (int) sizeof b->stk) return false;
-		b->stk[b->depth++] = 'G';
-		return true;
-	}
+	if (open) return false; /* braces around nothing in particular change nothing */
 	if (close) {
 		if (b->depth == 0) return false;
 		if (b->stk[--b->depth] == 'F') b->need = 1; /* the denominator */

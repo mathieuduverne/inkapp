@@ -201,7 +201,7 @@ def read_lines(seq, samples, lexicons=()):
     util = [os.path.join(src, 'util', f) for f in sorted(os.listdir(os.path.join(src, 'util'))) if f.endswith('.c')]
     subprocess.run(['cc', '-O2', '-std=c11', '-D_GNU_SOURCE', '-o', tool, os.path.join(HERE, 'eval_seq.c'),
                     os.path.join(src, 'recog', 'seq.c'), os.path.join(src, 'recog', 'ctc.c'),
-                    os.path.join(src, 'recog', 'phrases.c'), *util, '-lm'], check=True)
+                    os.path.join(src, 'recog', 'phrases.c'), os.path.join(src, 'recog', 'formula_lm.c'), *util, '-lm'], check=True)
     jobs = []
     for k in range(n):
         path = f'{tool}.{k}'

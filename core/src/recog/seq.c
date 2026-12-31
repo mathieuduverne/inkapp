@@ -266,7 +266,7 @@ SeqModel *seq_load(const char *path)
 		char *pte = xstrdup(path);
 		memcpy(pte + len - 4, ".pte", 4);
 		m->et = seq_et_load(pte);
-		if (m->et) LOG_INFO("%s: ExecuTorch backend, inks up to %d points", pte, seq_et_max_points(m->et));
+		if (m->et) LOG_INFO("%s: ExecuTorch backend", pte);
 		else LOG_INFO("%s: no ExecuTorch program, using the C network", pte);
 		free(pte);
 	}
@@ -360,7 +360,7 @@ static void lstm_dir(const Mat *wih, const Mat *whh, const float *x, int n, int 
 bool seq_with_et(const SeqModel *m, int n)
 {
 #ifdef INKAPP_EXECUTORCH
-	return m->et && n <= seq_et_max_points(m->et);
+	return m->et && n > 0;
 #else
 	return (void) m, (void) n, false;
 #endif
@@ -374,7 +374,7 @@ float *seq_run(const SeqModel *m, const float *feat, int n, int *tout)
 	*tout = 0;
 	if (n <= 0) return NULL;
 #ifdef INKAPP_EXECUTORCH
-	if (m->et && n <= seq_et_max_points(m->et)) {
+	if (m->et) {
 		float *lp = seq_et_run(m->et, feat, n, m->nvocab, tout);
 		if (lp) return lp;
 		g_et_fallbacks++;
