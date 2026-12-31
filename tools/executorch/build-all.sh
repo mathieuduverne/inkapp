@@ -16,7 +16,7 @@ OUT=$(cd "$1" && pwd)
 PY=${PYTHON:-python3}
 EXECUTORCH=98f16d5
 
-for m in math text; do $PY tools/executorch/convert_seq.py core/models/$m.seq "$OUT/pte/$m.pte"; done
+for m in math pen; do $PY tools/executorch/convert_seq.py core/models/$m.seq "$OUT/pte/$m.pte"; done
 $PY tools/executorch/convert_line.py core/models/reader.pt "$OUT/pte/reader.pte"
 
 if [ ! -d "$OUT/executorch/.git" ]; then

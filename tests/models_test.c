@@ -90,7 +90,7 @@ int main(int argc, char **argv)
 	setvbuf(stdout, NULL, _IOLBF, 0);
 	if (argc == 4) return read_lines(argv[1], argv[2], argv[3]);
 	if (argc != 2) return 2;
-	int bad = compare(argv[1], "math") + compare(argv[1], "text");
+	int bad = compare(argv[1], "math") + compare(argv[1], "pen");
 	/* a run that fails goes to the C network: equal results prove nothing then */
 	if (seq_et_fallbacks()) printf("ExecuTorch failed %d time(s)\n", seq_et_fallbacks());
 	return bad || seq_et_fallbacks() ? 1 : 0;

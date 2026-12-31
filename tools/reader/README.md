@@ -32,3 +32,5 @@ python3 phrases.py opus.parquet tatoeba.parquet ../../core/models  # opus.parque
 ```
 
 `make.py` keeps the test lines apart: other writers, other sentences. Pickles of BRUSH and IAM-OnDB are opened by a loader that accepts numpy arrays and nothing else.
+
+`hands.py` and `pen.py` make the lines of the second network, `pen.seq`, which follows the pen: [tools/formulas](../formulas/README.md#text) trains it.

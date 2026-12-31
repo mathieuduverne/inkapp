@@ -1039,6 +1039,10 @@ static void test_ctc_agree(void)
 	s = ctc_agree(tok, 6, r, 2, NULL, NULL, ",.");
 	CHECK(!strcmp(s, "bac"));
 	free(s);
+	r[1].weight = 0.001f; /* the second hardly counts */
+	s           = ctc_agree(tok, 6, r, 2, NULL, NULL, ",.");
+	CHECK(!strcmp(s, "bad"));
+	free(s);
 	s = ctc_agree(tok, 6, r, 0, NULL, NULL, ",.");
 	CHECK(!s[0]);
 	free(s);
@@ -1205,6 +1209,50 @@ static void check_golden(const char *model)
 	free(lp), free(ft), free(ef), free(el);
 	for (int i = 0; i < ns; i++) free((void *) s[i].pts);
 	free(s);
+	seq_free(m);
+}
+
+/* Scores that are sure of these tokens, but for one step that hesitates. malloc'ed, 2 steps a token. */
+static float *sure_of(const SeqModel *m, const char *const *want, int n, int at, const char *other)
+{
+	int    V  = seq_vocab(m);
+	float *lp = calloc((size_t) (2 * n) * (size_t) V, sizeof(float));
+	for (int t = 0; t < 2 * n; t++)
+		for (int k = 0; k < V; k++) {
+			const char *c = seq_token(m, k);
+			bool        blank = t % 2, first = !blank && k && !strcmp(c, want[t / 2]), second = t == 2 * at && k && !strcmp(c, other);
+			lp[t * V + k] = (blank ? k == 0 : first) ? (t == 2 * at ? -0.8f : -0.01f) : second ? -0.6f : -12;
+		}
+	return lp;
+}
+
+static void test_formula_lm(void)
+{
+	SeqModel  *m  = seq_load("core/models/math.seq");
+	FormulaLm *fl = m ? flm_load("core/models/math.lm", seq_tokens(m), seq_vocab(m)) : NULL;
+	CHECK(m && fl);
+	if (!m || !fl) return;
+	/* f(x) or f(X): the ink says X a little louder, formulas say x */
+	const char *f[] = { "f", "(", "x", ")", "=", "x", "+", "1" };
+	float      *lp  = sure_of(m, f, 8, 2, "X");
+	char       *a = seq_decode_latex(m, lp, 16, NULL), *b = seq_decode_latex(m, lp, 16, fl);
+	CHECK(!strcmp(a, "f(X)=x+1") && !strcmp(b, "f(x)=x+1"));
+	free(lp), free(a), free(b);
+	/* the name of a function, also right after a letter */
+	const char *c[] = { "x", "c", "o", "s", "x" };
+	lp              = sure_of(m, c, 5, 9, "");
+	a               = seq_decode_latex(m, lp, 10, fl);
+	CHECK(!strcmp(a, "x\\cos x"));
+	free(lp), free(a);
+	/* another model, a file cut short: refused */
+	CHECK(!flm_load("core/models/math.lm", seq_tokens(m), seq_vocab(m) - 1));
+	CHECK(!flm_load("core/models/phrases-fr.lm", seq_tokens(m), seq_vocab(m)));
+	size_t n;
+	char  *d = file_read_all("core/models/math.lm", &n);
+	CHECK(file_write_atomic("/tmp/mb-test-bad.lm", d, n / 2) && !flm_load("/tmp/mb-test-bad.lm", seq_tokens(m), seq_vocab(m)));
+	remove("/tmp/mb-test-bad.lm");
+	free(d);
+	flm_free(fl);
 	seq_free(m);
 }
 
@@ -1615,6 +1663,7 @@ int main(void)
 	test_ctc_agree();
 	test_phrases();
 	test_text_lines();
+	test_formula_lm();
 	test_line_models();
 	test_real_content();
 	printf("%d checks, %d failure(s)\n", g_checks, g_failures);

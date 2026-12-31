@@ -1,6 +1,6 @@
 # How inkapp compares with Kobo's handwriting recognition
 
-Measured or collected on 31 December 2026, with the models of inkapp `904fcde`.
+Measured or collected on 31 December 2026, with the models of handwriting v0.3.0.
 
 ## Who makes Kobo's recogniser
 
@@ -17,15 +17,15 @@ CROHME 2019 test set: 1,199 handwritten formulas. "Exact" means the whole formul
 | USTC-iFLYTEK (2019 winner) | 80.7% | [1] |
 | Samsung R&D | 79.8% | [1] |
 | **MyScript** (2019) | **79.2%** | [1] |
+| **inkapp `math.seq`** (4 MB) | **72.5%** | measured here |
 | MathType | 60.1% | [1] |
-| **inkapp `math.seq`** (1.1 MB) | **52.3%** | measured here |
 | TUAT | 40.0% | [1] |
 
-inkapp by length: 68% up to 5 symbols, 54% for 6 to 10, 45% for 11 to 20, 26% beyond.
+inkapp by length: 84% up to 5 symbols, 77% for 6 to 10, 65% for 11 to 20, 50% beyond. The version before, handwriting v0.2.2, had 52.3% in all.
 
 Our score compares normalised LaTeX with [our own script](../tools/bench/formulas.py), not the competition's official tool, so allow a small difference. MyScript, Samsung and MathType trained on extra private data. Most later systems run on much larger hardware than a Kobo; Sunia has since reported 88.2% on this set [2].
 
-On Google's MathWriting test set, inkapp gets 36% exact (1,000 of its formulas, measured earlier). Published on the full set: Google's OCR API 53%, a 35M-parameter CTC Transformer 60%, PaLI 64%, PaLIGemma 69% [3].
+On Google's MathWriting test set, inkapp gets 53% exact (1,000 of its formulas; 38% before). Published on the full set: Google's OCR API 53%, a 35M-parameter CTC Transformer 60%, PaLI 64%, PaLIGemma 69% [3].
 
 ## Text: close to published systems, but not the same test
 
@@ -38,9 +38,9 @@ CER is the share of wrong characters, WER the share of wrong words. Lower is bet
 | Google, production (2019) | IAM-OnDB, official test, 3,859 lines | 2.5% | 6.5% |
 | Google, trained on IAM-OnDB only | same | 4.0% | 10.6% |
 | Graves et al. (2009) | same | 11.5% | 20.3% |
-| **inkapp `reader`** (3.0M weights) | IAM-OnDB, 300 other lines | **2.9%** | **11.2%** |
-| **inkapp `reader`** | 93 short French lines | **0.4%** | **1.6%** |
-| **inkapp `reader`** | 93 short English lines | **0.5%** | **1.8%** |
+| **inkapp**, both networks (7.1M weights) | IAM-OnDB, 300 other lines | **2.2%** | **8.8%** |
+| **inkapp** | 93 short French lines | **0.3%** | **1.2%** |
+| **inkapp** | 93 short English lines | **0.4%** | **1.8%** |
 
 Google and Graves rows: [4].
 
@@ -49,7 +49,7 @@ Google and Graves rows: [4].
 Why the inkapp rows are not a ranking:
 
 - the 300 lines are the end of a public 6,000-line extract, not the official test. Some of their writers may also be in our training lines;
-- the word-model weights were tuned on 200 of the 300. The other 100 alone give 2.5% CER and 10.5% WER;
+- how much the word lists and each network weigh was tuned on these lines, so the scores are a little kind;
 - the French and English short lines are assembled by a script from real pen strokes, so real quick notes can be harder.
 
 MyScript's only published text scores found are in Vietnamese (VNOnDB lines, ICFHR 2018), on the secret test: 1.0% CER and 3.4% WER, against 10.3% and 27.0% for Google, which had not trained on that data [4]. inkapp does not read Vietnamese.
@@ -61,10 +61,10 @@ MyScript's only published text scores found are in Vietnamese (VNOnDB lines, ICF
 | MyScript on a Kobo | - | not published |
 | Google ML Kit | "a typical mobile device" | about 100 ms per line, 20 MB model [5] |
 | Google (2019) | Intel Xeon server | 23 ms per English item [4] |
-| **inkapp formulas** | Libra Colour, ExecuTorch | **34 ms** (64 points) to **236 ms** (512 points) |
-| **inkapp text** | Libra Colour, ExecuTorch | about **0.3 s** for a word, **0.6 to 0.8 s** for a 500-pixel line |
+| **inkapp formulas** | Libra Colour, ExecuTorch | about **0.1 s** (64 points) to **0.5 s** (512 points), an estimate |
+| **inkapp text** | Libra Colour, ExecuTorch | about **0.4 s** for a word, **1 s** for a 500-pixel line, an estimate |
 
-The formula times are in [executorch.md](executorch.md). The text times come from logs of an earlier network of the same size. The Libra Colour has two Cortex-A53 cores, far slower than a recent phone. MyScript's [Kobo case study](https://www.myscript.com/case-study/kobo/) quotes an 80% time reduction, but for closing a page, not for recognition.
+The estimates start from times measured on the Libra Colour with smaller networks, and from how much longer the new ones take on a computer ([executorch.md](executorch.md)). The Libra Colour has two Cortex-A53 cores, far slower than a recent phone. MyScript's [Kobo case study](https://www.myscript.com/case-study/kobo/) quotes an 80% time reduction, but for closing a page, not for recognition.
 
 ## What would settle it
 

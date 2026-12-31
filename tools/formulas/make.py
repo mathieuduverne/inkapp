@@ -155,7 +155,7 @@ def main():
     SYMBOLS = school.scaled({t: d for t, d in named.items() if t in vocab})
     with Pool() as pool:
         n = SCHOOL // 1000 if not a.limit else 2
-        save(a.out, "school", [p for rows in pool.imap_unordered(of_school, range(n)) for p in rows])
+        labels += save(a.out, "school", [p for rows in pool.imap_unordered(of_school, range(n)) for p in rows])[:SCHOOL // 3]
     (a.out / "labels.txt").write_text("\n".join(labels) + "\n")
 
 

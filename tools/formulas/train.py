@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Trains the formula model on one GPU, on what make.py packed.
+"""Trains a network that follows the pen on one GPU: math.seq on what make.py packed, or pen.seq on ../reader/pen.py's.
 
-    train.py FOLDER OUT.pt [--minutes 24] [--init WEIGHTS.pt] [--lr 0.002]
+    train.py FOLDER OUT.pt [--text] [--minutes 24] [--init WEIGHTS.pt] [--lr 0.002]
 
-FOLDER holds f_*.npz and vocab.txt. Everything sits in the memory of the GPU: a T4 sees about 1.2 million formulas in 24
+FOLDER holds f_*.npz, and vocab.txt for formulas. Everything sits in the memory of the GPU: a T4 sees about 1.2 million formulas in 24
 minutes. OUT.pt is a running average of the weights, in half precision; export.py makes the files of the app from it."""
 import argparse
 import math
+import pathlib
 import re
 import time
 
@@ -17,7 +18,8 @@ import torch.nn as nn
 # How many times each set is seen in a round, until 80% of the time, and after
 SETS = {"train": (.25, .15), "synthetic": (.12, .02), "crohme": (1.5, 3), "pieces": (.15, .2), "school": (.12, .1)}
 LATE = .8
-CLIP = 8  # as in ../seqrec/ink.py
+# Points a convolution sees; clipping as in ../seqrec/ink.py; the numbers in the files; how much to turn, lean, widen, heighten
+FORMULA, TEXT = (3, 8, 4000, (8, .35, .25, .2)), (5, 20, 1500, (3, .15, .1, .1))
 tokenize = lambda s: re.findall(r"\\[a-zA-Z]+|\\.|[^\s]", s)
 steps = lambda points: (points - 1) // 2 + 1
 
@@ -25,10 +27,10 @@ steps = lambda points: (points - 1) // 2 + 1
 class Net(nn.Module):
     """The names of the weights are those of ../seqrec/model.py."""
 
-    def __init__(self, tokens, hidden, layers, drop):
+    def __init__(self, tokens, hidden, layers, drop, wide):
         super().__init__()
-        self.c1 = nn.Conv1d(4, 64, 3, padding=1)
-        self.c2 = nn.Conv1d(64, 128, 3, stride=2, padding=1)
+        self.c1 = nn.Conv1d(4, 64, wide, padding=wide // 2)
+        self.c2 = nn.Conv1d(64, 128, wide, stride=2, padding=wide // 2)
         self.rnn = nn.LSTM(128, hidden, num_layers=layers, bidirectional=True, batch_first=True, dropout=drop)
         self.drop, self.out = nn.Dropout(drop), nn.Linear(2 * hidden, tokens + 1)
 
@@ -37,8 +39,9 @@ class Net(nn.Module):
         return self.out(self.drop(self.rnn(h)[0]))
 
 
-def load(folder, names, vocab, dev, most=None):
+def load(folder, names, kind, vocab, dev, most=None):
     index = {t: i + 1 for i, t in enumerate(vocab)}
+    cut = str.split if kind is TEXT else tokenize  # the labels of text are numbers already
     xy, pen, start, n, labels, source, base = [], [], [], [], [], [], 0
     for k, name in enumerate(names):
         z = np.load(f"{folder}/f_{name}.npz")
@@ -47,7 +50,7 @@ def load(folder, names, vocab, dev, most=None):
         xy.append(z["xy"])
         pen.append(np.unpackbits(z["pen"])[:len(z["xy"])])
         for i, tex in enumerate(str(z["label"]).split("\n")[:most]):
-            y = [index.get(t) for t in tokenize(tex)]
+            y = [index.get(t) for t in cut(tex)]
             # CTC needs a step per token, and one more between two equal ones
             if y and None not in y and steps(points[i]) >= len(y) + sum(a == b for a, b in zip(y, y[1:])):
                 start.append(base + first[i])
@@ -59,7 +62,7 @@ def load(folder, names, vocab, dev, most=None):
     for i, y in enumerate(labels):
         Y[i, :len(y)] = y
     on = lambda a, kind=None: torch.as_tensor(np.asarray(a), dtype=kind).to(dev)
-    return dict(xy=on(np.concatenate(xy)), pen=on(np.concatenate(pen)), start=on(start, torch.long), n=on(n, torch.long), Y=on(Y),
+    return dict(kind=kind, xy=on(np.concatenate(xy)), pen=on(np.concatenate(pen)), start=on(start, torch.long), n=on(n, torch.long), Y=on(Y),
                 tokens=on([len(y) for y in labels], torch.long), source=np.array(source), points=np.array(n), labels=labels)
 
 
@@ -69,11 +72,12 @@ def batch(d, ids, change):
     at = torch.arange(int(n.max()), device=dev)[None]
     real = at < n[:, None]
     from_ = (d["start"][i][:, None] + at).clamp(max=len(d["xy"]) - 1)
-    f, pen = d["xy"][from_].float() / 4000, d["pen"][from_].float()
+    _, clip, scale, (a, b, c, e) = d["kind"]
+    f, pen = d["xy"][from_].float() / scale, d["pen"][from_].float()
     if change:
         any_ = lambda a: (torch.rand(B, 1, device=dev) * 2 - 1) * a
         # the whole formula: turned, leaning, stretched
-        turn, lean, wide, tall = any_(math.radians(8)), any_(.35), torch.exp(any_(.25)), torch.exp(any_(.2))
+        turn, lean, wide, tall = any_(math.radians(a)), any_(b), torch.exp(any_(c)), torch.exp(any_(e))
         cos, sin = torch.cos(turn), torch.sin(turn)
         x, y = wide * f[..., 0] + lean * f[..., 1], tall * f[..., 1]
         dx, dy, height = cos * x - sin * y, sin * x + cos * y, f[..., 2] * cos * tall
@@ -87,7 +91,7 @@ def batch(d, ids, change):
         for _ in range(2):  # a short piece is hidden, every other time
             a, w = (torch.rand(B, 1, device=dev) * n[:, None]).long(), (torch.rand(B, 1, device=dev) * 6).long()
             f = f * ~((at >= a) & (at < a + w) & (torch.rand(B, 1, device=dev) < .5))[..., None]
-    x = torch.stack([f[..., 0], f[..., 1], pen, f[..., 2]], -1).clamp(-CLIP, CLIP) * real[..., None]
+    x = torch.stack([f[..., 0], f[..., 1], pen, f[..., 2]], -1).clamp(-clip, clip) * real[..., None]
     return x, d["Y"][i], steps(n), d["tokens"][i]
 
 
@@ -138,22 +142,29 @@ def main():
     ap.add_argument("--points", type=int, default=60000, help="of a batch")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int, help="so many formulas of each set, to try it")
+    ap.add_argument("--text", action="store_true")
     a = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(a.seed)
-    r, vocab = np.random.default_rng(a.seed), open(f"{a.folder}/vocab.txt").read().split("\n")
-    d = load(a.folder, SETS, vocab, dev, a.limit)
-    valid, tune = load(a.folder, ["valid"], vocab, dev, a.limit or 4000), load(a.folder, ["tune"], vocab, dev, a.limit)
-    net = Net(len(vocab), a.hidden, a.layers, a.drop).to(dev)
+    r = np.random.default_rng(a.seed)
+    if a.text:
+        kind, sets = TEXT, {p.stem[2:]: (.12, .12) for p in sorted(pathlib.Path(a.folder).glob("f_lines-*.npz"))}
+        vocab = [str(k) for k in range(1, 132)]
+    else:
+        kind, sets, vocab = FORMULA, SETS, open(f"{a.folder}/vocab.txt").read().split("\n")
+    d = load(a.folder, sets, kind, vocab, dev, a.limit)
+    valid, tune = load(a.folder, ["valid"], kind, vocab, dev, a.limit or 4000), load(a.folder, ["tune"], kind, vocab, dev, a.limit)
+    net = Net(len(vocab), a.hidden, a.layers, a.drop, kind[0]).to(dev)
     if a.init:
         net.load_state_dict(torch.load(a.init, map_location=dev))
+    names = ("BRUSH", "IAM-OnDB") if a.text else ("MathWriting", "CROHME 2014")
     average = {k: v.detach().clone() for k, v in net.state_dict().items()}
     print(len(d["labels"]), "formulas,", sum(p.numel() for p in net.parameters()), "weights", flush=True)
     opt, ctc = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=1e-2), nn.CTCLoss(zero_infinity=True)
     scaler = torch.amp.GradScaler(enabled=dev == "cuda")
     t0, done, step, losses, last = time.time(), 0, 0, [], 0
     while done < 1:
-        for ids in batches(d, r, [w[done > LATE] for w in SETS.values()], a.points):
+        for ids in batches(d, r, [w[done > LATE] for w in sets.values()], a.points):
             done = (time.time() - t0) / (60 * a.minutes)
             if done >= 1:
                 break
@@ -177,10 +188,10 @@ def main():
             if done > last + .1:
                 last = done
                 print(f"{100 * done:.0f}%, step {step}, loss {float(sum(losses)) / len(losses):.3f}, exact without help: "
-                      f"MathWriting {exact(net, valid):.1f}, CROHME 2014 {exact(net, tune):.1f}", flush=True)
+                      f"{names[0]} {exact(net, valid):.1f}, {names[1]} {exact(net, tune):.1f}", flush=True)
                 losses = []
     net.load_state_dict(average)
-    print(f"the average: MathWriting {exact(net, valid):.1f}, CROHME 2014 {exact(net, tune):.1f}, {step} steps")
+    print(f"the average: {names[0]} {exact(net, valid):.1f}, {names[1]} {exact(net, tune):.1f}, {step} steps")
     torch.save({k: v.half().cpu() for k, v in average.items()}, a.out)
 
 

@@ -6,8 +6,10 @@ older symbol engine compiled into the binary.
 
 | File | What | Made from | Licence |
 |---|---|---|---|
-| `math.seq` | Formula line model (int8, ~1 MB) | [MathWriting](https://github.com/google-research/google-research/tree/master/mathwriting) (Google, 2024): 230k handwritten + 396k synthetic expressions | CC BY-NC-SA 4.0 (data licence; non-commercial use) |
-| `text.seq` | Text line model, French + English | Handwritten characters from CROHME (2011-2014) and MathWriting `symbols/`, stitched into lines by `tools/seqrec/lines.py`, accents and joins between letters drawn by the script | CC BY-NC-SA 4.0 |
+| `math.seq` | Formula line model (int8, 4 MB) | [MathWriting](https://github.com/google-research/google-research/tree/master/mathwriting) (Google, 2024): 230k handwritten + 396k synthetic expressions; CROHME 2011 to 2013 | CC BY-NC-SA 4.0 (data licence; non-commercial use) |
+| `math.lm` | Which LaTeX tokens follow each other in formulas, as probabilities | Counted by `tools/seqrec/formula_lm.py` in the labels of the same formulas, and in school formulas made by `tools/formulas/school.py` | CC BY-NC-SA 4.0 |
+| `pen.seq` | Text line model that follows the pen, French + English (int8, 4 MB) | Pen strokes of BRUSH and IAM-OnDB (below), [UNIPEN](https://zenodo.org/records/1195803) train_r01_v07 and [PluColl](https://zenodo.org/records/7894283) (both CC BY 4.0), by `tools/reader/pen.py` | CC BY-NC-SA 4.0 (non-commercial use, because of BRUSH) |
+| `text.seq` | The text line model before `pen.seq`, for apps published before it | Handwritten characters from CROHME (2011-2014) and MathWriting `symbols/`, stitched into lines by `tools/seqrec/lines.py`, accents and joins between letters drawn by the script | CC BY-NC-SA 4.0 |
 | `lexicon-fr.txt`, `lexicon-en.txt` | 30,000 most frequent words, with counts | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018), filtered to plain words; changed by `tools/seqrec/lexicon.py`: words of the courses added, vulgar words left out | CC BY-SA 4.0 |
 | `phrases-fr.lm`, `phrases-en.lm` | Which one, two and three words follow each other, as probabilities; vulgar words left out | Counted by `tools/reader/phrases.py` in the French-English part of [OPUS-100](https://huggingface.co/datasets/Helsinki-NLP/opus-100) (Zhang et al., ACL 2020; Tiedemann, LREC 2012: public web, subtitle and institution texts) and in [Tatoeba](https://tatoeba.org) (CC BY 2.0) | CC BY-SA 4.0; none of the sentences are in the files |
 
@@ -34,5 +36,5 @@ model must give; `tests/test_main.c` checks the C code against them.
 `tools/seqrec/letters.npz` and `tests.npz` hold the cleaned characters of CROHME and
 MathWriting that `text.seq` learns from: CC BY-NC-SA 4.0 too.
 
-How to rebuild everything: `tools/seqrec/train.ipynb` (line models) and
-`docs/recognition.md` (symbol engine).
+How to rebuild everything: `tools/formulas` (line models), `tools/reader`
+(reader of text) and `docs/recognition.md` (symbol engine).
