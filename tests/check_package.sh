@@ -11,6 +11,12 @@ K=build/kobo
 for b in mathlab-bin playground-bin chess-bin launcher-bin sync-bin inkapp-sync inkapp-traced; do
 	file "$K/$b" | grep -q "ARM, EABI5.*statically linked" || { echo "package: $b is not a static ARM binary"; exit 1; }
 done
+# apps made with the kit, the examples among them, when they were built
+for D in $K/packages/hello $K/packages/reader; do
+	[ -d "$D" ] || continue
+	ID=$(basename "$D") A=$D/.adds/inkapp/$(basename "$D")
+	file "$A/$ID-bin" | grep -q "ARM, EABI5.*statically linked" && sh -n "$A/$ID.sh" && [ -s "$A/app.txt" ] || { echo "package: $ID is not complete"; exit 1; }
+done
 for p in inkapp inkapp/handwriting mathlab inkapp/chess inkapp/playground; do
 	D=$K/.adds/$p
 	[ -s "$D/version.txt" ] && [ -s "$D/app.txt" ] || { echo "package: $D is not complete"; exit 1; }
@@ -22,7 +28,7 @@ M=$K/.adds/inkapp/handwriting
 for m in math.pte text.pte reader.pte LICENSES-executorch.txt; do
 	[ -s "$M/$m" ] || { echo "package: no $m"; exit 1; }
 done
-for b in mathlab-bin playground-bin; do
+for b in mathlab-bin playground-bin $([ ! -f $K/reader-bin ] || echo reader-bin); do
 	grep -q "ExecuTorch backend" "$K/$b" || { echo "package: $b has no ExecuTorch"; exit 1; }
 done
 QEMU=$(command -v qemu-arm || command -v qemu-arm-static) || { echo "package: no qemu-arm, networks not run"; exit 0; }

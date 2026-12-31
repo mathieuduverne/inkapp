@@ -73,7 +73,7 @@ An AI assistant can do this reading with you, and propose the changes: give it a
 | The screens of Math Lab | `apps/math/src/app/` |
 | The pens, the lasso, the pages | `core/src/paper/`, `core/src/ink/`, for every app |
 | Your handwriting is misread | Below |
-| Something no app does | A new app: the [minimal app](../README.md#a-minimal-app), and [what a package needs](sync.md#publishing-a-version) |
+| Something no app does | A new app: [your-app.md](your-app.md) |
 
 ```bash
 make check

@@ -1,7 +1,8 @@
 /*
- * sim.c - headless simulator.
+ * sim.c - simulator: headless, or in a web browser (live.h).
  *
- * Usage: mathlab --sim SCRIPT [--shots DIR] [--size WxH] ...
+ * Usage: mathlab --live [PORT] [--size WxH] ...
+ *        mathlab --sim SCRIPT [--shots DIR] [--size WxH] ...
  *
  * SCRIPT is a text file, one command per line:
  *   tap X Y              finger tap
@@ -46,6 +47,19 @@ static uint32_t g_clock = 1000;
 
 void sim_save_png(const Canvas *c, const char *path);
 
+/* The colours of a screen that has some, three bytes per pixel. */
+static uint8_t *sim_rgb(const Canvas *c)
+{
+	uint8_t *rgb = xmalloc((size_t) c->w * (size_t) c->h * 3);
+	for (size_t i = 0; i < (size_t) c->w * (size_t) c->h; i++) {
+		RGB v = tint_rgb(c->tint[i], c->px[i]);
+		rgb[3 * i] = v.r, rgb[3 * i + 1] = v.g, rgb[3 * i + 2] = v.b;
+	}
+	return rgb;
+}
+
+#include "live.h"
+
 static void enqueue(Event e)
 {
 	e.time = (g_clock += 16);
@@ -54,13 +68,14 @@ static void enqueue(Event e)
 
 bool platform_init(int argc, char **argv, PlatformInfo *info)
 {
-	int         w = 1264, h = 1680; /* Kobo Libra Colour */
+	int         w = 1264, h = 1680, port = 0; /* Kobo Libra Colour */
 	const char *script = NULL;
 	/* the system trace, only when asked for (INKAPP_TRACE=FILE) */
 	if (trace_open(getenv("INKAPP_TRACE"), log_name())) trace_line("app", "start (simulator)");
 	for (int i = 1; i < argc; i++) {
 		if (!strcmp(argv[i], "--sim") && i + 1 < argc) script = argv[++i];
 		else if (!strcmp(argv[i], "--shots") && i + 1 < argc) g_shots = argv[++i];
+		else if (!strcmp(argv[i], "--live")) port = i + 1 < argc && atoi(argv[i + 1]) > 0 ? atoi(argv[++i]) : 8000;
 		else if (!strcmp(argv[i], "--size") && i + 1 < argc) sscanf(argv[++i], "%dx%d", &w, &h);
 	}
 	if (script) {
@@ -70,7 +85,8 @@ bool platform_init(int argc, char **argv, PlatformInfo *info)
 			return false;
 		}
 	}
-	dir_ensure(g_shots);
+	if (port && !live_open(port)) return false;
+	if (!port) dir_ensure(g_shots);
 	g_screen         = canvas_new(w, h);
 	info->width      = w;
 	info->height     = h;
@@ -90,6 +106,7 @@ void platform_present(const Canvas *c, Rect r, RefreshMode mode)
 		}
 	if (mode != REFRESH_FAST) canvas_copy_rect(g_screen, c, r);
 	g_presents++;
+	g_picture++;
 	if (mode == REFRESH_FULL) g_full++;
 }
 
@@ -120,11 +137,7 @@ void sim_save_png(const Canvas *c, const char *path)
 		stbi_write_png(path, c->w, c->h, 1, c->px, c->w);
 		return;
 	}
-	uint8_t *rgb = xmalloc((size_t) c->w * (size_t) c->h * 3);
-	for (size_t i = 0; i < (size_t) c->w * (size_t) c->h; i++) {
-		RGB v = tint_rgb(c->tint[i], c->px[i]);
-		rgb[3 * i] = v.r, rgb[3 * i + 1] = v.g, rgb[3 * i + 2] = v.b;
-	}
+	uint8_t *rgb = sim_rgb(c);
 	stbi_write_png(path, c->w, c->h, 3, rgb, c->w * 3);
 	free(rgb);
 }
@@ -179,6 +192,7 @@ static bool refill(void)
 
 bool platform_wait_event(Event *ev, int timeout_ms)
 {
+	if (g_live >= 0) return live_wait_event(ev, timeout_ms);
 	/* A running job finishes before the next scripted input: scripts stay
 	 * deterministic whatever the speed of the machine. */
 	if (job_fd() >= 0) {

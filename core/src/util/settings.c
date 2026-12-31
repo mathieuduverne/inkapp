@@ -51,14 +51,14 @@ static int key_of(const char *line)
 
 void settings_load(Settings *s, const char *path)
 {
-	*s = (Settings) { .path = path ? xstrdup(path) : NULL, .kobo = "en" };
+	*s = (Settings) { .path = path ? xstrdup(path) : NULL, .kobo = "en", .v[SET_LANG] = LANG_ENGLISH };
 	if (!path) return;
 	char *txt = read_text(path), *save = NULL;
 	for (char *l = txt ? strtok_r(txt, "\r\n", &save) : NULL; l; l = strtok_r(NULL, "\r\n", &save)) {
 		int   k     = key_of(l);
 		char *value = strchr(l, ' ');
 		for (int i = 0; k >= 0 && value && i < SETTING_VALUES_MAX && SETTING_VALUES[k][i]; i++)
-			if (!strcmp(SETTING_VALUES[k][i], value + 1)) s->v[k] = i;
+			if (!strcmp(SETTING_VALUES[k][i], value + 1)) s->v[k] = i, s->lang_saved |= k == SET_LANG;
 	}
 	free(txt);
 	char *conf = above(path, 3, ".kobo/Kobo/Kobo eReader.conf"), *locale = conf_value(conf, "ApplicationPreferences", "CurrentLocale");
@@ -84,6 +84,7 @@ static void save(const Settings *s, const char *txt)
 void settings_set(Settings *s, SettingId id, int value)
 {
 	s->v[id] = value;
+	s->lang_saved |= id == SET_LANG;
 	LOG_INFO("setting %s %s", KEYS[id], SETTING_VALUES[id][value]);
 	if (!s->path) return;
 	StrBuf out = { 0 };
@@ -99,8 +100,9 @@ void settings_set(Settings *s, SettingId id, int value)
 void settings_reset(Settings *s)
 {
 	memset(s->v, 0, sizeof s->v);
+	s->v[SET_LANG] = LANG_ENGLISH;
 	LOG_INFO("settings reset");
-	if (s->path) save(s, "");
+	if (s->path) save(s, "lang en\n"); /* written, for the apps older than this rule */
 }
 
 const char *settings_lang(const Settings *s, SettingId id, const char *same)

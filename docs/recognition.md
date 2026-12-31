@@ -1,5 +1,7 @@
 # Handwriting recognition
 
+This page is about the inside of the engine. What the networks are, how to train them and how good they are: [model.md](model.md).
+
 Double-tap handwriting on the scratch paper with a finger, or circle it with the lasso: it is selected, with **Formula**, **Text**, **Delete** and **Done** above it. **Formula** replaces the strokes with the same formula, typeset. **Text** replaces them with plain text, one line of text per line of writing (see "Text" below). It is one undo step, so **Undo** brings the handwriting back. A converted formula moves, resizes and erases like any other ink.
 
 <img src="screenshots/convert.png" width="40%" alt="The quadratic formula, handwritten then converted">

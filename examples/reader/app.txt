@@ -1,0 +1,5 @@
+name=Reader
+icon=✍
+about=Write a line: the Kobo reads it as text and as a formula
+core=v0.4.0
+with=handwriting

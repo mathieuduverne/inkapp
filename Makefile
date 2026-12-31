@@ -12,6 +12,12 @@
 #   make package    every package for the Kobo, ready to copy to it (build/kobo/.adds)
 #   make dist       one package as a release publishes it
 #   make clean
+#
+# An app of your own (docs/your-app.md):
+#   make new APP=notes  start apps/notes/ from an example (FROM=hello or reader)
+#   make play APP=notes try it, or any other app, in a web browser
+#   make shot APP=notes run its script sim.txt, pictures in build/shots-notes/
+#   make package-notes  build it for the Kobo
 
 CC      ?= cc
 ZIG     ?= zig
@@ -27,6 +33,7 @@ MATH_HDR    := $(wildcard $(MATH)/src/*/*.h)
 COMMON_SRC  := $(MATH)/src/expr/expr.c $(wildcard $(CORE)/util/*.c $(CORE)/gfx/*.c $(CORE)/ui/*.c $(CORE)/ink/*.c) \
                $(wildcard $(MATH)/src/content/*.c $(MATH)/src/learn/*.c $(MATH)/src/lab/*.c $(CORE)/recog/*.c)
 PAPER_SRC   := $(wildcard $(CORE)/paper/*.c)
+KIT_SRC     := $(wildcard $(CORE)/kit/*.c)
 APP_SRC     := $(wildcard $(MATH)/src/app/*.c) $(PAPER_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
 INC         := -I$(CORE)
 FONTS       := core/assets/fonts
@@ -52,7 +59,7 @@ KOBO_BIN   := build/kobo/mathlab-bin
 FBINK_OBJ  := build/kobo/fbink.o
 FBINK_DEFS := -DFBINK_FOR_KOBO -DFBINK_MINIMAL -DFBINK_WITH_DRAW -DFBINK_WITH_IMAGE -DFBINK_VERSION='"vendored"'
 
-.PHONY: all core test test-private test-unit test-content test-sim test-engine test-apps test-playground test-trace check kobo package clean screenshots preview check-boundaries models-test chess playground launcher sync test-sync dist traced $(PACKAGES:%=package-%)
+.PHONY: all core new play shot test test-examples test-private test-unit test-content test-sim test-engine test-apps test-playground test-trace check kobo package clean screenshots preview check-boundaries models-test chess playground launcher sync test-sync dist traced $(PACKAGES:%=package-%)
 
 all: $(HOST_BIN)
 
@@ -66,7 +73,7 @@ $(TEST_BIN): $(COMMON_SRC) tests/test_main.c $(CORE)/platform/job.c $(CORE_HDR) 
 
 # The core compiles on its own: it never includes an app.
 CORE_LIB   := build/host/libinkapp-core.a
-CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(PAPER_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c)
+CORE_OBJ   := $(patsubst $(CORE)/%.c,build/host/core/%.o,$(CORE_SRC) $(PAPER_SRC) $(KIT_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c)
 core: $(CORE_LIB) check-boundaries
 $(CORE_LIB): $(CORE_OBJ)
 	ar rcs $@ $^
@@ -116,14 +123,37 @@ build/kobo/inkapp-sync: $(SYNC_GO)
 	@mkdir -p $(dir $@)
 	cd $(SYNC)/helper && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 $(GO) build -trimpath -ldflags="-s -w" -o $(CURDIR)/$@ .
 
+# Apps made with the kit (core/src/kit, docs/your-app.md): every other folder of
+# apps/ or examples/ with an app.txt and its C files in src/. Nothing to add here.
+OWN_RULES := launcher math chess playground sync
+KIT_DIRS  := $(filter-out $(OWN_RULES:%=apps/%),$(patsubst %/app.txt,%,$(wildcard apps/*/app.txt examples/*/app.txt)))
+KIT_ALL   := $(CORE_SRC) $(PAPER_SRC) $(KIT_SRC) $(CORE)/platform/io.c $(CORE)/platform/job.c $(CORE)/platform/screen.c $(CORE)/platform/trace.c
+SIM_LIVE  := $(CORE)/platform/sim/live.h
+define kit_app
+build/host/$(notdir $(1)): $(wildcard $(1)/src/*.c) $(CORE)/platform/sim/sim.c $(CORE_LIB) $(SIM_LIVE) $(wildcard $(1)/src/*.h)
+	$(CC) $(CFLAGS) $(WARN) $(INC) -DMB_SIM -o $$@ $$(filter %.c,$$^) $(CORE_LIB) -lm
+endef
+$(foreach d,$(KIT_DIRS),$(eval $(call kit_app,$(d))))
+$(HOST_BIN) $(CHESS_BIN) $(PLAY_BIN) $(LAUNCHER_BIN) $(SYNC_BIN): $(SIM_LIVE)
+
+APP  ?= hello
+FROM ?= hello
+PORT ?= 8000
+new:
+	@tools/new-app.sh $(APP) $(FROM)
+play shot: build/host/$(patsubst math,mathlab,$(APP))
+	@PORT=$(PORT) tools/try-app.sh $(notdir $<) $@
+test-examples: $(patsubst examples/%,build/host/%,$(filter examples/%,$(KIT_DIRS)))
+	./tests/run_examples.sh
+
 check-boundaries:
-	@! grep -rn -E '#include "[^"]*(apps/|content/|learn/|lab/|expr/|app/)' $(CORE) || { echo "core must not include app code"; exit 1; }
+	@! grep -rn -E '#include "[^"]*(apps/|examples/|content/|learn/|lab/|expr/|app/)' $(CORE) || { echo "core must not include app code"; exit 1; }
 
 check: $(HOST_BIN)
 	$(HOST_BIN) --check $(CONTENT)
 
 # Independent parts: `make -j test` runs them side by side.
-test: core test-private test-unit test-content test-sim test-engine test-apps test-playground test-trace test-sync
+test: core test-private test-unit test-content test-sim test-engine test-apps test-examples test-playground test-trace test-sync
 test-private:
 	./tests/run_private.sh
 test-unit: $(TEST_BIN)
@@ -274,7 +304,7 @@ build/kobo/.ml-$(ML):
 #   make package                        build/kobo/.adds
 # One, as a release publishes it (docs/sync.md):
 #   make dist APP=chess VERSION=v0.4.0  dist/chess-v0.4.0.zip and dist/notes.md
-PACKAGES := inkapp handwriting mathlab chess playground
+PACKAGES := inkapp handwriting mathlab chess playground $(notdir $(filter apps/%,$(KIT_DIRS)))
 package: $(PACKAGES:%=package-%)
 	rm -rf build/kobo/.adds && mkdir -p build/kobo/.adds
 	for p in $(PACKAGES); do cp -R build/kobo/packages/$$p/.adds/. build/kobo/.adds/; done
@@ -293,6 +323,20 @@ package-chess: build/kobo/chess-bin
 	tools/pack.sh chess $(VERSION) $(CHESS)/app.txt $(CHESS)/packaging/* build/kobo/chess-bin
 package-playground: build/kobo/playground-bin
 	tools/pack.sh playground $(VERSION) $(PLAY)/app.txt $(PLAY)/packaging/* build/kobo/playground-bin $(ET_LICENSES) $(PLAY)/models
+# Apps made with the kit. "with=handwriting" in app.txt: it reads writing, so it gets ExecuTorch when there is one
+reads = $(shell grep -l '^with=handwriting' $(1)/app.txt)
+define kit_package
+build/kobo/$(notdir $(1))-bin: $(wildcard $(1)/src/*.[ch]) $(KIT_ALL) $(CORE_HDR) $(CORE)/platform/kobo/kobo.c $(KOBO_OBJS) $(ET_OBJ) build/kobo/.ml-$(ML)
+ifneq ($(and $(filter executorch,$(ML)),$(call reads,$(1))),)
+	$$(call kobo_with_et,$(notdir $(1)),$(wildcard $(1)/src/*.c) $$(KIT_ALL) $$(CORE)/platform/kobo/kobo.c)
+else
+	$$(ZIG) cc $$(KOBO_CFLAGS) $$(WARN) $$(INC) -I$$(FBINK_DIR) -o $$@ $(wildcard $(1)/src/*.c) $$(KIT_ALL) $$(CORE)/platform/kobo/kobo.c $$(KOBO_OBJS) -lm
+endif
+package-$(notdir $(1)): build/kobo/$(notdir $(1))-bin
+	cp tools/app-start.sh build/kobo/$(notdir $(1)).sh
+	tools/pack.sh $(notdir $(1)) $$(VERSION) $(1)/app.txt $(wildcard $(1)/files/*) build/kobo/$(notdir $(1)).sh build/kobo/$(notdir $(1))-bin $(if $(call reads,$(1)),$$(ET_LICENSES))
+endef
+$(foreach d,$(KIT_DIRS),$(eval $(call kit_package,$(d))))
 dist: package-$(APP)
 	tools/dist.sh $(APP) $(VERSION)
 

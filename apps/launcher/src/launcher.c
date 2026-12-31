@@ -50,10 +50,10 @@ typedef struct {
 #define SYNC_CMD "sync/sync.sh"
 #define RESTART_CMD "restart" /* for inkapp.sh */
 
-enum { ID_CLOSE = 1, ID_SETTINGS, ID_SYNC, ID_APP = 100 };
+enum { ID_CLOSE = 1, ID_SETTINGS, ID_SYNC, ID_PREV, ID_NEXT, ID_APP = 100 };
 
 static AppEntry g_apps[MAX_APPS];
-static int      g_napps;
+static int      g_napps, g_page;
 static bool     g_fr, g_mathlab; /* Math Lab is installed */
 static char    *g_news; /* what Sync can update, NULL for nothing */
 static Settings g_settings;
@@ -217,8 +217,20 @@ static void render_list(Canvas *c, UI *ui)
 		return;
 	}
 	int m = dp(ui, 40), h = dp(ui, 210), gap = dp(ui, 30), y = dp(ui, 190);
-	int bottom = sync_rect(c, ui).y;
-	for (int i = 0; i < g_napps && y + h < bottom; i++, y += h + gap) {
+	int bottom = sync_rect(c, ui).y, fit = MB_MAX(1, (bottom - y) / (h + gap)), first = 0;
+	if (g_napps > fit) { /* more than one page */
+		int  s = dp(ui, 110), at = bottom - s - dp(ui, 20);
+		char say[32];
+		fit    = MB_MAX(1, (at - y) / (h + gap));
+		int pages = (g_napps + fit - 1) / fit;
+		g_page = MB_MAX(0, MB_MIN(g_page, pages - 1));
+		first  = g_page * fit;
+		snprintf(say, sizeof say, "%d / %d", g_page + 1, pages);
+		ui_icon_button(ui, ID_PREV, rect_make(c->w / 2 - dp(ui, 220), at, s, s), ICON_PREV, false, g_page > 0);
+		ui_icon_button(ui, ID_NEXT, rect_make(c->w / 2 + dp(ui, 110), at, s, s), ICON_NEXT, false, g_page + 1 < pages);
+		draw_text_centered(c, FONT_SANS, dp(ui, FS_LABEL), rect_make(c->w / 2 - dp(ui, 110), at, dp(ui, 220), s), say, GRAY_DARK);
+	} else g_page = 0;
+	for (int i = first; i < g_napps && i < first + fit; i++, y += h + gap) {
 		AppEntry *a  = &g_apps[i];
 		Rect      r  = rect_make(m, y, c->w - 2 * m, h);
 		/* pressed (the tap that opens it): inverted, the classic e-ink feedback */
@@ -319,6 +331,8 @@ int main(int argc, char **argv)
 	free(fonts);
 	char *settings = path_join(datadir, "settings.txt");
 	settings_load(&g_settings, settings);
+	/* apps built before v0.5.0 follow the Kobo when nothing is written: tell them */
+	if (!g_settings.lang_saved) settings_set(&g_settings, SET_LANG, LANG_ENGLISH);
 	free(settings);
 	load(rootdir);
 
@@ -339,6 +353,11 @@ int main(int argc, char **argv)
 		case EV_TOUCH_DOWN:
 		case EV_PEN_DOWN: {
 			int id = ui_hit_test(&ui, ev.x, ev.y);
+			if (id == ID_PREV || id == ID_NEXT) {
+				g_page += id == ID_NEXT ? 1 : -1;
+				show(&s, &ui, NULL, REFRESH_UI);
+				break;
+			}
 			if (id != ID_SETTINGS && id != ID_CLOSE && id != ID_SYNC && (id < ID_APP || id >= ID_APP + g_napps)) break;
 			/* show the tap at once: the next screen takes a moment */
 			ui.pressed = id;
@@ -355,6 +374,11 @@ int main(int argc, char **argv)
 			quit = true;
 			break;
 		}
+		case EV_KEY_NEXT:
+		case EV_KEY_PREV:
+			g_page += ev.type == EV_KEY_NEXT ? 1 : -1;
+			show(&s, &ui, NULL, REFRESH_UI);
+			break;
 		case EV_RESUME:
 			screen_invalidate(&s);
 			show(&s, &ui, NULL, REFRESH_UI);

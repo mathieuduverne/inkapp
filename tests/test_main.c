@@ -946,7 +946,9 @@ static void test_settings(void)
 	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "fr"));
 	const char *kobo = "[Other]\nCurrentLocale=de\n[ApplicationPreferences]\nExtra=1\nCurrentLocale=fr_CH\r\n[PowerOptions]\nAutoSleepMinutes=30\n";
 	file_write_atomic(conf, kobo, strlen(kobo));
-	settings_load(&s, path);
+	settings_load(&s, path); /* a Kobo in French: English, unless "as the Kobo" is chosen */
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "en") && !s.lang_saved);
+	s.v[SET_LANG] = LANG_SAME;
 	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "fr"));
 	settings_free(&s);
 
@@ -970,7 +972,7 @@ static void test_settings(void)
 	settings_reset(&s);
 	settings_free(&s);
 	settings_load(&s, path); /* and not the language of version 0.3 again */
-	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "fr") && s.v[SET_CLEANING] == CLEANING_NORMAL);
+	CHECK(!strcmp(settings_lang(&s, SET_LANG, NULL), "en") && s.v[SET_CLEANING] == CLEANING_NORMAL);
 	settings_free(&s);
 
 	char *v = conf_value(conf, "PowerOptions", "AutoSleepMinutes");
